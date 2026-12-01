@@ -27,12 +27,12 @@ class UnitList extends Component
 
     public function mount(): void
     {
-        $this->authorizePermission('inventory.product.view');
+        $this->authorizePermission('inventory.product_unit.view');
     }
 
     public function edit(int $unitId): void
     {
-        $this->authorizePermission('inventory.product.update');
+        $this->authorizePermission('inventory.product_unit.update');
 
         $unit = ProductUnit::query()->findOrFail($unitId);
         $this->editingId = $unit->id;
@@ -43,7 +43,7 @@ class UnitList extends Component
 
     public function save(): void
     {
-        $this->authorizePermission($this->editingId ? 'inventory.product.update' : 'inventory.product.create');
+        $this->authorizePermission($this->editingId ? 'inventory.product_unit.update' : 'inventory.product_unit.create');
 
         $validated = $this->validate([
             'name' => ['required', 'string', 'max:255', Rule::unique('product_units', 'name')->ignore($this->editingId)],
@@ -68,7 +68,7 @@ class UnitList extends Component
 
     public function delete(int $unitId): void
     {
-        $this->authorizePermission('inventory.product.delete');
+        $this->authorizePermission('inventory.product_unit.delete');
 
         $unit = ProductUnit::query()->find($unitId);
 

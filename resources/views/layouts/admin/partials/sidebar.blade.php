@@ -825,14 +825,14 @@
                                         'route' => Route::has('admin.inventory.product-categories.index')
                                             ? 'admin.inventory.product-categories.index'
                                             : 'admin.materials.categories',
-                                        'permission' => 'inventory.product.view',
+                                        'permission' => 'inventory.product_category.view',
                                     ],
                                     [
                                         'label' => 'Product Units',
                                         'route' => Route::has('admin.inventory.product-units.index')
                                             ? 'admin.inventory.product-units.index'
                                             : 'admin.materials.units',
-                                        'permission' => 'inventory.product.view',
+                                        'permission' => 'inventory.product_unit.view',
                                     ],
                                     [
                                         'label' => 'Products',

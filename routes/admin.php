@@ -81,10 +81,10 @@ Route::get('/units/{unit}/edit', App\Livewire\Admin\Projects\UnitForm::class)->n
 Route::get('/units/{unit}', App\Livewire\Admin\Projects\UnitView::class)->name('units.view');
 
 // materials
-Route::get('/materials/categories', App\Livewire\Admin\Materials\ProductCategories::class)->name('materials.categories');
-Route::get('/materials/brands', App\Livewire\Admin\Materials\ProductBrands::class)->name('materials.brands');
-Route::get('/materials/products', App\Livewire\Admin\Materials\Products::class)->name('materials.products');
-Route::get('/materials/units', App\Livewire\Admin\Materials\ProductUnits::class)->name('materials.units');
+Route::get('/materials/categories', App\Livewire\Admin\Materials\ProductCategories::class)->middleware('can:inventory.product_category.view')->name('materials.categories');
+Route::get('/materials/brands', App\Livewire\Admin\Materials\ProductBrands::class)->middleware('can:inventory.product.view')->name('materials.brands');
+Route::get('/materials/products', App\Livewire\Admin\Materials\Products::class)->middleware('can:inventory.product.view')->name('materials.products');
+Route::get('/materials/units', App\Livewire\Admin\Materials\ProductUnits::class)->middleware('can:inventory.product_unit.view')->name('materials.units');
 
 // inventory dashboard
 Route::get('/inventory/dashboard', App\Livewire\Admin\Inventory\Dashboard\InventoryDashboard::class)

@@ -29,12 +29,12 @@ class CategoryList extends Component
 
     public function mount(): void
     {
-        $this->authorizePermission('inventory.product.view');
+        $this->authorizePermission('inventory.product_category.view');
     }
 
     public function edit(int $categoryId): void
     {
-        $this->authorizePermission('inventory.product.update');
+        $this->authorizePermission('inventory.product_category.update');
 
         $category = ProductCategory::query()->findOrFail($categoryId);
 
@@ -47,7 +47,7 @@ class CategoryList extends Component
 
     public function save(): void
     {
-        $this->authorizePermission($this->editingId ? 'inventory.product.update' : 'inventory.product.create');
+        $this->authorizePermission($this->editingId ? 'inventory.product_category.update' : 'inventory.product_category.create');
 
         $validated = $this->validate([
             'name' => ['required', 'string', 'max:255'],
@@ -80,7 +80,7 @@ class CategoryList extends Component
 
     public function delete(int $categoryId): void
     {
-        $this->authorizePermission('inventory.product.delete');
+        $this->authorizePermission('inventory.product_category.delete');
 
         $category = ProductCategory::query()->find($categoryId);
 
