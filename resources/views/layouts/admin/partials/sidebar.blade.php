@@ -1,28 +1,23 @@
-﻿    <!-- Mobile Menu Toggle -->
-    <button @click="$store.sidebar.navOpen = !$store.sidebar.navOpen"
-        class="sm:hidden absolute top-5 right-5 focus:outline-none">
-        <!-- Menu Icons -->
-        <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" x-bind:class="$store.sidebar.navOpen ? 'hidden' : ''"
-            fill="none" viewBox="0 0 24 24" stroke="currentColor">
-            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16m-7 6h7" />
-        </svg>
+    <!-- Mobile / tablet backdrop -->
+    <div x-cloak x-show="$store.sidebar.navOpen" x-transition.opacity
+        @click="$store.sidebar.navOpen = false"
+        class="fixed inset-0 z-40 bg-black/50 lg:hidden"></div>
 
-        <!-- Close Menu -->
-        <svg x-cloak xmlns="http://www.w3.org/2000/svg" class="h-6 w-6"
-            x-bind:class="$store.sidebar.navOpen ? '' : 'hidden'" fill="none" viewBox="0 0 24 24"
-            stroke="currentColor">
-            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
-        </svg>
-    </button>
-
-    <div class="h-screen z-10  bg-gray-900 transition-all duration-300 space-y-2 fixed sm:sticky flex justify-around  flex-col"
+    <div class="h-screen h-dvh z-50 bg-gray-900 transition-all duration-300 space-y-2 fixed top-0 lg:sticky shrink-0 flex justify-around flex-col"
+        @keydown.escape.window="$store.sidebar.navOpen = false"
         x-bind:class="{
             'w-64': $store.sidebar.full,
-            'w-64 sm:w-20': !$store.sidebar.full,
-            'top-0 left-0': $store.sidebar
-                .navOpen,
-            'top-0 -left-64 sm:left-0': !$store.sidebar.navOpen
+            'w-64 lg:w-20': !$store.sidebar.full,
+            'left-0': $store.sidebar.navOpen,
+            '-left-64 lg:left-0': !$store.sidebar.navOpen
         }">
+        <!-- Close (mobile / tablet) -->
+        <button type="button" @click="$store.sidebar.navOpen = false" aria-label="Close menu"
+            class="lg:hidden absolute top-3 right-3 p-1 rounded-md text-gray-400 hover:text-white hover:bg-gray-800">
+            <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
+            </svg>
+        </button>
         <div class="px-4 mt-4 space-y-2 ">
             {{-- <h1 class="text-white font-black py-4"
                 x-bind:class="$store.sidebar.full ? 'text-2xl px-4' : 'text-xl px-4 xm:px-2'">Admin</h1> --}}
@@ -33,7 +28,7 @@
         <div class="px-4 space-y-2">
             <!-- SideBar Toggle -->
             <button @click="$store.sidebar.full = !$store.sidebar.full"
-                class="hidden sm:block focus:outline-none absolute p-1 -right-3 top-10 bg-gray-900 rounded-full shadow-md cursor-pointer">
+                class="hidden lg:block focus:outline-none absolute p-1 -right-3 top-10 bg-gray-900 rounded-full shadow-md cursor-pointer">
                 <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4 transition-all duration-300 text-white transform"
                     x-bind:class="$store.sidebar.full ? 'rotate-90' : '-rotate-90 '" viewBox="0 0 20 20"
                     fill="currentColor">
@@ -44,8 +39,8 @@
             </button>
             <!-- Sales Point -->
 
-            <div class="h-[60vh]  scrollbar-thumb-gray-900  scrollbar-thin scrollbar-track-transparent"
-                :class="$store.sidebar.full ? 'overflow-y-scroll' : ''">
+            <div class="h-[calc(100dvh-14rem)] lg:h-[60vh] overflow-y-auto lg:overflow-visible scrollbar-thumb-gray-900  scrollbar-thin scrollbar-track-transparent"
+                :class="$store.sidebar.full ? 'lg:overflow-y-scroll' : ''">
                 @can('section.quick_actions.access')
                 <!-- Quick Action -->
                 <div class="mt-4 mb-1">
@@ -65,7 +60,7 @@
 
                     <p x-cloak
                         x-bind:class="!$store.sidebar.full && show ? visibleClass : '' || !$store.sidebar.full && !show ?
-                            'sm:hidden' : ''">
+                            'lg:hidden' : ''">
                         Dashboard</p>
                 </a>
                 @endcan
@@ -79,7 +74,7 @@
                     </svg>
                     <p x-cloak
                         x-bind:class="!$store.sidebar.full && show ? visibleClass : '' || !$store.sidebar.full && !show ?
-                            'sm:hidden' : ''">
+                            'lg:hidden' : ''">
                         Master Profiles</p>
                 </a>
                 @endcan
@@ -95,7 +90,7 @@
                             class="flex justify-between text-gray-400 hover:text-gray-200 hover:bg-gray-800 items-center space-x-2 rounded-md p-2 cursor-pointer text-xs"
                             :class="{
                                 'justify-start': $store.sidebar.full,
-                                'sm:justify-center': !$store.sidebar.full,
+                                'lg:justify-center': !$store.sidebar.full,
                                 'text-gray-200 bg-gray-800': $store.sidebar.active == 'crm',
                                 'text-gray-400': $store.sidebar.active != 'crm'
                             }">
@@ -106,11 +101,11 @@
                                         d="M18 18.72a9 9 0 1 0-11.963 0m11.963 0A8.966 8.966 0 0 1 12 21a8.966 8.966 0 0 1-5.982-2.275M15 9.75a3 3 0 1 1-6 0 3 3 0 0 1 6 0Z" />
                                 </svg>
                                 <p x-cloak class="text-xs"
-                                    :class="!$store.sidebar.full ? (show ? visibleClass : 'sm:hidden') : ''">
+                                    :class="!$store.sidebar.full ? (show ? visibleClass : 'lg:hidden') : ''">
                                     CRM
                                 </p>
                             </div>
-                            <svg x-cloak :class="$store.sidebar.full ? '' : 'sm:hidden'"
+                            <svg x-cloak :class="$store.sidebar.full ? '' : 'lg:hidden'"
                                 xmlns="http://www.w3.org/2000/svg" class="h-4 w-4 size-6" viewBox="0 0 20 20"
                                 stroke-width="1.5" fill="currentColor">
                                 <path fill-rule="evenodd"
@@ -160,7 +155,7 @@
                             class="flex justify-between text-gray-400 hover:text-gray-200 hover:bg-gray-800 items-center space-x-2 rounded-md p-2 cursor-pointer text-xs"
                             :class="{
                                 'justify-start': $store.sidebar.full,
-                                'sm:justify-center': !$store.sidebar.full,
+                                'lg:justify-center': !$store.sidebar.full,
                                 'text-gray-200 bg-gray-800': $store.sidebar.active == 'marketing',
                                 'text-gray-400': $store.sidebar.active != 'marketing'
                             }">
@@ -171,13 +166,13 @@
                                         d="M10.34 15.84c-.688-.06-1.386-.09-2.09-.09H7.5a4.5 4.5 0 1 1 0-9h.75c.704 0 1.402-.03 2.09-.09m0 9.18c.253.962.584 1.892.985 2.783.247.55.06 1.21-.463 1.511l-.657.38c-.551.318-1.26.117-1.527-.461a20.845 20.845 0 0 1-1.44-4.282m3.102.069a18.03 18.03 0 0 1-.59-4.59c0-1.586.205-3.124.59-4.59m0 9.18a23.848 23.848 0 0 1 8.835 2.535M10.34 6.66a23.847 23.847 0 0 1 8.835-2.535m0 0A23.74 23.74 0 0 1 18.795 3m.38 1.125a23.91 23.91 0 0 1 1.014 5.395m-1.014 8.855c-.118.38-.245.754-.38 1.125m.38-1.125a23.91 23.91 0 0 0 1.014-5.395m0-3.46c.495.413.811 1.035.811 1.73 0 .695-.316 1.317-.811 1.73m0-3.46a24.347 24.347 0 0 1 0 3.46" />
                                 </svg>
                                 <p x-cloak class="text-xs"
-                                    :class="!$store.sidebar.full ? (show ? visibleClass : 'sm:hidden') : ''">
+                                    :class="!$store.sidebar.full ? (show ? visibleClass : 'lg:hidden') : ''">
                                     Marketing
                                 </p>
                             </div>
                             <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24"
                                 stroke-width="1.5" stroke="currentColor" class="size-3 ml-auto" x-cloak
-                                :class="[$store.sidebar.full ? '' : 'sm:hidden', open ? 'rotate-180' : '']">
+                                :class="[$store.sidebar.full ? '' : 'lg:hidden', open ? 'rotate-180' : '']">
                                 <path stroke-linecap="round" stroke-linejoin="round" d="m19.5 8.25-7.5 7.5-7.5-7.5" />
                             </svg>
                         </div>
@@ -229,7 +224,7 @@
                             class="flex justify-between text-gray-400 hover:text-gray-200 hover:bg-gray-800 items-center space-x-2 rounded-md p-2 cursor-pointer text-xs"
                             :class="{
                                 'justify-start': $store.sidebar.full,
-                                'sm:justify-center': !$store.sidebar.full,
+                                'lg:justify-center': !$store.sidebar.full,
                                 'text-gray-200 bg-gray-800': $store.sidebar.active == 'notification',
                                 'text-gray-400': $store.sidebar.active != 'notification'
                             }">
@@ -240,13 +235,13 @@
                                         d="M15 17h5l-1.4-1.4A2 2 0 0118 14.2V11a6 6 0 10-12 0v3.2a2 2 0 01-.6 1.4L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9" />
                                 </svg>
                                 <p x-cloak class="text-xs"
-                                    :class="!$store.sidebar.full ? (show ? visibleClass : 'sm:hidden') : ''">
+                                    :class="!$store.sidebar.full ? (show ? visibleClass : 'lg:hidden') : ''">
                                     Notifications
                                 </p>
                             </div>
                             <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24"
                                 stroke-width="1.5" stroke="currentColor" class="size-3 ml-auto" x-cloak
-                                :class="[$store.sidebar.full ? '' : 'sm:hidden', open ? 'rotate-180' : '']">
+                                :class="[$store.sidebar.full ? '' : 'lg:hidden', open ? 'rotate-180' : '']">
                                 <path stroke-linecap="round" stroke-linejoin="round" d="m19.5 8.25-7.5 7.5-7.5-7.5" />
                             </svg>
                         </div>
@@ -280,7 +275,7 @@
                         class="flex justify-between text-gray-400 hover:text-gray-200 hover:bg-gray-800 items-center space-x-2 rounded-md p-2 cursor-pointer text-xs"
                         :class="{
                             'justify-start': $store.sidebar.full,
-                            'sm:justify-center': !$store.sidebar.full,
+                            'lg:justify-center': !$store.sidebar.full,
                             'text-gray-200 bg-gray-800': $store.sidebar.active == 'reports',
                             'text-gray-400': $store.sidebar.active != 'reports'
                         }">
@@ -291,11 +286,11 @@
                                     d="M3 13.125C3 12.504 3.504 12 4.125 12h2.25c.621 0 1.125.504 1.125 1.125v6.75C7.5 20.496 6.996 21 6.375 21h-2.25A1.125 1.125 0 0 1 3 19.875v-6.75ZM9.75 8.625c0-.621.504-1.125 1.125-1.125h2.25c.621 0 1.125.504 1.125 1.125v11.25c0 .621-.504 1.125-1.125 1.125h-2.25a1.125 1.125 0 0 1-1.125-1.125V8.625ZM16.5 4.125c0-.621.504-1.125 1.125-1.125h2.25C20.496 3 21 3.504 21 4.125v15.75c0 .621-.504 1.125-1.125 1.125h-2.25a1.125 1.125 0 0 1-1.125-1.125V4.125Z" />
                             </svg>
                             <p x-cloak class="text-xs"
-                                :class="!$store.sidebar.full ? (show ? visibleClass : 'sm:hidden') : ''">
+                                :class="!$store.sidebar.full ? (show ? visibleClass : 'lg:hidden') : ''">
                                 Reports
                             </p>
                         </div>
-                        <svg x-cloak :class="$store.sidebar.full ? '' : 'sm:hidden'"
+                        <svg x-cloak :class="$store.sidebar.full ? '' : 'lg:hidden'"
                             xmlns="http://www.w3.org/2000/svg" class="h-4 w-4 size-6" viewBox="0 0 20 20"
                             stroke-width="1.5" fill="currentColor">
                             <path fill-rule="evenodd"
@@ -349,7 +344,7 @@
                             class="flex justify-between text-gray-400 hover:text-gray-200 hover:bg-gray-800 items-center space-x-2 rounded-md p-2 cursor-pointer text-xs"
                             :class="{
                                 'justify-start': $store.sidebar.full,
-                                'sm:justify-center': !$store.sidebar.full,
+                                'lg:justify-center': !$store.sidebar.full,
                                 'text-gray-200 bg-gray-800': $store.sidebar.active == 'realestate',
                                 'text-gray-400': $store.sidebar.active != 'realestate'
                             }">
@@ -360,11 +355,11 @@
                                         d="M2.25 21h19.5m-18-18v18m10.5-18v18m6-13.5V21M6.75 6.75h.75m-.75 3h.75m-.75 3h.75m3-6h.75m-.75 3h.75m-.75 3h.75M6.75 21v-3.375c0-.621.504-1.125 1.125-1.125h2.25c.621 0 1.125.504 1.125 1.125V21M3 3h12m-.75 4.5H21m-3.75 3.75h.008v.008h-.008v-.008Zm0 3h.008v.008h-.008v-.008Zm0 3h.008v.008h-.008v-.008Z" />
                                 </svg>
                                 <p x-cloak class="text-xs"
-                                    :class="!$store.sidebar.full ? (show ? visibleClass : 'sm:hidden') : ''">
+                                    :class="!$store.sidebar.full ? (show ? visibleClass : 'lg:hidden') : ''">
                                     Properties
                                 </p>
                             </div>
-                            <svg x-cloak :class="$store.sidebar.full ? '' : 'sm:hidden'"
+                            <svg x-cloak :class="$store.sidebar.full ? '' : 'lg:hidden'"
                                 xmlns="http://www.w3.org/2000/svg" class="h-4 w-4 size-6" viewBox="0 0 20 20"
                                 stroke-width="1.5" fill="currentColor">
                                 <path fill-rule="evenodd"
@@ -409,7 +404,7 @@
 
                             <p x-cloak
                                 x-bind:class="!$store.sidebar.full && show ? visibleClass : '' || !$store.sidebar.full ?
-                                    'sm:hidden' : ''">
+                                    'lg:hidden' : ''">
                                 Projects</p>
                         </a>
                   @endcan
@@ -434,7 +429,7 @@
                         </svg>
                         <p x-cloak
                             x-bind:class="!$store.sidebar.full && show ? visibleClass : '' || !$store.sidebar.full ?
-                                'sm:hidden' : ''">
+                                'lg:hidden' : ''">
                             Dashboard</p>
                     </a>
                     @can('module.uploads.access')
@@ -454,7 +449,7 @@
 
                             <p x-cloak
                                 x-bind:class="!$store.sidebar.full && show ? visibleClass : '' || !$store.sidebar.full ?
-                                    'sm:hidden' : ''">
+                                    'lg:hidden' : ''">
                                 Uploads</p>
                         </a>
                     @endcan
@@ -475,7 +470,7 @@
 
                             <p x-cloak
                                 x-bind:class="!$store.sidebar.full && show ? visibleClass : '' || !$store.sidebar.full ?
-                                    'sm:hidden' : ''">
+                                    'lg:hidden' : ''">
                                 Site Engineers</p>
                         </a>
 
@@ -487,7 +482,7 @@
                                 class="flex justify-between text-gray-400 hover:text-gray-200 hover:bg-gray-800 items-center space-x-2 rounded-md p-2 cursor-pointer text-xs"
                                 :class="{
                                     'justify-start': $store.sidebar.full,
-                                    'sm:justify-center': !$store.sidebar.full,
+                                    'lg:justify-center': !$store.sidebar.full,
                                     'text-gray-200 bg-gray-800': $store.sidebar.active == 'materials',
                                     'text-gray-400': $store.sidebar.active != 'materials'
                                 }">
@@ -500,12 +495,12 @@
                                     </svg>
 
                                     <p x-cloak class="text-xs"
-                                        :class="!$store.sidebar.full ? (show ? visibleClass : 'sm:hidden') : ''">
+                                        :class="!$store.sidebar.full ? (show ? visibleClass : 'lg:hidden') : ''">
                                         Materials Management
                                     </p>
                                 </div>
 
-                                <svg x-cloak :class="$store.sidebar.full ? '' : 'sm:hidden'" xmlns="http://www.w3.org/2000/svg"
+                                <svg x-cloak :class="$store.sidebar.full ? '' : 'lg:hidden'" xmlns="http://www.w3.org/2000/svg"
                                     class="h-4 w-4 size-6" viewBox="0 0 20 20" stroke-width="1.5" fill="currentColor">
                                     <path fill-rule="evenodd"
                                         d="M5.293 7.293a1 1 0 011.414 0L10 10.586l3.293-3.293a1 1 0 111.414 1.414l-4 4a1 1 0 01-1.414 0l-4-4a1 1 0 010-1.414z"
@@ -544,7 +539,7 @@
                                 class="flex justify-between text-gray-400 hover:text-gray-200 hover:bg-gray-800 items-center space-x-2 rounded-md p-2 cursor-pointer text-xs"
                                 :class="{
                                     'justify-start': $store.sidebar.full,
-                                    'sm:justify-center': !$store.sidebar.full,
+                                    'lg:justify-center': !$store.sidebar.full,
                                     'text-gray-200 bg-gray-800': $store.sidebar.active == 'supplier',
                                     'text-gray-400': $store.sidebar.active != 'supplier'
                                 }">
@@ -558,13 +553,13 @@
                                     </svg>
 
                                     <p x-cloak class="text-xs"
-                                        :class="!$store.sidebar.full ? (show ? visibleClass : 'sm:hidden') : ''">
+                                        :class="!$store.sidebar.full ? (show ? visibleClass : 'lg:hidden') : ''">
                                         Supplier Management
                                     </p>
 
                                 </div>
 
-                                <svg x-cloak :class="$store.sidebar.full ? '' : 'sm:hidden'"
+                                <svg x-cloak :class="$store.sidebar.full ? '' : 'lg:hidden'"
                                     xmlns="http://www.w3.org/2000/svg" class="h-4 w-4 size-6" viewBox="0 0 20 20"
                                     stroke-width="1.5" fill="currentColor">
                                     <path fill-rule="evenodd"
@@ -604,7 +599,7 @@
                                 class="flex justify-between text-gray-400 hover:text-gray-200 hover:bg-gray-800 items-center space-x-2 rounded-md p-2 cursor-pointer text-xs"
                                 :class="{
                                     'justify-start': $store.sidebar.full,
-                                    'sm:justify-center': !$store.sidebar.full,
+                                    'lg:justify-center': !$store.sidebar.full,
                                     'text-gray-200 bg-gray-800': $store.sidebar.active == 'hrm',
                                     'text-gray-400': $store.sidebar.active != 'hrm'
                                 }">
@@ -615,12 +610,12 @@
                                             d="M18 18.72a8.94 8.94 0 0 0 3.74-7.22A8.96 8.96 0 0 0 12 2.25a8.96 8.96 0 0 0-9.74 9.25A8.94 8.94 0 0 0 6 18.72m12 0a9 9 0 0 1-12 0m12 0v.53a2.25 2.25 0 0 1-2.25 2.25H8.25A2.25 2.25 0 0 1 6 19.25v-.53" />
                                     </svg>
                                     <p x-cloak class="text-xs"
-                                        :class="!$store.sidebar.full ? (show ? visibleClass : 'sm:hidden') : ''">
+                                        :class="!$store.sidebar.full ? (show ? visibleClass : 'lg:hidden') : ''">
                                         HRM
                                     </p>
                                 </div>
 
-                                <svg x-cloak :class="$store.sidebar.full ? '' : 'sm:hidden'"
+                                <svg x-cloak :class="$store.sidebar.full ? '' : 'lg:hidden'"
                                     xmlns="http://www.w3.org/2000/svg" class="h-4 w-4 size-6" viewBox="0 0 20 20"
                                     stroke-width="1.5" fill="currentColor">
                                     <path fill-rule="evenodd"
@@ -690,7 +685,7 @@
                                 class="flex justify-between text-gray-400 hover:text-gray-200 hover:bg-gray-800 items-center space-x-2 rounded-md p-2 cursor-pointer text-xs"
                                 :class="{
                                     'justify-start': $store.sidebar.full,
-                                    'sm:justify-center': !$store.sidebar.full,
+                                    'lg:justify-center': !$store.sidebar.full,
                                     'text-gray-200 bg-gray-800': $store.sidebar.active == 'accounts',
                                     'text-gray-400': $store.sidebar.active != 'accounts'
                                 }">
@@ -702,12 +697,12 @@
                                     </svg>
 
                                     <p x-cloak class="text-xs"
-                                        :class="!$store.sidebar.full ? (show ? visibleClass : 'sm:hidden') : ''">
+                                        :class="!$store.sidebar.full ? (show ? visibleClass : 'lg:hidden') : ''">
                                         Accounts Management
                                     </p>
                                 </div>
 
-                                <svg x-cloak :class="$store.sidebar.full ? '' : 'sm:hidden'"
+                                <svg x-cloak :class="$store.sidebar.full ? '' : 'lg:hidden'"
                                     xmlns="http://www.w3.org/2000/svg" class="h-4 w-4 size-6" viewBox="0 0 20 20"
                                     stroke-width="1.5" fill="currentColor">
                                     <path fill-rule="evenodd"
@@ -788,7 +783,7 @@
                                 class="flex justify-between text-gray-400 hover:text-gray-200 hover:bg-gray-800 items-center space-x-2 rounded-md p-2 cursor-pointer text-xs"
                                 :class="{
                                     'justify-start': $store.sidebar.full,
-                                    'sm:justify-center': !$store.sidebar.full,
+                                    'lg:justify-center': !$store.sidebar.full,
                                     'text-gray-200 bg-gray-800': $store.sidebar.active == 'inventory',
                                     'text-gray-400': $store.sidebar.active != 'inventory'
                                 }">
@@ -803,12 +798,12 @@
 
 
                                     <p x-cloak class="text-xs"
-                                        :class="!$store.sidebar.full ? (show ? visibleClass : 'sm:hidden') : ''">
+                                        :class="!$store.sidebar.full ? (show ? visibleClass : 'lg:hidden') : ''">
                                         Inventory Management
                                     </p>
                                 </div>
 
-                                <svg x-cloak :class="$store.sidebar.full ? '' : 'sm:hidden'"
+                                <svg x-cloak :class="$store.sidebar.full ? '' : 'lg:hidden'"
                                     xmlns="http://www.w3.org/2000/svg" class="h-4 w-4 size-6" viewBox="0 0 20 20"
                                     stroke-width="1.5" fill="currentColor">
                                     <path fill-rule="evenodd"
@@ -972,7 +967,7 @@
                                 class="flex justify-between text-gray-400 hover:text-gray-200 hover:bg-gray-800 items-center space-x-2 rounded-md p-2 cursor-pointer text-xs"
                                 :class="{
                                     'justify-start': $store.sidebar.full,
-                                    'sm:justify-center': !$store.sidebar.full,
+                                    'lg:justify-center': !$store.sidebar.full,
                                     'text-gray-200 bg-gray-800': $store.sidebar.active == 'users',
                                     'text-gray-400': $store.sidebar.active != 'users'
                                 }">
@@ -984,12 +979,12 @@
                                     </svg>
 
                                     <p x-cloak class="text-xs"
-                                        :class="!$store.sidebar.full ? (show ? visibleClass : 'sm:hidden') : ''">
+                                        :class="!$store.sidebar.full ? (show ? visibleClass : 'lg:hidden') : ''">
                                         User Management
                                     </p>
                                 </div>
 
-                                <svg x-cloak :class="$store.sidebar.full ? '' : 'sm:hidden'"
+                                <svg x-cloak :class="$store.sidebar.full ? '' : 'lg:hidden'"
                                     xmlns="http://www.w3.org/2000/svg" class="h-4 w-4 size-6" viewBox="0 0 20 20"
                                     stroke-width="1.5" fill="currentColor">
                                     <path fill-rule="evenodd"
@@ -1030,7 +1025,7 @@
 
                         <p x-cloak class="text-xs"
                             x-bind:class="!$store.sidebar.full && show ? visibleClass : '' || !$store.sidebar.full ?
-                                'sm:hidden' : ''">
+                                'lg:hidden' : ''">
                             Permissions</p>
 
                     </a>
@@ -1051,7 +1046,7 @@
 
                         <p x-cloak class="text-xs"
                             x-bind:class="!$store.sidebar.full && show ? visibleClass : '' || !$store.sidebar.full ?
-                                'sm:hidden' : ''">
+                                'lg:hidden' : ''">
                             SMS Gateway</p>
 
                     </a>
@@ -1071,7 +1066,7 @@
                         </svg>
                         <p x-cloak class="text-xs"
                             x-bind:class="!$store.sidebar.full && show ? visibleClass : '' || !$store.sidebar.full ?
-                                'sm:hidden' : ''">
+                                'lg:hidden' : ''">
                             SMTP Config</p>
                     </a>
                     @endcan
@@ -1091,7 +1086,7 @@
 
                         <p x-cloak class="text-xs"
                             x-bind:class="!$store.sidebar.full && show ? visibleClass : '' || !$store.sidebar.full ?
-                                'sm:hidden' : ''">
+                                'lg:hidden' : ''">
                             Notification Settings</p>
                     </a>
                     @endcan
@@ -1111,7 +1106,7 @@
 
                         <p x-cloak class="text-xs"
                             x-bind:class="!$store.sidebar.full && show ? visibleClass : '' || !$store.sidebar.full ?
-                                'sm:hidden' : ''">
+                                'lg:hidden' : ''">
                             Queue Settings</p>
                     </a>
                     @endcan
@@ -1132,7 +1127,7 @@
                                 class="flex justify-between text-gray-400 hover:text-gray-200 hover:bg-gray-800 items-center space-x-2 rounded-md p-2 cursor-pointer text-xs"
                                 x-bind:class="{
                                     'justify-start': $store.sidebar.full,
-                                    'sm:justify-center': !$store.sidebar
+                                    'lg:justify-center': !$store.sidebar
                                         .full,
                                     'text-gray-200 bg-gray-800': $store.sidebar.active == 'uielements',
                                     'text-gray-400 ': $store
@@ -1148,10 +1143,10 @@
                                     <h1 x-cloak class="text-xs"
                                         x-bind:class="!$store.sidebar.full && show ? visibleClass : '' || !$store.sidebar.full && !
                                             show ?
-                                            'sm:hidden' : ''">
+                                            'lg:hidden' : ''">
                                         Ui Components</h1>
                                 </div>
-                                <svg x-cloak x-bind:class="$store.sidebar.full ? '' : 'sm:hidden'"
+                                <svg x-cloak x-bind:class="$store.sidebar.full ? '' : 'lg:hidden'"
                                     xmlns="http://www.w3.org/2000/svg" class="h-4 w-4 size-6" viewBox="0 0 20 20"
                                     stroke-width="1.5" fill="currentColor">
                                     <path fill-rule="evenodd"
@@ -1236,7 +1231,7 @@
                 class="relative flex justify-between items-center text-gray-400 hover:text-gray-200 hover:bg-gray-800 space-x-2 rounded-md p-2 cursor-pointer text-xs hidden"
                 :class="{
                     'justify-start': $store.sidebar.full,
-                    'sm:justify-center': !$store.sidebar.full,
+                    'lg:justify-center': !$store.sidebar.full,
                     'text-gray-200 bg-gray-800': $store.sidebar.active == 'logout',
                     'text-gray-400': $store.sidebar.active != 'logout'
                 }">
@@ -1248,7 +1243,7 @@
                     </svg>
 
                     <span x-cloak class="text-xs"
-                        :class="!$store.sidebar.full ? (show ? visibleClass : 'sm:hidden') : ''">
+                        :class="!$store.sidebar.full ? (show ? visibleClass : 'lg:hidden') : ''">
                         Logout
                     </span>
                 </div>

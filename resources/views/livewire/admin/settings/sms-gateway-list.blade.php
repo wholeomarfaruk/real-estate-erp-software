@@ -22,6 +22,7 @@
                 </button>
             </div>
         @else
+            <div class="overflow-x-auto">
             <table class="w-full">
                 <thead class="bg-gray-50 border-b">
                     <tr>
@@ -114,6 +115,7 @@
                     @endforeach
                 </tbody>
             </table>
+</div>
         @endif
     </div>
 

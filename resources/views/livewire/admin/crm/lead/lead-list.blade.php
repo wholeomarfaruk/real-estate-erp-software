@@ -106,6 +106,7 @@
 
         {{-- ─── TABLE ─────────────────────────────────────────────────────────── --}}
         <div style="background:var(--paper); border:1px solid var(--rule); border-radius:10px; overflow:hidden;">
+            <div class="overflow-x-auto">
             <table style="width:100%; border-collapse:collapse; font-size:13px;">
                 <thead>
                     <tr style="background:var(--canvas); border-bottom:1px solid var(--rule);">
@@ -231,6 +232,7 @@
                     @endforelse
                 </tbody>
             </table>
+</div>
 
             @if($leads->hasPages())
             <div style="padding:12px 16px; border-top:1px solid var(--rule); background:var(--canvas);">
@@ -297,7 +299,7 @@
              x-transition:enter-start="transform translate-x-full" x-transition:enter-end="transform translate-x-0"
              x-transition:leave="transition ease-in duration-200"
              x-transition:leave-start="transform translate-x-0" x-transition:leave-end="transform translate-x-full"
-             style="position:relative; width:520px; height:100vh; background:var(--paper); overflow-y:auto; box-shadow:-4px 0 24px rgba(0,0,0,.12);">
+             style="position:relative; width:520px; height:100vh; background:var(--paper); overflow-y:auto; box-shadow:-4px 0 24px rgba(0,0,0,.12); max-width:100%;">
 
             {{-- Drawer header --}}
             <div style="padding:20px 24px; border-bottom:1px solid var(--rule); display:flex; align-items:center; justify-content:space-between; position:sticky; top:0; background:var(--paper); z-index:10;">

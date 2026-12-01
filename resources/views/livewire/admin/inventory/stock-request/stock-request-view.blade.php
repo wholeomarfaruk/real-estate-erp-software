@@ -281,9 +281,13 @@
                                     <td class="px-4 py-3 text-sm text-gray-700">
                                         <div class="flex items-center gap-2">
                                             <div class="flex-1">
-                                                <p class="font-medium text-gray-800">{{ $item->product?->name ?? 'N/A' }}</p>
-                                               
+                                                @include('livewire.admin.inventory.stock-request.partials.item-product', [
+                                                    'item' => $item,
+                                                    'showSku' => false,
+                                                    'canLink' => in_array($stockRequest->status?->value, ['draft', 'pending'], true) && auth()->user()->can('inventory.stock_request.approve'),
+                                                ])
                                             </div>
+                                            @if ($item->product_id)
                                             <button type="button" wire:click="openProductModal({{ $item->id }})"
                                                 class="inline-flex items-center justify-center rounded-lg bg-blue-100 p-2 text-blue-600 transition hover:bg-blue-200"
                                                 title="View product quantities">
@@ -291,6 +295,7 @@
                                                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
                                                 </svg>
                                             </button>
+                                            @endif
                                         </div>
                                     </td>
                                     <td class="px-4 py-3 text-sm text-gray-700">{{ number_format((float) $item->quantity, 3) }}</td>
@@ -432,9 +437,8 @@
                                 $remaining = max(0, round($target - (float) $item->fulfilled_quantity, 3));
                             @endphp
                             <tr>
-                                <td class="px-5 py-4">
-                                    <p class="text-sm font-medium text-gray-800">{{ $item->product?->name ?? 'N/A' }}</p>
-                                    <p class="text-xs text-gray-500">{{ $item->product?->sku ?? 'No SKU' }}</p>
+                                <td class="px-5 py-4 text-sm">
+                                    @include('livewire.admin.inventory.stock-request.partials.item-product', ['item' => $item, 'canLink' => false])
                                 </td>
                                 <td class="px-5 py-4 text-sm text-gray-700">{{ number_format((float) $item->quantity, 3) }}</td>
                                 <td class="px-5 py-4 text-sm text-gray-700">{{ number_format((float) ($item->approved_quantity ?? $item->quantity), 3) }}</td>
@@ -475,7 +479,7 @@
                 <div class="mt-4 space-y-4">
                     <div>
                         <p class="text-xs font-medium text-gray-500">Product Name</p>
-                        <p class="mt-1 text-sm font-medium text-gray-800">{{ $item->product?->name ?? 'N/A' }}</p>
+                        <p class="mt-1 text-sm font-medium text-gray-800">{{ $item->display_name }}</p>
                     </div>
 
                    

@@ -510,6 +510,7 @@
                             </span>
                         </div>
                         <div style="max-height:260px; overflow-y:auto;">
+                            <div class="overflow-x-auto">
                             <table style="width:100%; border-collapse:collapse; font-size:12.5px;">
                                 <thead style="position:sticky; top:0; background:var(--paper);">
                                     <tr>
@@ -530,6 +531,7 @@
                                     @endforeach
                                 </tbody>
                             </table>
+</div>
                         </div>
                     </div>
                 @elseif($dIsScheduled && $dScheduleStartDate && $dScheduleCount)

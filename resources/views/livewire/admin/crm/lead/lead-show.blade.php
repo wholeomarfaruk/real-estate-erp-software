@@ -443,7 +443,7 @@
     {{-- ─── FOLLOW-UP MODAL ──────────────────────────────────────────────────── --}}
     <div x-show="followupModal" x-cloak style="position:fixed; inset:0; z-index:60; display:flex; align-items:center; justify-content:center; padding:24px;">
         <div @click="$wire.set('followupModal', false)" style="position:absolute; inset:0; background:rgba(0,0,0,.45);"></div>
-        <div style="position:relative; width:460px; max-height:90vh; overflow-y:auto; background:var(--paper); border-radius:14px; padding:24px; box-shadow:0 20px 60px rgba(0,0,0,.2);">
+        <div style="position:relative; width:460px; max-height:90vh; overflow-y:auto; background:var(--paper); border-radius:14px; padding:24px; box-shadow:0 20px 60px rgba(0,0,0,.2); max-width:100%;">
             <h3 style="font-size:16px; font-weight:600; margin:0 0 18px;">Schedule Follow-up</h3>
             <div style="display:grid; grid-template-columns:1fr 1fr; gap:14px;">
                 <div>
@@ -495,7 +495,7 @@
     {{-- ─── TASK MODAL ──────────────────────────────────────────────────────── --}}
     <div x-show="taskModal" x-cloak style="position:fixed; inset:0; z-index:60; display:flex; align-items:center; justify-content:center; padding:24px;">
         <div @click="$wire.set('taskModal', false)" style="position:absolute; inset:0; background:rgba(0,0,0,.45);"></div>
-        <div style="position:relative; width:460px; max-height:90vh; overflow-y:auto; background:var(--paper); border-radius:14px; padding:24px; box-shadow:0 20px 60px rgba(0,0,0,.2);">
+        <div style="position:relative; width:460px; max-height:90vh; overflow-y:auto; background:var(--paper); border-radius:14px; padding:24px; box-shadow:0 20px 60px rgba(0,0,0,.2); max-width:100%;">
             <h3 style="font-size:16px; font-weight:600; margin:0 0 18px;">Task</h3>
             <div style="display:grid; grid-template-columns:1fr 1fr; gap:14px;">
                 <div style="grid-column:1/-1;">
@@ -557,7 +557,7 @@
     {{-- ─── CONVERT MODAL ──────────────────────────────────────────────────── --}}
     <div x-show="convertModal" x-cloak style="position:fixed; inset:0; z-index:60; display:flex; align-items:center; justify-content:center; padding:24px;">
         <div @click="convertModal = false" style="position:absolute; inset:0; background:rgba(0,0,0,.45);"></div>
-        <div style="position:relative; width:400px; background:var(--paper); border-radius:14px; padding:28px; box-shadow:0 20px 60px rgba(0,0,0,.2); text-align:center;">
+        <div style="position:relative; width:400px; background:var(--paper); border-radius:14px; padding:28px; box-shadow:0 20px 60px rgba(0,0,0,.2); text-align:center; max-width:100%;">
             <div style="font-size:48px; margin-bottom:12px;">✅</div>
             <h3 style="font-size:18px; font-weight:700; margin:0 0 8px;">Convert to Customer?</h3>
             <p style="font-size:13px; color:var(--ink-2); margin:0 0 20px; line-height:1.5;">

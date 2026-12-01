@@ -6,6 +6,7 @@ use App\Enums\Inventory\StockRequestPriority;
 use App\Enums\Inventory\StockRequestStatus;
 use App\Enums\Inventory\StoreType;
 use App\Livewire\Admin\Inventory\Concerns\InteractsWithInventoryAccess;
+use App\Livewire\Admin\Inventory\Concerns\SearchesProducts;
 use App\Models\Product;
 use App\Models\Project;
 use App\Models\StockRequest;
@@ -15,12 +16,14 @@ use App\Services\Inventory\StockRequestService;
 use Illuminate\Contracts\View\View;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\Rule;
+use Illuminate\Validation\ValidationException;
 use Illuminate\Database\Eloquent\Builder; //Builder
 use Livewire\Component;
 
 class StockRequestForm extends Component
 {
     use InteractsWithInventoryAccess;
+    use SearchesProducts;
 
     public ?StockRequest $stockRequestRecord = null;
 
@@ -47,7 +50,10 @@ class StockRequestForm extends Component
     public string $status = 'draft';
 
     /**
-     * @var array<int, array{product_id:int|string|null, quantity:float|int|string, approved_quantity:float|int|string|null, fulfilled_quantity:float|int|string, remarks:?string}>
+     * product_id is null for an item typed by the engineer that isn't in the product list yet
+     * (product_name then holds the typed text).
+     *
+     * @var array<int, array{product_id:int|string|null, product_name:?string, unit:?string, quantity:float|int|string, approved_quantity:float|int|string|null, fulfilled_quantity:float|int|string, remarks:?string}>
      */
     public array $items = [];
 
@@ -57,7 +63,7 @@ class StockRequestForm extends Component
             $this->authorizePermission('inventory.site_engineer.stock_request.update');
 
             $this->editMode = true;
-            $this->stockRequestRecord = $stockRequest->load('items');
+            $this->stockRequestRecord = $stockRequest->load('items.product:id,name,unit');
             $this->stockRequestId = $stockRequest->id;
             $this->request_no = $stockRequest->request_no;
             $this->request_date = optional($stockRequest->request_date)->format('Y-m-d') ?: now()->toDateString();
@@ -73,6 +79,8 @@ class StockRequestForm extends Component
             $this->items = $stockRequest->items
                 ->map(fn($item): array => [
                     'product_id' => $item->product_id,
+                    'product_name' => $item->product?->name ?? $item->product_name,
+                    'unit' => $item->product?->unit ?? $item->unit,
                     'quantity' => (float) $item->quantity,
                     'approved_quantity' => $item->approved_quantity !== null ? (float) $item->approved_quantity : null,
                     'fulfilled_quantity' => (float) $item->fulfilled_quantity,
@@ -149,6 +157,9 @@ class StockRequestForm extends Component
 
         try {
             $this->save(StockRequestStatus::DRAFT);
+        } catch (ValidationException $validationException) {
+            $this->dispatch('toast', ['type' => 'error', 'message' => 'Please fix the highlighted fields.']);
+            throw $validationException; // show errors under each field
         } catch (\Throwable $throwable) {
             $this->dispatch('toast', ['type' => 'error', 'message' => $throwable->getMessage()]);
 
@@ -172,6 +183,9 @@ class StockRequestForm extends Component
             $saved = $this->save(StockRequestStatus::DRAFT);
             app(StockRequestService::class)->submitRequest($saved, (int) auth()->id());
             $this->dispatch('toast', ['type' => 'success', 'message' => 'Stock request submitted successfully.']);
+        } catch (ValidationException $validationException) {
+            $this->dispatch('toast', ['type' => 'error', 'message' => 'Please fix the highlighted fields.']);
+            throw $validationException; // show errors under each field
         } catch (\Throwable $throwable) {
             $this->dispatch('toast', ['type' => 'error', 'message' => $throwable->getMessage()]);
 
@@ -203,7 +217,6 @@ class StockRequestForm extends Component
             'projects' => Project::query()->whereHas('engineers', function (Builder $query) {
                 $query->where('users.id', auth()->id());
             })->orderBy('name')->get(['id', 'name', 'code']),
-            'products' => Product::query()->active()->orderBy('name')->get(['id', 'name', 'sku']),
             'priorities' => StockRequestPriority::cases(),
             'isLocked' => $this->isLocked,
         ])->layout('layouts.admin.admin');
@@ -225,7 +238,11 @@ class StockRequestForm extends Component
             $this->ensureStoreAccessible((int) $this->requester_store_id);
         }
 
+        $this->normalizeItems();
+
         $validated = $this->validate($this->rules(), $this->messages());
+
+        $this->ensureNoDuplicateItems($validated['items']);
 
         $this->ensureStoreAccessible((int) $validated['requester_store_id']);
 
@@ -268,7 +285,9 @@ class StockRequestForm extends Component
 
             foreach ($validated['items'] as $item) {
                 $record->items()->create([
-                    'product_id' => $item['product_id'],
+                    'product_id' => $item['product_id'] ?: null,
+                    'product_name' => $item['product_id'] ? null : trim((string) $item['product_name']),
+                    'unit' => $item['product_id'] ? null : ($item['unit'] ?? null),
                     'quantity' => $item['quantity'],
                     'approved_quantity' => null,
                     'fulfilled_quantity' => 0,
@@ -295,7 +314,9 @@ class StockRequestForm extends Component
             'priority' => ['required', Rule::in(array_map(fn(StockRequestPriority $priority): string => $priority->value, StockRequestPriority::cases()))],
             'remarks' => ['nullable', 'string'],
             'items' => ['required', 'array', 'min:1'],
-            'items.*.product_id' => ['required', 'integer', 'exists:products,id', 'distinct'],
+            'items.*.product_id' => ['nullable', 'integer', 'exists:products,id', 'distinct'],
+            'items.*.product_name' => ['required_without:items.*.product_id', 'nullable', 'string', 'max:255'],
+            'items.*.unit' => ['nullable', 'string', 'max:50'],
             'items.*.quantity' => ['required', 'numeric', 'min:0.001'],
             'items.*.remarks' => ['nullable', 'string'],
         ];
@@ -305,19 +326,80 @@ class StockRequestForm extends Component
     {
         return [
             'source_store_id.different' => 'Source store must be different from requester store.',
-            'items.*.product_id.required' => 'Please select a product for each row.',
+            'items.*.product_name.required_without' => 'Type or select a product for each row.',
             'items.*.product_id.distinct' => 'Same product cannot be added multiple times.',
             'items.*.quantity.min' => 'Requested quantity must be at least 0.001.',
         ];
     }
 
     /**
-     * @return array{product_id:null, quantity:float, approved_quantity:null, fulfilled_quantity:float, remarks:null}
+     * Link typed names to an existing product when they match exactly, and keep
+     * product_name in sync with the selected product.
+     */
+    protected function normalizeItems(): void
+    {
+        foreach ($this->items as $i => $item) {
+            $name = trim((string) ($item['product_name'] ?? ''));
+            $productId = ($item['product_id'] ?? null) ?: null;
+
+            if ($productId) {
+                $product = Product::query()->find($productId, ['id', 'name']);
+
+                // The text was edited after picking a product → treat it as typed text
+                if (! $product || ($name !== '' && mb_strtolower($name) !== mb_strtolower($product->name))) {
+                    $productId = null;
+                } else {
+                    $name = $product->name;
+                }
+            }
+
+            if (! $productId && $name !== '') {
+                $match = Product::query()->active()
+                    ->whereRaw('LOWER(name) = ?', [mb_strtolower($name)])
+                    ->first(['id', 'name']);
+
+                if ($match) {
+                    $productId = $match->id;
+                    $name = $match->name;
+                }
+            }
+
+            $this->items[$i]['product_id'] = $productId;
+            $this->items[$i]['product_name'] = $name !== '' ? $name : null;
+        }
+    }
+
+    /**
+     * @param  array<int, array<string, mixed>>  $items
+     */
+    protected function ensureNoDuplicateItems(array $items): void
+    {
+        $seen = [];
+
+        foreach ($items as $i => $item) {
+            $key = ! empty($item['product_id'])
+                ? 'id:' . $item['product_id']
+                : 'name:' . mb_strtolower(trim((string) $item['product_name']));
+
+            if (isset($seen[$key])) {
+                throw ValidationException::withMessages([
+                    "items.$i.product_name" => 'Same product cannot be added multiple times.',
+                ]);
+            }
+
+            $seen[$key] = true;
+        }
+    }
+
+    /**
+     * @return array{product_id:null, product_name:null, unit:null, quantity:float, approved_quantity:null, fulfilled_quantity:float, remarks:null}
      */
     protected function blankItem(): array
     {
         return [
             'product_id' => null,
+            'product_name' => null,
+            'unit' => null,
             'quantity' => 1,
             'approved_quantity' => null,
             'fulfilled_quantity' => 0,

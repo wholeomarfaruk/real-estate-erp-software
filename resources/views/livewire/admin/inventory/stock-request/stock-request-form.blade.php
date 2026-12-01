@@ -140,6 +140,12 @@
                                                 <option value="{{ $product->id }}">{{ $product->name }}{{ $product->sku ? ' ('.$product->sku.')' : '' }}</option>
                                             @endforeach
                                         </select>
+                                        @if (! empty($item['requested_as']))
+                                            <p class="mt-1 text-xs text-amber-700">
+                                                <span class="rounded-full bg-amber-100 px-2 py-0.5 font-medium">Not in product list</span>
+                                                Requested as: <span class="font-semibold">{{ $item['requested_as'] }}</span>
+                                            </p>
+                                        @endif
                                         <x-input-error for="items.{{ $index }}.product_id" class="mt-1" />
                                     </td>
 

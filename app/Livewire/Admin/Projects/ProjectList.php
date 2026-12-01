@@ -78,7 +78,12 @@ class ProjectList extends Component
             ->orderBy('created_at', 'desc')
             ->paginate(15);
 
-        $engineers = User::orderBy('name')->get(['id', 'name']);
+        $engineers = User::assignableEmployees([
+                $this->edit_chief_engineer_id,
+                $this->edit_site_engineer_id,
+            ])
+            ->orderBy('name')
+            ->get(['id', 'name']);
 
         return view('livewire.admin.projects.project-list', compact('projects', 'engineers'))
             ->layout('layouts.admin.admin');

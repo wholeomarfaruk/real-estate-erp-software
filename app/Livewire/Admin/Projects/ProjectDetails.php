@@ -291,7 +291,12 @@ class ProjectDetails extends Component
         $remaining  = $budget - $totalSpent;
         $daysLeft   = $this->project->daysToHandover();
 
-        $engineers = User::orderBy('name')->get(['id', 'name']);
+        $engineers = User::assignableEmployees([
+                $this->edit_chief_engineer_id,
+                $this->edit_site_engineer_id,
+            ])
+            ->orderBy('name')
+            ->get(['id', 'name']);
         $showEditButton = true;
 
         return view('livewire.admin.projects.project-details', [

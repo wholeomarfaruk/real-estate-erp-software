@@ -205,9 +205,11 @@
                         <tbody class="divide-y divide-gray-100">
                             @foreach ($stockRequest->items as $item)
                                 <tr>
-                                    <td class="px-4 py-3 text-sm text-gray-700">
-                                        <p class="font-medium text-gray-800">{{ $item->product?->name ?? 'N/A' }}</p>
-                                        <p class="text-xs text-gray-500">{{ $item->product?->sku ?? 'No SKU' }}</p>
+                                    <td class="px-4 py-3 text-sm text-gray-700 min-w-[220px]">
+                                        @include('livewire.admin.inventory.stock-request.partials.item-product', [
+                                            'item' => $item,
+                                            'canLink' => in_array($stockRequest->status?->value, ['draft', 'pending'], true) && auth()->user()->can('inventory.site_engineer.stock_request.approve'),
+                                        ])
                                     </td>
                                     <td class="px-4 py-3 text-sm text-gray-700">{{ number_format((float) $item->quantity, 3) }}</td>
                                     <td class="px-4 py-3 min-w-[160px]">
@@ -348,9 +350,8 @@
                                 $remaining = max(0, round($target - (float) $item->fulfilled_quantity, 3));
                             @endphp
                             <tr>
-                                <td class="px-5 py-4">
-                                    <p class="text-sm font-medium text-gray-800">{{ $item->product?->name ?? 'N/A' }}</p>
-                                    <p class="text-xs text-gray-500">{{ $item->product?->sku ?? 'No SKU' }}</p>
+                                <td class="px-5 py-4 text-sm">
+                                    @include('livewire.admin.inventory.stock-request.partials.item-product', ['item' => $item, 'canLink' => false])
                                 </td>
                                 <td class="px-5 py-4 text-sm text-gray-700">{{ number_format((float) $item->quantity, 3) }}</td>
                                 <td class="px-5 py-4 text-sm text-gray-700">{{ number_format((float) ($item->approved_quantity ?? $item->quantity), 3) }}</td>

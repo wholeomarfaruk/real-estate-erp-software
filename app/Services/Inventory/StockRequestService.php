@@ -4,7 +4,9 @@ namespace App\Services\Inventory;
 
 use App\Enums\Inventory\StockRequestStatus;
 use App\Enums\Inventory\TransferStatus;
+use App\Models\Product;
 use App\Models\StockRequest;
+use App\Models\StockRequestItem;
 use App\Models\StockRequestTransferLink;
 use App\Models\TransferTransaction;
 use Illuminate\Support\Facades\Auth;
@@ -71,6 +73,15 @@ class StockRequestService
                 throw new \DomainException('Stock request has no items to approve.');
             }
 
+            $unlisted = $lockedRequest->items->whereNull('product_id');
+
+            if ($unlisted->isNotEmpty()) {
+                throw new \DomainException(
+                    'Link these items to a product before approving: '.
+                    $unlisted->pluck('product_name')->filter()->implode(', ').'.'
+                );
+            }
+
             $hasPositiveApprovedQty = false;
 
             foreach ($lockedRequest->items as $item) {
@@ -120,6 +131,54 @@ class StockRequestService
 
             return $this->recalculateFulfillmentStatus($lockedRequest, $actorId);
         });
+    }
+
+    /**
+     * Link an item the requester typed (not in the product list) to a real product.
+     * Allowed while the request is still draft or pending.
+     */
+    public function linkItemToProduct(StockRequestItem $item, int $productId): StockRequestItem
+    {
+        return DB::transaction(function () use ($item, $productId): StockRequestItem {
+            $lockedItem = StockRequestItem::query()->with('stockRequest')->lockForUpdate()->findOrFail($item->id);
+
+            if (! in_array($lockedItem->stockRequest->status, [StockRequestStatus::DRAFT, StockRequestStatus::PENDING], true)) {
+                throw new \DomainException('Items can only be linked while the request is draft or pending.');
+            }
+
+            $product = Product::query()->active()->findOrFail($productId);
+
+            $duplicate = StockRequestItem::query()
+                ->where('stock_request_id', $lockedItem->stock_request_id)
+                ->where('product_id', $product->id)
+                ->whereKeyNot($lockedItem->id)
+                ->exists();
+
+            if ($duplicate) {
+                throw new \DomainException($product->name.' is already on this request. Adjust that row instead.');
+            }
+
+            $lockedItem->update([
+                'product_id' => $product->id,
+                // keep what the engineer typed for reference
+                'remarks' => $this->appendTypedName($lockedItem->remarks, $lockedItem->product_name, $product->name),
+                'product_name' => null,
+                'unit' => null,
+            ]);
+
+            return $lockedItem->refresh()->load('product');
+        });
+    }
+
+    protected function appendTypedName(?string $remarks, ?string $typed, string $productName): ?string
+    {
+        $typed = trim((string) $typed);
+
+        if ($typed === '' || mb_strtolower($typed) === mb_strtolower($productName)) {
+            return $remarks;
+        }
+
+        return trim(($remarks ? $remarks.' | ' : '').'Requested as: '.$typed);
     }
 
     public function rejectRequest(StockRequest $stockRequest, ?int $userId = null, ?string $remarks = null): StockRequest

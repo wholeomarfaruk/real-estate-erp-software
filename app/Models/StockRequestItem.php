@@ -13,6 +13,8 @@ class StockRequestItem extends Model
     protected $fillable = [
         'stock_request_id',
         'product_id',
+        'product_name',
+        'unit',
         'quantity',
         'approved_quantity',
         'fulfilled_quantity',
@@ -33,5 +35,17 @@ class StockRequestItem extends Model
     public function product(): BelongsTo
     {
         return $this->belongsTo(Product::class);
+    }
+
+    /** Item typed by the requester that is not linked to a product yet. */
+    public function isUnlisted(): bool
+    {
+        return $this->product_id === null;
+    }
+
+    /** Product name for display: the linked product, else the typed name. */
+    public function getDisplayNameAttribute(): string
+    {
+        return $this->product?->name ?? ($this->product_name ?: 'N/A');
     }
 }

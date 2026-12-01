@@ -161,6 +161,7 @@ td.extra .none { color:var(--muted-2); }
         No material consumption data found. Add an approved estimate and post stock consumptions for this project.
       </div>
     @else
+    <div class="overflow-x-auto">
     <table class="cons">
       <thead>
         <tr>
@@ -217,6 +218,7 @@ td.extra .none { color:var(--muted-2); }
         @endforeach
       </tbody>
     </table>
+</div>
     @php $totalRows = $rowsByPhase->flatten(1)->count(); @endphp
     <div class="table-foot">Showing {{ $totalRows }} material{{ $totalRows !== 1 ? 's' : '' }} · click any row for transaction history</div>
     @endif

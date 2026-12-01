@@ -152,6 +152,7 @@ td.amt { font-family:"JetBrains Mono",ui-monospace,monospace; font-size:12.5px; 
         No posted expenses yet for this project. Expenses appear here after they are completed in Banking.
       </div>
     @else
+    <div class="overflow-x-auto">
     <table class="exp">
       <thead>
         <tr>
@@ -180,6 +181,7 @@ td.amt { font-family:"JetBrains Mono",ui-monospace,monospace; font-size:12.5px; 
         @endforeach
       </tbody>
     </table>
+</div>
     <div class="table-foot">
       <span>Showing {{ $expenses->firstItem() }}–{{ $expenses->lastItem() }} of {{ $expenses->total() }} entries</span>
       @if($expenses->hasPages())

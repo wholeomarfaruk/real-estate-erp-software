@@ -482,6 +482,7 @@
                         <h3 class="mb-3 mt-4 text-[10.5px] font-bold uppercase tracking-widest text-gray-400">Recent
                             Transactions</h3>
                         <div class="overflow-hidden rounded-lg border border-gray-200">
+                            <div class="overflow-x-auto">
                             <table class="min-w-full text-xs">
                                 <thead>
                                     <tr class="border-b border-gray-100 bg-gray-50">
@@ -516,6 +517,7 @@
                                     @endforeach
                                 </tbody>
                             </table>
+</div>
                         </div>
                     </div>
                 @endif
@@ -712,6 +714,7 @@
                             <span>Journal preview</span>
                             <span class="normal-case tracking-normal text-gray-400">{{ $depositPreview['type'] }}</span>
                         </div>
+                        <div class="overflow-x-auto">
                         <table class="w-full text-sm">
                             <tbody class="divide-y divide-gray-100">
                                 <tr>
@@ -728,6 +731,7 @@
                                 </tr>
                             </tbody>
                         </table>
+</div>
                     </div>
                 @endif
             </div>

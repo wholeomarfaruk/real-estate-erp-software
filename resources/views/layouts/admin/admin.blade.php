@@ -14,10 +14,29 @@
     @livewireStyles
 </head>
 
-<body x-data class="mx-auto antialiased flex justify-between">
-        @include('layouts.admin.partials.sidebar')
-    <div class="min-h-screen flex-1  w-full p-6 bg-gray-100 " comment="Page Content">
-        {{ $slot }}
+<body x-data class="antialiased flex bg-gray-100 min-h-screen"
+    :class="$store.sidebar.navOpen ? 'overflow-hidden lg:overflow-auto' : ''">
+    @include('layouts.admin.partials.sidebar')
+
+    <div class="flex-1 min-w-0 flex flex-col min-h-screen">
+        {{-- Mobile / tablet top bar --}}
+        <header class="lg:hidden sticky top-0 z-30 flex items-center gap-3 h-14 px-3 sm:px-4 bg-gray-900 text-white shadow">
+            <button type="button" aria-label="Open menu"
+                @click="$store.sidebar.full = true; $store.sidebar.navOpen = true"
+                class="p-2 -ml-1 rounded-md hover:bg-gray-800 focus:outline-none">
+                <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16" />
+                </svg>
+            </button>
+            <a href="{{ route('admin.dashboard') }}" class="flex items-center gap-2 min-w-0">
+                <img src="{{ asset('assets/logo/sud-logo.png') }}" alt="" class="h-8 w-8 rounded-full bg-white p-0.5 shrink-0">
+                <span class="text-sm font-semibold truncate" x-text="$store.pageName?.name || 'Star Unity ERP'">Star Unity ERP</span>
+            </a>
+        </header>
+
+        <main class="admin-content flex-1 min-w-0 w-full p-3 sm:p-4 lg:p-6" comment="Page Content">
+            {{ $slot }}
+        </main>
     </div>
 
     <livewire:admin.notifications.bell />
@@ -106,6 +125,10 @@
                 active: '{{ $sidebarActiveGroup }}',
                 navOpen: false,
             });
+            // Close the mobile drawer when moving to desktop width or after navigating
+            const lgQuery = window.matchMedia('(min-width: 1024px)');
+            lgQuery.addEventListener('change', e => { if (e.matches) Alpine.store('sidebar').navOpen = false; });
+            document.addEventListener('livewire:navigated', () => Alpine.store('sidebar').navOpen = false);
             Alpine.store('pageName', {
                 slug: '',
                 name: '',
@@ -134,7 +157,7 @@
                 },
                 activeClass: 'bg-gray-800 text-gray-200',
                 expandedClass: 'border-l border-gray-400 ml-4 pl-4',
-                shrinkedClass: 'sm:absolute top-0 left-20 sm:shadow-md sm:z-10 sm:bg-gray-900 sm:rounded-md sm:p-4 border-l sm:border-none border-gray-400 ml-4 pl-4 sm:ml-0 w-28'
+                shrinkedClass: 'lg:absolute top-0 left-20 lg:shadow-md lg:z-10 lg:bg-gray-900 lg:rounded-md lg:p-4 border-l lg:border-none border-gray-400 ml-4 pl-4 lg:ml-0 w-28'
             }));
             // Creating component Sub Dropdown
             Alpine.data('sub_dropdown', () => ({
@@ -143,12 +166,12 @@
                     this.sub_open = !this.sub_open;
                 },
                 sub_expandedClass: 'border-l border-gray-400 ml-4 pl-4',
-                sub_shrinkedClass: 'sm:absolute top-0 left-28 sm:shadow-md sm:z-10 sm:bg-gray-900 sm:rounded-md sm:p-4 border-l sm:border-none border-gray-400 ml-4 pl-4 sm:ml-0 w-28'
+                sub_shrinkedClass: 'lg:absolute top-0 left-28 lg:shadow-md lg:z-10 lg:bg-gray-900 lg:rounded-md lg:p-4 border-l lg:border-none border-gray-400 ml-4 pl-4 lg:ml-0 w-28'
             }));
             // Creating tooltip
             Alpine.data('tooltip', () => ({
                 show: false,
-                visibleClass: 'block sm:absolute -top-7 sm:border border-gray-800 left-5 sm:text-sm sm:bg-gray-900 sm:px-2 sm:py-1 sm:rounded-md'
+                visibleClass: 'block lg:absolute -top-7 lg:border border-gray-800 left-5 lg:text-sm lg:bg-gray-900 lg:px-2 lg:py-1 lg:rounded-md'
             }))
 
         })

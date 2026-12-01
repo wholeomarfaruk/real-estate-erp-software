@@ -72,6 +72,8 @@ class StockRequestForm extends Component
             $this->items = $stockRequest->items
                 ->map(fn ($item): array => [
                     'product_id' => $item->product_id,
+                    // Name the site engineer typed for an item not in the product list
+                    'requested_as' => $item->product_id ? null : $item->product_name,
                     'quantity' => (float) $item->quantity,
                     'approved_quantity' => $item->approved_quantity !== null ? (float) $item->approved_quantity : null,
                     'fulfilled_quantity' => (float) $item->fulfilled_quantity,
@@ -260,13 +262,15 @@ class StockRequestForm extends Component
                 $this->editMode = true;
             }
 
-            foreach ($validated['items'] as $item) {
+            foreach ($validated['items'] as $index => $item) {
                 $record->items()->create([
                     'product_id' => $item['product_id'],
                     'quantity' => $item['quantity'],
                     'approved_quantity' => null,
                     'fulfilled_quantity' => 0,
-                    'remarks' => $item['remarks'] ?? null,
+                    'remarks' => ! empty($this->items[$index]['requested_as'] ?? null)
+                        ? trim((($item['remarks'] ?? '') ? $item['remarks'].' | ' : '').'Requested as: '.$this->items[$index]['requested_as'])
+                        : ($item['remarks'] ?? null),
                 ]);
             }
 

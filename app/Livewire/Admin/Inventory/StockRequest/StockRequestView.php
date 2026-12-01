@@ -5,6 +5,7 @@ namespace App\Livewire\Admin\Inventory\StockRequest;
 use App\Enums\Inventory\StockRequestStatus;
 use App\Enums\Inventory\TransferStatus;
 use App\Livewire\Admin\Inventory\Concerns\InteractsWithInventoryAccess;
+use App\Livewire\Admin\Inventory\Concerns\LinksUnlistedStockRequestItems;
 use App\Models\StockRequest;
 use App\Models\TransferTransaction;
 use App\Services\Inventory\StockRequestService;
@@ -15,6 +16,7 @@ use Livewire\Component;
 class StockRequestView extends Component
 {
     use InteractsWithInventoryAccess;
+    use LinksUnlistedStockRequestItems;
 
     public StockRequest $stockRequest;
 
@@ -257,7 +259,7 @@ class StockRequestView extends Component
             'approver:id,name',
             'rejecter:id,name',
             'fulfiller:id,name',
-            'items.product:id,name,sku',
+            'items.product:id,name,sku,unit',
             'transfers.senderStore:id,name,code',
             'transfers.receiverStore:id,name,code',
         ]);
@@ -293,5 +295,10 @@ class StockRequestView extends Component
             403,
             'You are not allowed to access this stock request.'
         );
+    }
+
+    protected function unlistedItemLinkPermission(): string
+    {
+        return 'inventory.stock_request.approve';
     }
 }

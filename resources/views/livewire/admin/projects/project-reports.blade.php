@@ -220,6 +220,7 @@ table.rep tfoot td { padding:12px 18px; border-top:2px solid var(--ink); font-we
   {{-- Phase-wise cost --}}
   <div class="panel" style="margin-bottom:18px;">
     <div class="panel-head"><h3>Phase-wise Cost Summary</h3><span class="sub">Estimate vs actual by construction phase</span></div>
+    <div class="overflow-x-auto">
     <table class="rep">
       <thead>
         <tr>
@@ -260,6 +261,7 @@ table.rep tfoot td { padding:12px 18px; border-top:2px solid var(--ink); font-we
         </tr>
       </tfoot>
     </table>
+</div>
   </div>
 
   {{-- Monthly spend trend --}}

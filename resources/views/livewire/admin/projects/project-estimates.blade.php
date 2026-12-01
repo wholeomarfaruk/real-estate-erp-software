@@ -410,6 +410,7 @@ tfoot .grand-val { text-align:right; font-family:"JetBrains Mono",ui-monospace,m
     @if($boqItems->isEmpty())
       <div style="padding:40px;text-align:center;color:var(--muted);font-style:italic;">No estimate items found.</div>
     @else
+    <div class="overflow-x-auto">
     <table class="boq">
       <thead>
         <tr>
@@ -466,6 +467,7 @@ tfoot .grand-val { text-align:right; font-family:"JetBrains Mono",ui-monospace,m
         </tr>
       </tfoot>
     </table>
+</div>
     @endif
 
   </div>{{-- end boq-wrap --}}

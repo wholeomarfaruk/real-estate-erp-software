@@ -9,3 +9,100 @@
 [x-cloak] {
     display: none;
 }
+
+/* ───────────────────────────────────────────────────────────────
+   Responsive safety net for admin pages
+   Breakpoints: xs < 640px · sm/md (tablet) 640–1023px · lg ≥ 1024px
+   Many views use inline grid-template-columns or unprefixed
+   grid-cols-N; these rules collapse them on smaller screens.
+   ─────────────────────────────────────────────────────────────── */
+
+/* Never let page content push the viewport sideways */
+.admin-content { overflow-x: clip; }
+.admin-content img,
+.admin-content video,
+.admin-content canvas { max-width: 100%; }
+
+/* Tablet & below (< 1024px) */
+@media (max-width: 1023.98px) {
+    /* Wide multi-column inline grids → 2 columns */
+    .admin-content [style*="grid-template-columns:repeat(4"],
+    .admin-content [style*="grid-template-columns: repeat(4"],
+    .admin-content [style*="grid-template-columns:repeat(5"],
+    .admin-content [style*="grid-template-columns: repeat(5"],
+    .admin-content [style*="grid-template-columns:repeat(6"],
+    .admin-content [style*="grid-template-columns: repeat(6"] {
+        grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+    }
+
+    /* Main + fixed-width side panel layouts → stack */
+    .admin-content [style*="grid-template-columns:1fr 340px"],
+    .admin-content [style*="grid-template-columns:340px 1fr"],
+    .admin-content [style*="grid-template-columns:300px 1fr"],
+    .admin-content [style*="grid-template-columns:1fr 300px"],
+    .admin-content [style*="grid-template-columns:1fr 360px"],
+    .admin-content [style*="grid-template-columns:1fr 320px"] {
+        grid-template-columns: minmax(0, 1fr) !important;
+    }
+
+    /* Unprefixed Tailwind grids with many columns */
+    .admin-content .grid-cols-5,
+    .admin-content .grid-cols-6,
+    .admin-content .grid-cols-7,
+    .admin-content .grid-cols-8 {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+    .admin-content .grid-cols-12 {
+        grid-template-columns: repeat(6, minmax(0, 1fr));
+    }
+}
+
+/* Phones (< 640px) */
+@media (max-width: 639.98px) {
+    /* Any remaining multi-column inline grid → single column.
+       (auto-fill / auto-fit grids already adapt and are left alone.) */
+    .admin-content [style*="grid-template-columns"]:not([style*="auto-fill"]):not([style*="auto-fit"]):not([style*="1fr auto"]):not([style*="repeat(4"]):not([style*="repeat(5"]):not([style*="repeat(6"]) {
+        grid-template-columns: minmax(0, 1fr) !important;
+    }
+    /* KPI strips stay 2-up on phones */
+    .admin-content [style*="grid-template-columns:repeat(4"],
+    .admin-content [style*="grid-template-columns: repeat(4"],
+    .admin-content [style*="grid-template-columns:repeat(5"],
+    .admin-content [style*="grid-template-columns: repeat(5"],
+    .admin-content [style*="grid-template-columns:repeat(6"],
+    .admin-content [style*="grid-template-columns: repeat(6"] {
+        grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+    }
+    /* Spanning children shouldn't force extra columns */
+    .admin-content [style*="grid-template-columns"] > [style*="grid-column"] {
+        grid-column: 1 / -1 !important;
+    }
+
+    .admin-content .grid-cols-3,
+    .admin-content .grid-cols-4,
+    .admin-content .grid-cols-5,
+    .admin-content .grid-cols-6,
+    .admin-content .grid-cols-7,
+    .admin-content .grid-cols-8 {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+    .admin-content .grid-cols-12 {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+    .admin-content .grid-cols-12 > [class*="col-span-"] {
+        grid-column: 1 / -1;
+    }
+
+    /* Inline flex rows with fixed gaps should wrap */
+    .admin-content [style*="display:flex"][style*="justify-content:space-between"] {
+        flex-wrap: wrap;
+    }
+
+    /* Big inline paddings shrink */
+    .admin-content [style*="padding:28px 24px"] { padding-left: 4px !important; padding-right: 4px !important; }
+    .admin-content [style*="padding:20px 24px"] { padding-left: 4px !important; padding-right: 4px !important; }
+
+    /* Modal/dialog panels use full width */
+    .fixed.inset-0 > [class*="max-w-"] { max-width: 100% !important; }
+
+}

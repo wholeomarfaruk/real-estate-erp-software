@@ -35,6 +35,7 @@
 
         {{-- Table --}}
         <div style="background:var(--paper);border:1px solid var(--rule);border-radius:10px;overflow:hidden;">
+            <div class="overflow-x-auto">
             <table style="width:100%;border-collapse:collapse;font-size:13px;">
                 <thead>
                     <tr style="background:var(--canvas);border-bottom:1px solid var(--rule);">
@@ -94,6 +95,7 @@
                     @endforelse
                 </tbody>
             </table>
+</div>
             @if($audiences->hasPages())
             <div style="padding:12px 16px;border-top:1px solid var(--rule);background:var(--canvas);">{{ $audiences->links() }}</div>
             @endif

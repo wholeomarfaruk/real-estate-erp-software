@@ -116,6 +116,22 @@ class User extends Authenticatable
         return $this->hasOne(Employee::class);
     }
 
+    /**
+     * Users linked to an active employee record (for engineer / staff assignment dropdowns).
+     * Any ids in $alwaysInclude are kept so a currently-assigned user still shows on edit.
+     */
+    public function scopeAssignableEmployees($query, array $alwaysInclude = [])
+    {
+        $alwaysInclude = array_values(array_filter($alwaysInclude));
+
+        return $query->where(function ($q) use ($alwaysInclude) {
+            $q->whereHas('employee', fn ($e) => $e->where('status', 'active'));
+            if ($alwaysInclude) {
+                $q->orWhereIn('id', $alwaysInclude);
+            }
+        });
+    }
+
     public function managedStores(): HasMany
     {
         return $this->hasMany(Store::class, 'manager_user_id');
