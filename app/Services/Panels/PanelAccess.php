@@ -56,6 +56,20 @@ class PanelAccess
             return null;
         }
 
+        return $this->links($user, $menu);
+    }
+
+    /** The engineers' report links, for an engineer whose login uses the full sidebar of the Admin panel. */
+    public function engineerReports(?User $user): array
+    {
+        return $user?->seesOnlyAssignedProjects()
+            ? $this->links($user, ['Reports' => config('panels.engineers.menu.Reports')])
+            : [];
+    }
+
+    /** Menu sections with only the entries the user may open. */
+    private function links(User $user, array $menu): array
+    {
         return array_filter(array_map(fn (array $items): array => array_values(array_filter(array_map(
             fn (array $item): ?array => Route::has($item[1]) && ($item[2] === null || $user->can($item[2])) ? [
                 'label'  => $item[0],

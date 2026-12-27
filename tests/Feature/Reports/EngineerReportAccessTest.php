@@ -136,6 +136,23 @@ class EngineerReportAccessTest extends TestCase
         }
     }
 
+    public function test_the_links_also_show_in_the_admin_panel(): void
+    {
+        $admin = Panel::query()->where('slug', 'admin')->sole();
+
+        foreach ([[$this->site, false], [$this->chief, true]] as [$user, $seesPrices]) {
+            $user->panels()->sync([$admin->id]);
+            $page = $this->actingAs($user)->get(route('admin.inventory.reports.low-stock'))->assertOk()
+                ->assertSee('Stock In &amp; Out', false)->assertSee('Received from Suppliers');
+            $seesPrices ? $page->assertSee('Material Prices') : $page->assertDontSee('Material Prices');
+        }
+
+        $other = User::factory()->create();
+        $other->assignRole(Role::findOrCreate('storemanager', 'web')->givePermissionTo('inventory.stock.report.view'));
+        $other->panels()->sync([$admin->id]);
+        $this->actingAs($other)->get(route('admin.inventory.reports.low-stock'))->assertOk()->assertDontSee('Received from Suppliers');
+    }
+
     public function test_the_pages_open_from_the_menu(): void
     {
         foreach ([[$this->site, 5], [$this->chief, 8]] as [$user, $count]) {

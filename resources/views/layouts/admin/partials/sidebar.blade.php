@@ -267,6 +267,12 @@
                     </div>
                 @endif
 
+                @cannot('module.reports.access')
+                    @if ($engineerReports = $panelAccess->engineerReports(auth()->user()))
+                        @include('layouts.admin.partials.panel-menu', ['menu' => $engineerReports])
+                    @endif
+                @endcannot
+
                 @can('module.reports.access')
                 <!-- Reports -->
                 <div class="mt-2 mb-1">
