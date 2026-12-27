@@ -788,16 +788,6 @@ class AssignPermissionSeeder extends Seeder
         $adminPanelId = Panel::where('slug', 'admin')->value('id');
 
         $this->assignRoleAndPanel('superadmin@gmail.com', 'superadmin', $adminPanelId);
-        $this->assignRoleAndPanel('admin@gmail.com', 'admin', $adminPanelId);
-        $this->assignRoleAndPanel('storemanager@gmail.com', 'storemanager', $adminPanelId);
-        $this->assignRoleAndPanel('chiefengineer@gmail.com', 'chiefengineer', $adminPanelId);
-        $this->assignRoleAndPanel('chairman@gmail.com', 'chairman', $adminPanelId);
-        $this->assignRoleAndPanel('accountant@gmail.com', 'accounts', $adminPanelId);
-        $this->assignRoleAndPanel('engineer@gmail.com', 'engineer', $adminPanelId);
-        $this->assignRoleAndPanel('md@gmail.com', 'md', $adminPanelId);
-        $this->assignRoleAndPanel('employee@gmail.com', 'employee', $adminPanelId);
-        $this->assignRoleAndPanel('supplier@gmail.com', 'supplier', $adminPanelId);
-        $this->assignRoleAndPanel('salesmarketing@gmail.com', 'salesmarketing', $adminPanelId);
 
     }
 
