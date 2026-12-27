@@ -492,32 +492,38 @@
                         <div class="grid gap-3 sm:grid-cols-2">
                             <div>
                                 <label class="{{ $lbl }}">Department</label>
-                                <select wire:model.live="emp.department_id" class="{{ $in }}">
-                                    <option value="">—</option>
-                                    @foreach ($departments as $d)
-                                        <option value="{{ $d->id }}">{{ $d->name }}</option>
-                                    @endforeach
-                                </select>
+                                <x-searchable-select>
+                                    <select wire:model.live="emp.department_id" class="{{ $in }}">
+                                        <option value="">—</option>
+                                        @foreach ($departments as $d)
+                                            <option value="{{ $d->id }}">{{ $d->name }}</option>
+                                        @endforeach
+                                    </select>
+                                </x-searchable-select>
                                 @error('emp.department_id') <p class="mt-1 text-xs text-red-600">{{ $message }}</p> @enderror
                             </div>
                             <div>
                                 <label class="{{ $lbl }}">Designation</label>
-                                <select wire:model="emp.designation_id" class="{{ $in }}">
-                                    <option value="">{{ $designations->isEmpty() ? 'No designations' : '—' }}</option>
-                                    @foreach ($designations as $d)
-                                        <option value="{{ $d->id }}">{{ $d->name }}</option>
-                                    @endforeach
-                                </select>
+                                <x-searchable-select>
+                                    <select wire:model="emp.designation_id" class="{{ $in }}">
+                                        <option value="">{{ $designations->isEmpty() ? 'No designations' : '—' }}</option>
+                                        @foreach ($designations as $d)
+                                            <option value="{{ $d->id }}">{{ $d->name }}</option>
+                                        @endforeach
+                                    </select>
+                                </x-searchable-select>
                                 @error('emp.designation_id') <p class="mt-1 text-xs text-red-600">{{ $message }}</p> @enderror
                             </div>
                             <div>
                                 <label class="{{ $lbl }}">Work station <span class="text-red-500">*</span></label>
-                                <select wire:model="emp.work_station_id" class="{{ $in }}">
-                                    <option value="">Select</option>
-                                    @foreach ($workStations as $w)
-                                        <option value="{{ $w->id }}">{{ $w->name }}</option>
-                                    @endforeach
-                                </select>
+                                <x-searchable-select>
+                                    <select wire:model="emp.work_station_id" class="{{ $in }}">
+                                        <option value="">Select</option>
+                                        @foreach ($workStations as $w)
+                                            <option value="{{ $w->id }}">{{ $w->name }}</option>
+                                        @endforeach
+                                    </select>
+                                </x-searchable-select>
                                 @error('emp.work_station_id') <p class="mt-1 text-xs text-red-600">{{ $message }}</p> @enderror
                             </div>
                             <div>

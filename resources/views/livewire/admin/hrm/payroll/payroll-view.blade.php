@@ -261,12 +261,14 @@
                 @if ($payment_type === 'bank')
                     <div>
                         <label class="text-sm font-medium text-gray-700">Account</label>
-                        <select wire:model.defer="bank_account_id" class="mt-1 h-10 w-full rounded-lg border border-gray-300 px-3 text-sm focus:border-indigo-500 focus:outline-none">
-                            <option value="">Select account</option>
-                            @foreach ($bankAccounts as $account)
-                                <option value="{{ $account->id }}">{{ $account->code }} - {{ $account->name }} ({{ ucfirst($account->type?->value ?? 'N/A') }})</option>
-                            @endforeach
-                        </select>
+                        <x-searchable-select>
+                            <select wire:model.defer="bank_account_id" class="mt-1 h-10 w-full rounded-lg border border-gray-300 px-3 text-sm focus:border-indigo-500 focus:outline-none">
+                                <option value="">Select account</option>
+                                @foreach ($bankAccounts as $account)
+                                    <option value="{{ $account->id }}">{{ $account->code }} - {{ $account->name }} ({{ ucfirst($account->type?->value ?? 'N/A') }})</option>
+                                @endforeach
+                            </select>
+                        </x-searchable-select>
                         @error('bank_account_id') <p class="mt-1 text-xs text-rose-600">{{ $message }}</p> @enderror
                     </div>
                     <div>
@@ -291,14 +293,16 @@
                 @if ($payment_type === 'advance')
                     <div class="sm:col-span-2">
                         <label class="text-sm font-medium text-gray-700">Select Advance to Recover</label>
-                        <select wire:model.live="advance_id" class="mt-1 h-10 w-full rounded-lg border border-gray-300 px-3 text-sm focus:border-indigo-500 focus:outline-none">
-                            <option value="">-- Select advance --</option>
-                            @foreach ($pendingAdvances as $adv)
-                                <option value="{{ $adv->id }}">
-                                    {{ $adv->advance_date->format('d M Y') }} — Remaining: {{ number_format((float) $adv->remaining_amount, 2) }}
-                                </option>
-                            @endforeach
-                        </select>
+                        <x-searchable-select>
+                            <select wire:model.live="advance_id" class="mt-1 h-10 w-full rounded-lg border border-gray-300 px-3 text-sm focus:border-indigo-500 focus:outline-none">
+                                <option value="">-- Select advance --</option>
+                                @foreach ($pendingAdvances as $adv)
+                                    <option value="{{ $adv->id }}">
+                                        {{ $adv->advance_date->format('d M Y') }} — Remaining: {{ number_format((float) $adv->remaining_amount, 2) }}
+                                    </option>
+                                @endforeach
+                            </select>
+                        </x-searchable-select>
                         @if ($advance_id)
                             <p class="mt-1 text-xs text-gray-500">
                                 Advance amount: {{ number_format((float) $pendingAdvances->firstWhere('id', $advance_id)->amount ?? 0, 2) }}

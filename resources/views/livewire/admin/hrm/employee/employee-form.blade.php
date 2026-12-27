@@ -66,32 +66,38 @@
             <div class="mt-4 grid grid-cols-1 gap-4 md:grid-cols-2">
                 <div>
                     <label class="text-sm font-medium text-gray-700">Department</label>
-                    <select wire:model.defer="department_id" class="mt-1 h-10 w-full rounded-lg border border-gray-300 px-3 text-sm focus:border-indigo-500 focus:outline-none">
-                        <option value="">Select department</option>
-                        @foreach ($departments as $department)
-                            <option value="{{ $department->id }}">{{ $department->name }}</option>
-                        @endforeach
-                    </select>
+                    <x-searchable-select>
+                        <select wire:model.defer="department_id" class="mt-1 h-10 w-full rounded-lg border border-gray-300 px-3 text-sm focus:border-indigo-500 focus:outline-none">
+                            <option value="">Select department</option>
+                            @foreach ($departments as $department)
+                                <option value="{{ $department->id }}">{{ $department->name }}</option>
+                            @endforeach
+                        </select>
+                    </x-searchable-select>
                     @error('department_id') <p class="mt-1 text-xs text-rose-600">{{ $message }}</p> @enderror
                 </div>
                 <div>
                     <label class="text-sm font-medium text-gray-700">Designation</label>
-                    <select wire:model.defer="designation_id" class="mt-1 h-10 w-full rounded-lg border border-gray-300 px-3 text-sm focus:border-indigo-500 focus:outline-none">
-                        <option value="">Select designation</option>
-                        @foreach ($designations as $designation)
-                            <option value="{{ $designation->id }}">{{ $designation->name }}</option>
-                        @endforeach
-                    </select>
+                    <x-searchable-select>
+                        <select wire:model.defer="designation_id" class="mt-1 h-10 w-full rounded-lg border border-gray-300 px-3 text-sm focus:border-indigo-500 focus:outline-none">
+                            <option value="">Select designation</option>
+                            @foreach ($designations as $designation)
+                                <option value="{{ $designation->id }}">{{ $designation->name }}</option>
+                            @endforeach
+                        </select>
+                    </x-searchable-select>
                     @error('designation_id') <p class="mt-1 text-xs text-rose-600">{{ $message }}</p> @enderror
                 </div>
                 <div>
                     <label class="text-sm font-medium text-gray-700">Work Station <span class="text-rose-500">*</span></label>
-                    <select wire:model.defer="work_station_id" class="mt-1 h-10 w-full rounded-lg border border-gray-300 px-3 text-sm focus:border-indigo-500 focus:outline-none">
-                        <option value="">Select work station</option>
-                        @foreach ($workStations as $workStation)
-                            <option value="{{ $workStation->id }}">{{ $workStation->name }}</option>
-                        @endforeach
-                    </select>
+                    <x-searchable-select>
+                        <select wire:model.defer="work_station_id" class="mt-1 h-10 w-full rounded-lg border border-gray-300 px-3 text-sm focus:border-indigo-500 focus:outline-none">
+                            <option value="">Select work station</option>
+                            @foreach ($workStations as $workStation)
+                                <option value="{{ $workStation->id }}">{{ $workStation->name }}</option>
+                            @endforeach
+                        </select>
+                    </x-searchable-select>
                     @error('work_station_id') <p class="mt-1 text-xs text-rose-600">{{ $message }}</p> @enderror
                 </div>
                 <div>
@@ -141,12 +147,14 @@
             <div class="mt-4 grid grid-cols-1 gap-4 md:grid-cols-2">
                 <div>
                     <label class="text-sm font-medium text-gray-700">Linked User (Optional)</label>
-                    <select wire:model.live="user_id" class="mt-1 h-10 w-full rounded-lg border border-gray-300 px-3 text-sm focus:border-indigo-500 focus:outline-none">
-                        <option value="">No Login User</option>
-                        @foreach ($users as $user)
-                            <option value="{{ $user->id }}">{{ $user->name }} ({{ $user->email }})</option>
-                        @endforeach
-                    </select>
+                    <x-searchable-select>
+                        <select wire:model.live="user_id" class="mt-1 h-10 w-full rounded-lg border border-gray-300 px-3 text-sm focus:border-indigo-500 focus:outline-none">
+                            <option value="">No Login User</option>
+                            @foreach ($users as $user)
+                                <option value="{{ $user->id }}">{{ $user->name }} ({{ $user->email }})</option>
+                            @endforeach
+                        </select>
+                    </x-searchable-select>
                     @error('user_id') <p class="mt-1 text-xs text-rose-600">{{ $message }}</p> @enderror
                     <p class="mt-1 text-xs text-gray-500">Has login: {{ $has_login ? 'Yes' : 'No' }}</p>
                 </div>

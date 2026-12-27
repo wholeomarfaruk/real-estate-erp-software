@@ -70,22 +70,26 @@
 
                 <div>
                     <label for="requesterStoreFilter" class="sr-only">Requester Store</label>
-                    <select id="requesterStoreFilter" wire:model.live="requesterStoreFilter" class="h-11 w-full rounded-lg border border-gray-300 px-3 text-sm text-gray-800 focus:border-indigo-500 focus:outline-none">
-                        <option value="">Requester Store</option>
-                        @foreach ($requesterStores as $store)
-                            <option value="{{ $store->id }}">{{ $store->name }}</option>
-                        @endforeach
-                    </select>
+                    <x-searchable-select>
+                        <select id="requesterStoreFilter" wire:model.live="requesterStoreFilter" class="h-11 w-full rounded-lg border border-gray-300 px-3 text-sm text-gray-800 focus:border-indigo-500 focus:outline-none">
+                            <option value="">Requester Store</option>
+                            @foreach ($requesterStores as $store)
+                                <option value="{{ $store->id }}">{{ $store->name }}</option>
+                            @endforeach
+                        </select>
+                    </x-searchable-select>
                 </div>
 
                 <div>
                     <label for="sourceStoreFilter" class="sr-only">Source Store</label>
-                    <select id="sourceStoreFilter" wire:model.live="sourceStoreFilter" class="h-11 w-full rounded-lg border border-gray-300 px-3 text-sm text-gray-800 focus:border-indigo-500 focus:outline-none">
-                        <option value="">Source Store</option>
-                        @foreach ($officeStores as $store)
-                            <option value="{{ $store->id }}">{{ $store->name }}</option>
-                        @endforeach
-                    </select>
+                    <x-searchable-select>
+                        <select id="sourceStoreFilter" wire:model.live="sourceStoreFilter" class="h-11 w-full rounded-lg border border-gray-300 px-3 text-sm text-gray-800 focus:border-indigo-500 focus:outline-none">
+                            <option value="">Source Store</option>
+                            @foreach ($officeStores as $store)
+                                <option value="{{ $store->id }}">{{ $store->name }}</option>
+                            @endforeach
+                        </select>
+                    </x-searchable-select>
                 </div>
 
                 <div>
@@ -100,12 +104,14 @@
 
                 <div>
                     <label for="projectFilter" class="sr-only">Project</label>
-                    <select id="projectFilter" wire:model.live="projectFilter" class="h-11 w-full rounded-lg border border-gray-300 px-3 text-sm text-gray-800 focus:border-indigo-500 focus:outline-none">
-                        <option value="">All Projects</option>
-                        @foreach ($projects as $project)
-                            <option value="{{ $project->id }}">{{ $project->name }}</option>
-                        @endforeach
-                    </select>
+                    <x-searchable-select>
+                        <select id="projectFilter" wire:model.live="projectFilter" class="h-11 w-full rounded-lg border border-gray-300 px-3 text-sm text-gray-800 focus:border-indigo-500 focus:outline-none">
+                            <option value="">All Projects</option>
+                            @foreach ($projects as $project)
+                                <option value="{{ $project->id }}">{{ $project->name }}</option>
+                            @endforeach
+                        </select>
+                    </x-searchable-select>
                 </div>
 
                 <div class="grid grid-cols-2 gap-2">

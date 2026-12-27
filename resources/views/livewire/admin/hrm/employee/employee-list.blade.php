@@ -26,28 +26,34 @@
                     >
                 </div>
                 <div class="lg:col-span-2">
-                    <select wire:model.live="departmentFilter" class="h-11 w-full rounded-lg border border-gray-300 px-3 text-sm text-gray-800 focus:border-indigo-500 focus:outline-none">
-                        <option value="">All Departments</option>
-                        @foreach ($departments as $department)
-                            <option value="{{ $department->id }}">{{ $department->name }}</option>
-                        @endforeach
-                    </select>
+                    <x-searchable-select>
+                        <select wire:model.live="departmentFilter" class="h-11 w-full rounded-lg border border-gray-300 px-3 text-sm text-gray-800 focus:border-indigo-500 focus:outline-none">
+                            <option value="">All Departments</option>
+                            @foreach ($departments as $department)
+                                <option value="{{ $department->id }}">{{ $department->name }}</option>
+                            @endforeach
+                        </select>
+                    </x-searchable-select>
                 </div>
                 <div class="lg:col-span-2">
-                    <select wire:model.live="designationFilter" class="h-11 w-full rounded-lg border border-gray-300 px-3 text-sm text-gray-800 focus:border-indigo-500 focus:outline-none">
-                        <option value="">All Designations</option>
-                        @foreach ($designations as $designation)
-                            <option value="{{ $designation->id }}">{{ $designation->name }}</option>
-                        @endforeach
-                    </select>
+                    <x-searchable-select>
+                        <select wire:model.live="designationFilter" class="h-11 w-full rounded-lg border border-gray-300 px-3 text-sm text-gray-800 focus:border-indigo-500 focus:outline-none">
+                            <option value="">All Designations</option>
+                            @foreach ($designations as $designation)
+                                <option value="{{ $designation->id }}">{{ $designation->name }}</option>
+                            @endforeach
+                        </select>
+                    </x-searchable-select>
                 </div>
                 <div class="lg:col-span-2">
-                    <select wire:model.live="workStationFilter" class="h-11 w-full rounded-lg border border-gray-300 px-3 text-sm text-gray-800 focus:border-indigo-500 focus:outline-none">
-                        <option value="">All Work Stations</option>
-                        @foreach ($workStations as $workStation)
-                            <option value="{{ $workStation->id }}">{{ $workStation->name }}</option>
-                        @endforeach
-                    </select>
+                    <x-searchable-select>
+                        <select wire:model.live="workStationFilter" class="h-11 w-full rounded-lg border border-gray-300 px-3 text-sm text-gray-800 focus:border-indigo-500 focus:outline-none">
+                            <option value="">All Work Stations</option>
+                            @foreach ($workStations as $workStation)
+                                <option value="{{ $workStation->id }}">{{ $workStation->name }}</option>
+                            @endforeach
+                        </select>
+                    </x-searchable-select>
                 </div>
                 <div class="lg:col-span-1">
                     <select wire:model.live="statusFilter" class="h-11 w-full rounded-lg border border-gray-300 px-3 text-sm text-gray-800 focus:border-indigo-500 focus:outline-none">

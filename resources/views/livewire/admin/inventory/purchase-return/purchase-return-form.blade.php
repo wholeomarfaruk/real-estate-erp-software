@@ -50,53 +50,61 @@
 
                 <div>
                     <label for="supplier_id" class="text-sm font-medium text-gray-700">Supplier *</label>
-                    <select id="supplier_id" wire:model.live="supplier_id" @disabled($isLocked)
-                        class="mt-1 h-11 w-full rounded-lg border border-gray-300 px-3 text-sm text-gray-800 focus:border-indigo-500 focus:outline-none disabled:bg-gray-50 disabled:text-gray-500">
-                        <option value="">Select supplier</option>
-                        @foreach ($suppliers as $supplier)
-                            <option value="{{ $supplier->id }}">{{ $supplier->name }}</option>
-                        @endforeach
-                    </select>
+                    <x-searchable-select>
+                        <select id="supplier_id" wire:model.live="supplier_id" @disabled($isLocked)
+                            class="mt-1 h-11 w-full rounded-lg border border-gray-300 px-3 text-sm text-gray-800 focus:border-indigo-500 focus:outline-none disabled:bg-gray-50 disabled:text-gray-500">
+                            <option value="">Select supplier</option>
+                            @foreach ($suppliers as $supplier)
+                                <option value="{{ $supplier->id }}">{{ $supplier->name }}</option>
+                            @endforeach
+                        </select>
+                    </x-searchable-select>
                     <x-input-error for="supplier_id" class="mt-1" />
                 </div>
 
                 <div>
                     <label for="store_id" class="text-sm font-medium text-gray-700">Central Store *</label>
-                    <select id="store_id" wire:model.live="store_id" @disabled($isLocked)
-                        class="mt-1 h-11 w-full rounded-lg border border-gray-300 px-3 text-sm text-gray-800 focus:border-indigo-500 focus:outline-none disabled:bg-gray-50 disabled:text-gray-500">
-                        <option value="">Select central store</option>
-                        @foreach ($stores as $store)
-                            <option value="{{ $store->id }}">{{ $store->name }} ({{ $store->code }})</option>
-                        @endforeach
-                    </select>
+                    <x-searchable-select>
+                        <select id="store_id" wire:model.live="store_id" @disabled($isLocked)
+                            class="mt-1 h-11 w-full rounded-lg border border-gray-300 px-3 text-sm text-gray-800 focus:border-indigo-500 focus:outline-none disabled:bg-gray-50 disabled:text-gray-500">
+                            <option value="">Select central store</option>
+                            @foreach ($stores as $store)
+                                <option value="{{ $store->id }}">{{ $store->name }} ({{ $store->code }})</option>
+                            @endforeach
+                        </select>
+                    </x-searchable-select>
                     <x-input-error for="store_id" class="mt-1" />
                 </div>
 
                 <div>
                     <label for="purchase_order_id" class="text-sm font-medium text-gray-700">Linked Purchase Order</label>
-                    <select id="purchase_order_id" wire:model="purchase_order_id" @disabled($isLocked)
-                        class="mt-1 h-11 w-full rounded-lg border border-gray-300 px-3 text-sm text-gray-800 focus:border-indigo-500 focus:outline-none disabled:bg-gray-50 disabled:text-gray-500">
-                        <option value="">Auto from stock receive / optional</option>
-                        @foreach ($purchaseOrders as $purchaseOrder)
-                            <option value="{{ $purchaseOrder->id }}">
-                                {{ $purchaseOrder->po_no }} - {{ $purchaseOrder->supplier?->name ?? 'No Supplier' }}
-                            </option>
-                        @endforeach
-                    </select>
+                    <x-searchable-select>
+                        <select id="purchase_order_id" wire:model="purchase_order_id" @disabled($isLocked)
+                            class="mt-1 h-11 w-full rounded-lg border border-gray-300 px-3 text-sm text-gray-800 focus:border-indigo-500 focus:outline-none disabled:bg-gray-50 disabled:text-gray-500">
+                            <option value="">Auto from stock receive / optional</option>
+                            @foreach ($purchaseOrders as $purchaseOrder)
+                                <option value="{{ $purchaseOrder->id }}">
+                                    {{ $purchaseOrder->po_no }} - {{ $purchaseOrder->supplier?->name ?? 'No Supplier' }}
+                                </option>
+                            @endforeach
+                        </select>
+                    </x-searchable-select>
                     <x-input-error for="purchase_order_id" class="mt-1" />
                 </div>
 
                 <div>
                     <label for="stock_receive_id" class="text-sm font-medium text-gray-700">Linked Stock Receive *</label>
-                    <select id="stock_receive_id" wire:model.live="stock_receive_id" @disabled($isLocked)
-                        class="mt-1 h-11 w-full rounded-lg border border-gray-300 px-3 text-sm text-gray-800 focus:border-indigo-500 focus:outline-none disabled:bg-gray-50 disabled:text-gray-500">
-                        <option value="">Select stock receive</option>
-                        @foreach ($stockReceives as $stockReceive)
-                            <option value="{{ $stockReceive->id }}">
-                                {{ $stockReceive->receive_no }} - {{ $stockReceive->supplier?->name ?? 'N/A' }}
-                            </option>
-                        @endforeach
-                    </select>
+                    <x-searchable-select>
+                        <select id="stock_receive_id" wire:model.live="stock_receive_id" @disabled($isLocked)
+                            class="mt-1 h-11 w-full rounded-lg border border-gray-300 px-3 text-sm text-gray-800 focus:border-indigo-500 focus:outline-none disabled:bg-gray-50 disabled:text-gray-500">
+                            <option value="">Select stock receive</option>
+                            @foreach ($stockReceives as $stockReceive)
+                                <option value="{{ $stockReceive->id }}">
+                                    {{ $stockReceive->receive_no }} - {{ $stockReceive->supplier?->name ?? 'N/A' }}
+                                </option>
+                            @endforeach
+                        </select>
+                    </x-searchable-select>
                     <x-input-error for="stock_receive_id" class="mt-1" />
                     <p class="mt-1 text-xs text-indigo-600">Rates and items are loaded from this source receive.</p>
                 </div>

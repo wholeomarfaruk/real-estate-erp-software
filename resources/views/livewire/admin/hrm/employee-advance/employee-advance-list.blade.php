@@ -26,12 +26,14 @@
                     >
                 </div>
                 <div class="lg:col-span-3">
-                    <select wire:model.live="employeeFilter" class="h-11 w-full rounded-lg border border-gray-300 px-3 text-sm text-gray-800 focus:border-indigo-500 focus:outline-none">
-                        <option value="">All Employees</option>
-                        @foreach ($employees as $employee)
-                            <option value="{{ $employee->id }}">{{ $employee->name }}</option>
-                        @endforeach
-                    </select>
+                    <x-searchable-select>
+                        <select wire:model.live="employeeFilter" class="h-11 w-full rounded-lg border border-gray-300 px-3 text-sm text-gray-800 focus:border-indigo-500 focus:outline-none">
+                            <option value="">All Employees</option>
+                            @foreach ($employees as $employee)
+                                <option value="{{ $employee->id }}">{{ $employee->name }}</option>
+                            @endforeach
+                        </select>
+                    </x-searchable-select>
                 </div>
                 <div class="lg:col-span-3">
                     <select wire:model.live="statusFilter" class="h-11 w-full rounded-lg border border-gray-300 px-3 text-sm text-gray-800 focus:border-indigo-500 focus:outline-none">
@@ -123,12 +125,14 @@
             <form wire:submit.prevent="saveAdvance" class="mt-4 grid grid-cols-1 gap-4 sm:grid-cols-2">
                 <div class="sm:col-span-2">
                     <label class="text-sm font-medium text-gray-700">Employee</label>
-                    <select wire:model.defer="employee_id" class="mt-1 h-10 w-full rounded-lg border border-gray-300 px-3 text-sm focus:border-indigo-500 focus:outline-none">
-                        <option value="">Select employee</option>
-                        @foreach ($employees as $employee)
-                            <option value="{{ $employee->id }}">{{ $employee->name }} ({{ $employee->employee_id }})</option>
-                        @endforeach
-                    </select>
+                    <x-searchable-select>
+                        <select wire:model.defer="employee_id" class="mt-1 h-10 w-full rounded-lg border border-gray-300 px-3 text-sm focus:border-indigo-500 focus:outline-none">
+                            <option value="">Select employee</option>
+                            @foreach ($employees as $employee)
+                                <option value="{{ $employee->id }}">{{ $employee->name }} ({{ $employee->employee_id }})</option>
+                            @endforeach
+                        </select>
+                    </x-searchable-select>
                     @error('employee_id') <p class="mt-1 text-xs text-rose-600">{{ $message }}</p> @enderror
                 </div>
                 <div>
@@ -153,12 +157,14 @@
                 </div>
                 <div class="sm:col-span-2">
                     <label class="text-sm font-medium text-gray-700">Payment Account</label>
-                    <select wire:model.defer="account_id" class="mt-1 h-10 w-full rounded-lg border border-gray-300 px-3 text-sm focus:border-indigo-500 focus:outline-none">
-                        <option value="">Select payment account (Cash/Bank/MFS)</option>
-                        @foreach ($accounts as $account)
-                            <option value="{{ $account->id }}">{{ $account->name }} ({{ $account->code }})</option>
-                        @endforeach
-                    </select>
+                    <x-searchable-select>
+                        <select wire:model.defer="account_id" class="mt-1 h-10 w-full rounded-lg border border-gray-300 px-3 text-sm focus:border-indigo-500 focus:outline-none">
+                            <option value="">Select payment account (Cash/Bank/MFS)</option>
+                            @foreach ($accounts as $account)
+                                <option value="{{ $account->id }}">{{ $account->name }} ({{ $account->code }})</option>
+                            @endforeach
+                        </select>
+                    </x-searchable-select>
                     @error('account_id') <p class="mt-1 text-xs text-rose-600">{{ $message }}</p> @enderror
                 </div>
                 <div class="sm:col-span-2">

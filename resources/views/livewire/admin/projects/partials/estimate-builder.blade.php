@@ -125,20 +125,24 @@
                 {{-- Item / Material --}}
                 <td>
                   @if($isMaterial)
-                    <select wire:model.live="items.{{ $i }}.material_id" class="li-input @error('items.'.$i.'.material_id') error @enderror">
-                      <option value="">— Select material —</option>
-                      @foreach($materials as $m)
-                        <option value="{{ $m->id }}">{{ $m->name }}</option>
-                      @endforeach
-                    </select>
+                    <x-searchable-select>
+                        <select wire:model.live="items.{{ $i }}.material_id" class="li-input @error('items.'.$i.'.material_id') error @enderror">
+                          <option value="">— Select material —</option>
+                          @foreach($materials as $m)
+                            <option value="{{ $m->id }}">{{ $m->name }}</option>
+                          @endforeach
+                        </select>
+                    </x-searchable-select>
                     @error('items.'.$i.'.material_id') <div class="field-err">{{ $message }}</div> @enderror
                   @else
-                    <select wire:model.live="items.{{ $i }}.account_id" class="li-input" style="margin-bottom:4px;">
-                      <option value="">— Expense head —</option>
-                      @foreach($expenseHeads as $c)
-                        <option value="{{ $c->id }}">{{ $c->code ? $c->code . ' — ' : '' }}{{ $c->name }}</option>
-                      @endforeach
-                    </select>
+                    <x-searchable-select>
+                        <select wire:model.live="items.{{ $i }}.account_id" class="li-input" style="margin-bottom:4px;">
+                          <option value="">— Expense head —</option>
+                          @foreach($expenseHeads as $c)
+                            <option value="{{ $c->id }}">{{ $c->code ? $c->code . ' — ' : '' }}{{ $c->name }}</option>
+                          @endforeach
+                        </select>
+                    </x-searchable-select>
                     <input type="text" wire:model="items.{{ $i }}.name" class="li-input @error('items.'.$i.'.name') error @enderror" placeholder="Item name" />
                     @error('items.'.$i.'.name') <div class="field-err">{{ $message }}</div> @enderror
                   @endif

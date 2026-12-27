@@ -130,13 +130,15 @@
                                         </select>
                                         @error("legs.$i.runtime_slot") <p class="mt-1 text-[11px] text-rose-600">{{ $message }}</p> @enderror
                                     @else
-                                        <select wire:model="legs.{{ $i }}.account_id"
-                                            class="mt-2 h-9 w-full rounded-lg border border-gray-300 px-2.5 text-xs text-gray-700 focus:border-indigo-500 focus:outline-none">
-                                            <option value="">Select account…</option>
-                                            @foreach ($accounts as $acc)
-                                                <option value="{{ $acc->id }}">{{ $acc->code ? $acc->code.' · ' : '' }}{{ $acc->name }}{{ $acc->group ? ' ('.$acc->group->label().')' : '' }}</option>
-                                            @endforeach
-                                        </select>
+                                        <x-searchable-select>
+                                            <select wire:model="legs.{{ $i }}.account_id"
+                                                class="mt-2 h-9 w-full rounded-lg border border-gray-300 px-2.5 text-xs text-gray-700 focus:border-indigo-500 focus:outline-none">
+                                                <option value="">Select account…</option>
+                                                @foreach ($accounts as $acc)
+                                                    <option value="{{ $acc->id }}">{{ $acc->code ? $acc->code.' · ' : '' }}{{ $acc->name }}{{ $acc->group ? ' ('.$acc->group->label().')' : '' }}</option>
+                                                @endforeach
+                                            </select>
+                                        </x-searchable-select>
                                         @error("legs.$i.account_id") <p class="mt-1 text-[11px] text-rose-600">{{ $message }}</p> @enderror
                                     @endif
 

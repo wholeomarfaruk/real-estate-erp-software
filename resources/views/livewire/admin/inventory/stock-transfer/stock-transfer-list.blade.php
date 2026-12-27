@@ -70,22 +70,26 @@
 
                 <div>
                     <label for="senderStoreFilter" class="sr-only">Sender Store</label>
-                    <select id="senderStoreFilter" wire:model.live="senderStoreFilter" class="h-11 w-full rounded-lg border border-gray-300 px-3 text-sm text-gray-800 focus:border-indigo-500 focus:outline-none">
-                        <option value="">All Sender Stores</option>
-                        @foreach ($stores as $store)
-                            <option value="{{ $store->id }}">{{ $store->name }}</option>
-                        @endforeach
-                    </select>
+                    <x-searchable-select>
+                        <select id="senderStoreFilter" wire:model.live="senderStoreFilter" class="h-11 w-full rounded-lg border border-gray-300 px-3 text-sm text-gray-800 focus:border-indigo-500 focus:outline-none">
+                            <option value="">All Sender Stores</option>
+                            @foreach ($stores as $store)
+                                <option value="{{ $store->id }}">{{ $store->name }}</option>
+                            @endforeach
+                        </select>
+                    </x-searchable-select>
                 </div>
 
                 <div>
                     <label for="receiverStoreFilter" class="sr-only">Receiver Store</label>
-                    <select id="receiverStoreFilter" wire:model.live="receiverStoreFilter" class="h-11 w-full rounded-lg border border-gray-300 px-3 text-sm text-gray-800 focus:border-indigo-500 focus:outline-none">
-                        <option value="">All Receiver Stores</option>
-                        @foreach ($stores as $store)
-                            <option value="{{ $store->id }}">{{ $store->name }}</option>
-                        @endforeach
-                    </select>
+                    <x-searchable-select>
+                        <select id="receiverStoreFilter" wire:model.live="receiverStoreFilter" class="h-11 w-full rounded-lg border border-gray-300 px-3 text-sm text-gray-800 focus:border-indigo-500 focus:outline-none">
+                            <option value="">All Receiver Stores</option>
+                            @foreach ($stores as $store)
+                                <option value="{{ $store->id }}">{{ $store->name }}</option>
+                            @endforeach
+                        </select>
+                    </x-searchable-select>
                 </div>
 
                 <div class="grid grid-cols-2 gap-2">

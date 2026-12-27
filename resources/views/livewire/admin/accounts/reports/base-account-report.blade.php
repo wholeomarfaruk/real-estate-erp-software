@@ -42,50 +42,58 @@
                 @if ($definition['filters']['account'] ?? false)
                     <div>
                         <label class="text-xs font-medium uppercase tracking-wide text-gray-500">Account</label>
-                        <select wire:model.defer="account_id" class="mt-1 h-10 w-full rounded-lg border border-gray-300 px-3 text-sm">
-                            <option value="">All Accounts</option>
-                            @foreach ($accounts as $account)
-                                <option value="{{ $account->id }}">
-                                    {{ trim(($account->code ? $account->code.' - ' : '').$account->name) }}
-                                </option>
-                            @endforeach
-                        </select>
+                        <x-searchable-select>
+                            <select wire:model.defer="account_id" class="mt-1 h-10 w-full rounded-lg border border-gray-300 px-3 text-sm">
+                                <option value="">All Accounts</option>
+                                @foreach ($accounts as $account)
+                                    <option value="{{ $account->id }}">
+                                        {{ trim(($account->code ? $account->code.' - ' : '').$account->name) }}
+                                    </option>
+                                @endforeach
+                            </select>
+                        </x-searchable-select>
                     </div>
                 @endif
 
                 @if ($definition['filters']['project'] ?? false)
                     <div>
                         <label class="text-xs font-medium uppercase tracking-wide text-gray-500">Project</label>
-                        <select wire:model.defer="project_id" class="mt-1 h-10 w-full rounded-lg border border-gray-300 px-3 text-sm">
-                            <option value="">All Projects</option>
-                            @foreach ($projects as $project)
-                                <option value="{{ $project->id }}">{{ $project->name }}</option>
-                            @endforeach
-                        </select>
+                        <x-searchable-select>
+                            <select wire:model.defer="project_id" class="mt-1 h-10 w-full rounded-lg border border-gray-300 px-3 text-sm">
+                                <option value="">All Projects</option>
+                                @foreach ($projects as $project)
+                                    <option value="{{ $project->id }}">{{ $project->name }}</option>
+                                @endforeach
+                            </select>
+                        </x-searchable-select>
                     </div>
                 @endif
 
                 @if ($definition['filters']['supplier'] ?? false)
                     <div>
                         <label class="text-xs font-medium uppercase tracking-wide text-gray-500">Supplier</label>
-                        <select wire:model.defer="supplier_id" class="mt-1 h-10 w-full rounded-lg border border-gray-300 px-3 text-sm">
-                            <option value="">All Suppliers</option>
-                            @foreach ($suppliers as $supplier)
-                                <option value="{{ $supplier->id }}">{{ $supplier->name }}</option>
-                            @endforeach
-                        </select>
+                        <x-searchable-select>
+                            <select wire:model.defer="supplier_id" class="mt-1 h-10 w-full rounded-lg border border-gray-300 px-3 text-sm">
+                                <option value="">All Suppliers</option>
+                                @foreach ($suppliers as $supplier)
+                                    <option value="{{ $supplier->id }}">{{ $supplier->name }}</option>
+                                @endforeach
+                            </select>
+                        </x-searchable-select>
                     </div>
                 @endif
 
                 @if ($definition['filters']['customer_name'] ?? false)
                     <div>
                         <label class="text-xs font-medium uppercase tracking-wide text-gray-500">Customer</label>
-                        <select wire:model.defer="customer_name" class="mt-1 h-10 w-full rounded-lg border border-gray-300 px-3 text-sm">
-                            <option value="">All Customers</option>
-                            @foreach ($customers as $customer)
-                                <option value="{{ $customer }}">{{ $customer }}</option>
-                            @endforeach
-                        </select>
+                        <x-searchable-select>
+                            <select wire:model.defer="customer_name" class="mt-1 h-10 w-full rounded-lg border border-gray-300 px-3 text-sm">
+                                <option value="">All Customers</option>
+                                @foreach ($customers as $customer)
+                                    <option value="{{ $customer }}">{{ $customer }}</option>
+                                @endforeach
+                            </select>
+                        </x-searchable-select>
                     </div>
                 @endif
             </div>

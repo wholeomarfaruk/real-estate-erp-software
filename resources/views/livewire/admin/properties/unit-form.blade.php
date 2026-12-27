@@ -14,12 +14,14 @@
                         {{-- Floor --}}
                         <div class="col-span-6 sm:col-span-3">
                             <x-label for="property_floor_id" value="Floor *" />
-                            <select wire:model="property_floor_id" id="property_floor_id" class="mt-1 block w-full rounded-md border-gray-300 shadow-sm">
-                                <option value="">Select Floor</option>
-                                @foreach($floors as $f)
-                                    <option value="{{ $f->id }}">{{ $f->label }}</option>
-                                @endforeach
-                            </select>
+                            <x-searchable-select>
+                                <select wire:model="property_floor_id" id="property_floor_id" class="mt-1 block w-full rounded-md border-gray-300 shadow-sm">
+                                    <option value="">Select Floor</option>
+                                    @foreach($floors as $f)
+                                        <option value="{{ $f->id }}">{{ $f->label }}</option>
+                                    @endforeach
+                                </select>
+                            </x-searchable-select>
                             <x-input-error for="property_floor_id" class="mt-2" />
                         </div>
 

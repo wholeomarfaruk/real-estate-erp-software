@@ -219,12 +219,14 @@
                             </div>
                             <div>
                                 <label class="field-label">Source account <span style="color:var(--rj-fg)">*</span></label>
-                                <select class="select" wire:model="payAccountId" @disabled(! $payAccountType)>
-                                    <option value="">{{ $payAccountType ? '— Select account —' : 'Select a type first' }}</option>
-                                    @foreach ($this->moneyAccounts as $acc)
-                                        <option value="{{ $acc->id }}">{{ $acc->code ? $acc->code.' · ' : '' }}{{ $acc->name }}@if ($acc->bankAccount) — {{ $acc->bankAccount->bank_name }}@endif</option>
-                                    @endforeach
-                                </select>
+                                <x-searchable-select>
+                                    <select class="select" wire:model="payAccountId" @disabled(! $payAccountType)>
+                                        <option value="">{{ $payAccountType ? '— Select account —' : 'Select a type first' }}</option>
+                                        @foreach ($this->moneyAccounts as $acc)
+                                            <option value="{{ $acc->id }}">{{ $acc->code ? $acc->code.' · ' : '' }}{{ $acc->name }}@if ($acc->bankAccount) — {{ $acc->bankAccount->bank_name }}@endif</option>
+                                        @endforeach
+                                    </select>
+                                </x-searchable-select>
                                 @error('payAccountId') <div style="margin-top:5px;font:500 11px 'Inter';color:var(--rj-fg);">{{ $message }}</div> @enderror
                             </div>
                             <div>

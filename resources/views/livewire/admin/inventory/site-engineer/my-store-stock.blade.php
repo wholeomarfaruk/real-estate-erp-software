@@ -15,12 +15,14 @@
                 <input type="text" wire:model.live.debounce.400ms="search" placeholder="Search material or SKU" aria-label="Search material"
                     class="h-10 w-full rounded-lg border border-gray-300 px-3 text-sm">
                 @if ($stores->count() > 1)
-                    <select wire:model.live="storeFilter" aria-label="Store" class="h-10 w-full rounded-lg border border-gray-300 px-3 text-sm">
-                        <option value="">{{ $allStores ? 'All stores' : 'All my stores' }}</option>
-                        @foreach ($stores as $store)
-                            <option value="{{ $store->id }}">{{ $store->name }}</option>
-                        @endforeach
-                    </select>
+                    <x-searchable-select>
+                        <select wire:model.live="storeFilter" aria-label="Store" class="h-10 w-full rounded-lg border border-gray-300 px-3 text-sm">
+                            <option value="">{{ $allStores ? 'All stores' : 'All my stores' }}</option>
+                            @foreach ($stores as $store)
+                                <option value="{{ $store->id }}">{{ $store->name }}</option>
+                            @endforeach
+                        </select>
+                    </x-searchable-select>
                 @endif
             </div>
         </div>

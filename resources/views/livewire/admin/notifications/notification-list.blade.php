@@ -155,12 +155,14 @@
 
                         <div>
                             <label class="block text-xs font-semibold text-gray-500 uppercase tracking-wide mb-1.5">Template</label>
-                            <select wire:model.live="fTemplateId" style="width:100%;padding:8px 12px;border:1px solid var(--rule);border-radius:7px;font:13px 'Inter',sans-serif;background:var(--canvas);color:var(--ink-1);outline:none;">
-                                <option value="">None — write from scratch</option>
-                                @foreach($templates as $tpl)
-                                <option value="{{ $tpl->id }}">{{ $tpl->name }} ({{ $tpl->type->label() }})</option>
-                                @endforeach
-                            </select>
+                            <x-searchable-select>
+                                <select wire:model.live="fTemplateId" style="width:100%;padding:8px 12px;border:1px solid var(--rule);border-radius:7px;font:13px 'Inter',sans-serif;background:var(--canvas);color:var(--ink-1);outline:none;">
+                                    <option value="">None — write from scratch</option>
+                                    @foreach($templates as $tpl)
+                                    <option value="{{ $tpl->id }}">{{ $tpl->name }} ({{ $tpl->type->label() }})</option>
+                                    @endforeach
+                                </select>
+                            </x-searchable-select>
                         </div>
 
                         <div>
@@ -215,12 +217,14 @@
                             </div>
 
                             <div x-show="$wire.fAudienceType === 'single'">
-                                <select wire:model="fAudienceUserId" style="width:100%;padding:8px 12px;border:1px solid var(--rule);border-radius:7px;font:13px 'Inter',sans-serif;background:var(--canvas);color:var(--ink-1);outline:none;">
-                                    <option value="">Select user…</option>
-                                    @foreach($users as $user)
-                                    <option value="{{ $user->id }}">{{ $user->name }} ({{ $user->email }})</option>
-                                    @endforeach
-                                </select>
+                                <x-searchable-select>
+                                    <select wire:model="fAudienceUserId" style="width:100%;padding:8px 12px;border:1px solid var(--rule);border-radius:7px;font:13px 'Inter',sans-serif;background:var(--canvas);color:var(--ink-1);outline:none;">
+                                        <option value="">Select user…</option>
+                                        @foreach($users as $user)
+                                        <option value="{{ $user->id }}">{{ $user->name }} ({{ $user->email }})</option>
+                                        @endforeach
+                                    </select>
+                                </x-searchable-select>
                                 @error('fAudienceUserId') <p class="text-red-500 text-xs mt-1">{{ $message }}</p> @enderror
                             </div>
 

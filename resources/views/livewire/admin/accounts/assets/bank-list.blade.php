@@ -583,23 +583,27 @@
                     <div class="grid items-end gap-3 sm:grid-cols-[1fr_auto_1fr]">
                         <div>
                             <label class="{{ $fl }}">From account <span class="text-red-500">*</span> <span class="font-normal text-gray-400">(Cr)</span></label>
-                            <select wire:model.live="deposit_from_bank_account_id" class="{{ $fi }}">
-                                <option value="">— Select —</option>
-                                @foreach ($allBankAccounts as $ba)
-                                    <option value="{{ $ba->id }}">{{ $bankOption($ba) }}</option>
-                                @endforeach
-                            </select>
+                            <x-searchable-select>
+                                <select wire:model.live="deposit_from_bank_account_id" class="{{ $fi }}">
+                                    <option value="">— Select —</option>
+                                    @foreach ($allBankAccounts as $ba)
+                                        <option value="{{ $ba->id }}">{{ $bankOption($ba) }}</option>
+                                    @endforeach
+                                </select>
+                            </x-searchable-select>
                             @error('deposit_from_bank_account_id') <p class="mt-1 text-xs text-red-600">{{ $message }}</p> @enderror
                         </div>
                         <span class="hidden pb-2.5 text-gray-400 sm:block">→</span>
                         <div>
                             <label class="{{ $fl }}">To account <span class="text-red-500">*</span> <span class="font-normal text-gray-400">(Dr)</span></label>
-                            <select wire:model.live="deposit_bank_account_id" class="{{ $fi }}">
-                                <option value="">— Select —</option>
-                                @foreach ($allBankAccounts as $ba)
-                                    <option value="{{ $ba->id }}">{{ $bankOption($ba) }}</option>
-                                @endforeach
-                            </select>
+                            <x-searchable-select>
+                                <select wire:model.live="deposit_bank_account_id" class="{{ $fi }}">
+                                    <option value="">— Select —</option>
+                                    @foreach ($allBankAccounts as $ba)
+                                        <option value="{{ $ba->id }}">{{ $bankOption($ba) }}</option>
+                                    @endforeach
+                                </select>
+                            </x-searchable-select>
                             @error('deposit_bank_account_id') <p class="mt-1 text-xs text-red-600">{{ $message }}</p> @enderror
                         </div>
                     </div>
@@ -612,22 +616,26 @@
                     <div class="grid gap-3 sm:grid-cols-2">
                         <div>
                             <label class="{{ $fl }}">Debit account <span class="text-red-500">*</span> <span class="font-normal text-gray-400">(Dr)</span></label>
-                            <select wire:model.live="deposit_debit_account_id" class="{{ $fi }}">
-                                <option value="">— Select —</option>
-                                @foreach ($ledgerAccounts as $acc)
-                                    <option value="{{ $acc->id }}">{{ $acc->code }} — {{ $acc->name }}</option>
-                                @endforeach
-                            </select>
+                            <x-searchable-select>
+                                <select wire:model.live="deposit_debit_account_id" class="{{ $fi }}">
+                                    <option value="">— Select —</option>
+                                    @foreach ($ledgerAccounts as $acc)
+                                        <option value="{{ $acc->id }}">{{ $acc->code }} — {{ $acc->name }}</option>
+                                    @endforeach
+                                </select>
+                            </x-searchable-select>
                             @error('deposit_debit_account_id') <p class="mt-1 text-xs text-red-600">{{ $message }}</p> @enderror
                         </div>
                         <div>
                             <label class="{{ $fl }}">Credit account <span class="text-red-500">*</span> <span class="font-normal text-gray-400">(Cr)</span></label>
-                            <select wire:model.live="deposit_counter_account_id" class="{{ $fi }}">
-                                <option value="">— Select —</option>
-                                @foreach ($ledgerAccounts as $acc)
-                                    <option value="{{ $acc->id }}">{{ $acc->code }} — {{ $acc->name }}</option>
-                                @endforeach
-                            </select>
+                            <x-searchable-select>
+                                <select wire:model.live="deposit_counter_account_id" class="{{ $fi }}">
+                                    <option value="">— Select —</option>
+                                    @foreach ($ledgerAccounts as $acc)
+                                        <option value="{{ $acc->id }}">{{ $acc->code }} — {{ $acc->name }}</option>
+                                    @endforeach
+                                </select>
+                            </x-searchable-select>
                             @error('deposit_counter_account_id') <p class="mt-1 text-xs text-red-600">{{ $message }}</p> @enderror
                         </div>
                     </div>
@@ -636,12 +644,14 @@
                     {{-- Deposit / Opening: bank-cash (Dr) + source (Cr) --}}
                     <div>
                         <label class="{{ $fl }}">Bank / Cash account <span class="text-red-500">*</span> <span class="font-normal text-gray-400">(Dr — money goes in)</span></label>
-                        <select wire:model.live="deposit_bank_account_id" class="{{ $fi }}">
-                            <option value="">— Select account —</option>
-                            @foreach ($allBankAccounts as $ba)
-                                <option value="{{ $ba->id }}">{{ $bankOption($ba) }}</option>
-                            @endforeach
-                        </select>
+                        <x-searchable-select>
+                            <select wire:model.live="deposit_bank_account_id" class="{{ $fi }}">
+                                <option value="">— Select account —</option>
+                                @foreach ($allBankAccounts as $ba)
+                                    <option value="{{ $ba->id }}">{{ $bankOption($ba) }}</option>
+                                @endforeach
+                            </select>
+                        </x-searchable-select>
                         @if ($allBankAccounts->isEmpty())
                             <p class="mt-1 text-xs text-amber-600">No active accounts with a linked Chart of Accounts entry. Link COA accounts in Bank settings first.</p>
                         @endif
@@ -662,12 +672,14 @@
                         @endif
                         <div>
                             <label class="{{ $fl }}">{{ $deposit_mode === 'opening' ? 'Equity / opening account' : 'Source account' }} <span class="text-red-500">*</span> <span class="font-normal text-gray-400">(Cr)</span></label>
-                            <select wire:model.live="deposit_counter_account_id" class="{{ $fi }}">
-                                <option value="">— Select —</option>
-                                @foreach ($ledgerAccounts as $acc)
-                                    <option value="{{ $acc->id }}">{{ $acc->code }} — {{ $acc->name }}</option>
-                                @endforeach
-                            </select>
+                            <x-searchable-select>
+                                <select wire:model.live="deposit_counter_account_id" class="{{ $fi }}">
+                                    <option value="">— Select —</option>
+                                    @foreach ($ledgerAccounts as $acc)
+                                        <option value="{{ $acc->id }}">{{ $acc->code }} — {{ $acc->name }}</option>
+                                    @endforeach
+                                </select>
+                            </x-searchable-select>
                             @error('deposit_counter_account_id') <p class="mt-1 text-xs text-red-600">{{ $message }}</p> @enderror
                         </div>
                     </div>
@@ -893,14 +905,16 @@
                 {{-- COA Account --}}
                 <div>
                     <label class="text-sm font-medium text-gray-700">Chart of Accounts Link</label>
-                    <select wire:model.defer="account_id"
-                        class="mt-1 h-10 w-full rounded-lg border border-gray-300 px-3 text-sm focus:border-indigo-500 focus:outline-none">
-                        <option value="">— Select Account —</option>
-                        @foreach ($assetAccounts as $assetAccount)
-                            <option value="{{ $assetAccount->id }}">{{ $assetAccount->name }}
-                                ({{ $assetAccount->code }})</option>
-                        @endforeach
-                    </select>
+                    <x-searchable-select>
+                        <select wire:model.defer="account_id"
+                            class="mt-1 h-10 w-full rounded-lg border border-gray-300 px-3 text-sm focus:border-indigo-500 focus:outline-none">
+                            <option value="">— Select Account —</option>
+                            @foreach ($assetAccounts as $assetAccount)
+                                <option value="{{ $assetAccount->id }}">{{ $assetAccount->name }}
+                                    ({{ $assetAccount->code }})</option>
+                            @endforeach
+                        </select>
+                    </x-searchable-select>
                     @error('account_id')
                         <p class="mt-1 text-xs text-rose-600">{{ $message }}</p>
                     @enderror

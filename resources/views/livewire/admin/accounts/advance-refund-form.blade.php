@@ -30,13 +30,15 @@
                     <label class="block text-xs font-medium text-gray-600">
                         Advance Fund <span class="text-red-500">*</span>
                     </label>
-                    <select wire:model.live="fund_id"
-                        class="mt-1 h-9 w-full rounded-lg border border-gray-300 px-3 text-sm focus:border-indigo-500 focus:outline-none">
-                        <option value="">— Select advance fund —</option>
-                        @foreach ($availableFunds as $fund)
-                            <option value="{{ $fund['id'] }}">{{ $fund['label'] }}</option>
-                        @endforeach
-                    </select>
+                    <x-searchable-select>
+                        <select wire:model.live="fund_id"
+                            class="mt-1 h-9 w-full rounded-lg border border-gray-300 px-3 text-sm focus:border-indigo-500 focus:outline-none">
+                            <option value="">— Select advance fund —</option>
+                            @foreach ($availableFunds as $fund)
+                                <option value="{{ $fund['id'] }}">{{ $fund['label'] }}</option>
+                            @endforeach
+                        </select>
+                    </x-searchable-select>
                     @error('fund_id') <p class="mt-1 text-xs text-red-600">{{ $message }}</p> @enderror
                 </div>
 
@@ -66,13 +68,15 @@
                         DR — Cash / Bank Account <span class="text-red-500">*</span>
                     </label>
                     <p class="mt-0.5 text-xs text-gray-400">Where the returned cash is deposited.</p>
-                    <select wire:model.live="cash_account_id"
-                        class="mt-1 h-9 w-full rounded-lg border border-gray-300 px-3 text-sm focus:border-indigo-500 focus:outline-none">
-                        <option value="">— Select account —</option>
-                        @foreach ($cashBankAccounts as $acc)
-                            <option value="{{ $acc->id }}">{{ $acc->name }}</option>
-                        @endforeach
-                    </select>
+                    <x-searchable-select>
+                        <select wire:model.live="cash_account_id"
+                            class="mt-1 h-9 w-full rounded-lg border border-gray-300 px-3 text-sm focus:border-indigo-500 focus:outline-none">
+                            <option value="">— Select account —</option>
+                            @foreach ($cashBankAccounts as $acc)
+                                <option value="{{ $acc->id }}">{{ $acc->name }}</option>
+                            @endforeach
+                        </select>
+                    </x-searchable-select>
                     @error('cash_account_id') <p class="mt-1 text-xs text-red-600">{{ $message }}</p> @enderror
                 </div>
 

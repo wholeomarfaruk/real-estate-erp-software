@@ -32,12 +32,14 @@
                     @foreach ($choices as $key => [$label, $options])
                         <div wire:key="filter-{{ $key }}">
                             <label class="text-xs font-medium uppercase tracking-wide text-gray-500">{{ $label }}</label>
-                            <select wire:model="filters.{{ $key }}" class="mt-1 h-10 w-full rounded-lg border border-gray-300 px-3 text-sm">
-                                <option value="">All</option>
-                                @foreach ($options as $value => $name)
-                                    <option value="{{ $value }}">{{ $name }}</option>
-                                @endforeach
-                            </select>
+                            <x-searchable-select>
+                                <select wire:model="filters.{{ $key }}" class="mt-1 h-10 w-full rounded-lg border border-gray-300 px-3 text-sm">
+                                    <option value="">All</option>
+                                    @foreach ($options as $value => $name)
+                                        <option value="{{ $value }}">{{ $name }}</option>
+                                    @endforeach
+                                </select>
+                            </x-searchable-select>
                         </div>
                     @endforeach
                 </div>

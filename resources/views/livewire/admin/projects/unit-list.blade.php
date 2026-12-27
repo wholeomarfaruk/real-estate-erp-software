@@ -55,22 +55,26 @@
 
                         <!-- Filters -->
                         <div class="flex gap-2">
-                            <select wire:model.live="selectedProject"
-                                class="rounded-lg border border-gray-300 bg-white px-3 py-2 text-sm shadow-theme-xs focus:border-brand-300 focus:ring-brand-500/10 dark:border-gray-700 dark:bg-gray-900 dark:text-white/90">
-                                <option value="">All Projects</option>
-                                @foreach($projects as $project)
-                                    <option value="{{ $project->id }}">{{ $project->name }}</option>
-                                @endforeach
-                            </select>
+                            <x-searchable-select>
+                                <select wire:model.live="selectedProject"
+                                    class="rounded-lg border border-gray-300 bg-white px-3 py-2 text-sm shadow-theme-xs focus:border-brand-300 focus:ring-brand-500/10 dark:border-gray-700 dark:bg-gray-900 dark:text-white/90">
+                                    <option value="">All Projects</option>
+                                    @foreach($projects as $project)
+                                        <option value="{{ $project->id }}">{{ $project->name }}</option>
+                                    @endforeach
+                                </select>
+                            </x-searchable-select>
 
                             @if($selectedProject)
-                            <select wire:model.live="selectedFloor"
-                                class="rounded-lg border border-gray-300 bg-white px-3 py-2 text-sm shadow-theme-xs focus:border-brand-300 focus:ring-brand-500/10 dark:border-gray-700 dark:bg-gray-900 dark:text-white/90">
-                                <option value="">All Floors</option>
-                                @foreach($floors as $floor)
-                                    <option value="{{ $floor->id }}">{{ $floor->floor_name }}</option>
-                                @endforeach
-                            </select>
+                            <x-searchable-select>
+                                <select wire:model.live="selectedFloor"
+                                    class="rounded-lg border border-gray-300 bg-white px-3 py-2 text-sm shadow-theme-xs focus:border-brand-300 focus:ring-brand-500/10 dark:border-gray-700 dark:bg-gray-900 dark:text-white/90">
+                                    <option value="">All Floors</option>
+                                    @foreach($floors as $floor)
+                                        <option value="{{ $floor->id }}">{{ $floor->floor_name }}</option>
+                                    @endforeach
+                                </select>
+                            </x-searchable-select>
                             @endif
                         </div>
                     </div>

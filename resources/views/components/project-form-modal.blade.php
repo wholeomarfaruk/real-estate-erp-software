@@ -210,26 +210,30 @@
                 {{-- Chief Engineer --}}
                 <div>
                     <x-label for="{{ $prefix }}_chief_engineer_id" value="Chief Engineer" />
-                    <select wire:model="{{ $prefix }}_chief_engineer_id" id="{{ $prefix }}_chief_engineer_id"
-                        class="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500">
-                        <option value="">— None —</option>
-                        @foreach($engineers as $eng)
-                            <option value="{{ $eng->id }}">{{ $eng->name }}{{ $eng->roles->isNotEmpty() ? ' ('.$eng->roles->pluck('name')->join(', ').')' : '' }}</option>
-                        @endforeach
-                    </select>
+                    <x-searchable-select>
+                        <select wire:model="{{ $prefix }}_chief_engineer_id" id="{{ $prefix }}_chief_engineer_id"
+                            class="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500">
+                            <option value="">— None —</option>
+                            @foreach($engineers as $eng)
+                                <option value="{{ $eng->id }}">{{ $eng->name }}{{ $eng->roles->isNotEmpty() ? ' ('.$eng->roles->pluck('name')->join(', ').')' : '' }}</option>
+                            @endforeach
+                        </select>
+                    </x-searchable-select>
                     <x-input-error for="{{ $prefix }}_chief_engineer_id" class="mt-1" />
                 </div>
 
                 {{-- Site Engineer --}}
                 <div>
                     <x-label for="{{ $prefix }}_site_engineer_id" value="Site Engineer" />
-                    <select wire:model="{{ $prefix }}_site_engineer_id" id="{{ $prefix }}_site_engineer_id"
-                        class="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500">
-                        <option value="">— None —</option>
-                        @foreach($engineers as $eng)
-                            <option value="{{ $eng->id }}">{{ $eng->name }}{{ $eng->roles->isNotEmpty() ? ' ('.$eng->roles->pluck('name')->join(', ').')' : '' }}</option>
-                        @endforeach
-                    </select>
+                    <x-searchable-select>
+                        <select wire:model="{{ $prefix }}_site_engineer_id" id="{{ $prefix }}_site_engineer_id"
+                            class="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500">
+                            <option value="">— None —</option>
+                            @foreach($engineers as $eng)
+                                <option value="{{ $eng->id }}">{{ $eng->name }}{{ $eng->roles->isNotEmpty() ? ' ('.$eng->roles->pluck('name')->join(', ').')' : '' }}</option>
+                            @endforeach
+                        </select>
+                    </x-searchable-select>
                     <x-input-error for="{{ $prefix }}_site_engineer_id" class="mt-1" />
                 </div>
 

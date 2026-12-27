@@ -110,15 +110,17 @@
         </div>
 
         {{-- Account filter --}}
-        <select wire:model.live="accountFilter"
-            class="h-9 rounded-md border border-gray-200 bg-white px-2.5 text-xs text-gray-700 focus:border-gray-400 focus:outline-none appearance-none pr-7"
-            style="background-image:url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='10' viewBox='0 0 24 24' fill='none' stroke='%236b7280' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'/%3E%3C/svg%3E\");background-repeat:no-repeat;background-position:right 8px center;">
-            <option value="">All accounts</option>
-            @foreach ($accounts as $acc)
-                <option value="{{ $acc->id }}">{{ $acc->name }}{{ $acc->code ? ' · ' . $acc->code : '' }}
-                </option>
-            @endforeach
-        </select>
+        <x-searchable-select>
+            <select wire:model.live="accountFilter"
+                class="h-9 rounded-md border border-gray-200 bg-white px-2.5 text-xs text-gray-700 focus:border-gray-400 focus:outline-none appearance-none pr-7"
+                style="background-image:url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='10' viewBox='0 0 24 24' fill='none' stroke='%236b7280' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'/%3E%3C/svg%3E\");background-repeat:no-repeat;background-position:right 8px center;">
+                <option value="">All accounts</option>
+                @foreach ($accounts as $acc)
+                    <option value="{{ $acc->id }}">{{ $acc->name }}{{ $acc->code ? ' · ' . $acc->code : '' }}
+                    </option>
+                @endforeach
+            </select>
+        </x-searchable-select>
 
 
         {{-- Method filter --}}

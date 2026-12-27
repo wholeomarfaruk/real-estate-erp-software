@@ -60,13 +60,15 @@
             @endforeach
         </select>
 
-        <select wire:model.live="accountFilter"
-            class="h-9 rounded-lg border border-gray-300 px-3 text-sm text-gray-700 focus:border-indigo-500 focus:outline-none">
-            <option value="">All Accounts</option>
-            @foreach($bankAccounts as $ba)
-                <option value="{{ $ba->id }}">{{ $ba->bank_name }}</option>
-            @endforeach
-        </select>
+        <x-searchable-select>
+            <select wire:model.live="accountFilter"
+                class="h-9 rounded-lg border border-gray-300 px-3 text-sm text-gray-700 focus:border-indigo-500 focus:outline-none">
+                <option value="">All Accounts</option>
+                @foreach($bankAccounts as $ba)
+                    <option value="{{ $ba->id }}">{{ $ba->bank_name }}</option>
+                @endforeach
+            </select>
+        </x-searchable-select>
     </div>
 
     {{-- ── Table ───────────────────────────────────────────────────────────── --}}
@@ -526,13 +528,15 @@
 
                 <div>
                     <label class="text-sm font-medium text-gray-700">Account <span class="text-rose-500">*</span></label>
-                    <select wire:model.defer="bank_account_id"
-                        class="mt-1 h-10 w-full rounded-lg border border-gray-300 px-3 text-sm focus:border-indigo-500 focus:outline-none">
-                        <option value="">— Select Account —</option>
-                        @foreach($bankAccounts as $ba)
-                            <option value="{{ $ba->id }}">{{ $ba->bank_name }} ({{ $ba->code ?: $ba->ac_number }})</option>
-                        @endforeach
-                    </select>
+                    <x-searchable-select>
+                        <select wire:model.defer="bank_account_id"
+                            class="mt-1 h-10 w-full rounded-lg border border-gray-300 px-3 text-sm focus:border-indigo-500 focus:outline-none">
+                            <option value="">— Select Account —</option>
+                            @foreach($bankAccounts as $ba)
+                                <option value="{{ $ba->id }}">{{ $ba->bank_name }} ({{ $ba->code ?: $ba->ac_number }})</option>
+                            @endforeach
+                        </select>
+                    </x-searchable-select>
                     @error('bank_account_id') <p class="mt-1 text-xs text-rose-600">{{ $message }}</p> @enderror
                 </div>
 

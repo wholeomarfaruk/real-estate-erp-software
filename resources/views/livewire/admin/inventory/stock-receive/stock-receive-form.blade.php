@@ -62,15 +62,17 @@
                 <div>
                     <label for="purchase_order_id" class="text-sm font-medium text-gray-700">Linked Purchase
                         Order</label>
-                    <select id="purchase_order_id" wire:model.live="purchase_order_id" @disabled($isLocked || $isStructureLocked)
-                        class="mt-1 h-11 w-full rounded-lg border border-gray-300 px-3 text-sm text-gray-800 focus:border-indigo-500 focus:outline-none disabled:bg-gray-50 disabled:text-gray-500">
-                        <option value="">No purchase order</option>
-                        @foreach ($purchaseOrders as $purchaseOrder)
-                            <option value="{{ $purchaseOrder->id }}">
-                                {{ $purchaseOrder->po_no }}
-                            </option>
-                        @endforeach
-                    </select>
+                    <x-searchable-select>
+                        <select id="purchase_order_id" wire:model.live="purchase_order_id" @disabled($isLocked || $isStructureLocked)
+                            class="mt-1 h-11 w-full rounded-lg border border-gray-300 px-3 text-sm text-gray-800 focus:border-indigo-500 focus:outline-none disabled:bg-gray-50 disabled:text-gray-500">
+                            <option value="">No purchase order</option>
+                            @foreach ($purchaseOrders as $purchaseOrder)
+                                <option value="{{ $purchaseOrder->id }}">
+                                    {{ $purchaseOrder->po_no }}
+                                </option>
+                            @endforeach
+                        </select>
+                    </x-searchable-select>
                     <x-input-error for="purchase_order_id" class="mt-1" />
                     @if ($poSelectionNotice)
                         <p class="mt-1 text-xs text-amber-600">{{ $poSelectionNotice }}</p>
@@ -82,13 +84,15 @@
 
                 <div>
                     <label for="supplier_id" class="text-sm font-medium text-gray-700">Supplier</label>
-                    <select id="supplier_id" wire:model.live="supplier_id" @disabled($isLocked || $isStructureLocked)
-                        class="mt-1 h-11 w-full rounded-lg border border-gray-300 px-3 text-sm text-gray-800 focus:border-indigo-500 focus:outline-none disabled:bg-gray-50 disabled:text-gray-500">
-                        <option value="">Select supplier</option>
-                        @foreach ($suppliers as $supplier)
-                            <option value="{{ $supplier->id }}">{{ $supplier->name }}</option>
-                        @endforeach
-                    </select>
+                    <x-searchable-select>
+                        <select id="supplier_id" wire:model.live="supplier_id" @disabled($isLocked || $isStructureLocked)
+                            class="mt-1 h-11 w-full rounded-lg border border-gray-300 px-3 text-sm text-gray-800 focus:border-indigo-500 focus:outline-none disabled:bg-gray-50 disabled:text-gray-500">
+                            <option value="">Select supplier</option>
+                            @foreach ($suppliers as $supplier)
+                                <option value="{{ $supplier->id }}">{{ $supplier->name }}</option>
+                            @endforeach
+                        </select>
+                    </x-searchable-select>
                     <x-input-error for="supplier_id" class="mt-1" />
                 </div>
 
@@ -109,13 +113,15 @@
 
                 <div>
                     <label for="store_id" class="text-sm font-medium text-gray-700">Central Store *</label>
-                    <select id="store_id" wire:model="store_id" @disabled($isLocked || $isStructureLocked)
-                        class="mt-1 h-11 w-full rounded-lg border border-gray-300 px-3 text-sm text-gray-800 focus:border-indigo-500 focus:outline-none disabled:bg-gray-50 disabled:text-gray-500">
-                        <option value="">Select central store</option>
-                        @foreach ($stores as $store)
-                            <option value="{{ $store->id }}">{{ $store->name }} ({{ $store->code }})</option>
-                        @endforeach
-                    </select>
+                    <x-searchable-select>
+                        <select id="store_id" wire:model="store_id" @disabled($isLocked || $isStructureLocked)
+                            class="mt-1 h-11 w-full rounded-lg border border-gray-300 px-3 text-sm text-gray-800 focus:border-indigo-500 focus:outline-none disabled:bg-gray-50 disabled:text-gray-500">
+                            <option value="">Select central store</option>
+                            @foreach ($stores as $store)
+                                <option value="{{ $store->id }}">{{ $store->name }} ({{ $store->code }})</option>
+                            @endforeach
+                        </select>
+                    </x-searchable-select>
                     <x-input-error for="store_id" class="mt-1" />
                 </div>
 
@@ -235,16 +241,18 @@
                                         <input type="hidden" wire:model="items.{{ $index }}.id">
                                         <input type="hidden"
                                             wire:model="items.{{ $index }}.purchase_order_item_id">
-                                        <select wire:model.live="items.{{ $index }}.product_id"
-                                            @disabled($isLocked || $isStructureLocked || $poLinked)
-                                            class="h-10 w-full rounded-lg border border-gray-300 px-3 text-sm text-gray-800 focus:border-indigo-500 focus:outline-none disabled:bg-gray-50 disabled:text-gray-500">
-                                            <option value="">Select product</option>
-                                            @foreach ($products as $product)
-                                                <option value="{{ $product->id }}">
-                                                    {{ $product->name }}{{ $product->sku ? ' (' . $product->sku . ')' : '' }}
-                                                </option>
-                                            @endforeach
-                                        </select>
+                                        <x-searchable-select>
+                                            <select wire:model.live="items.{{ $index }}.product_id"
+                                                @disabled($isLocked || $isStructureLocked || $poLinked)
+                                                class="h-10 w-full rounded-lg border border-gray-300 px-3 text-sm text-gray-800 focus:border-indigo-500 focus:outline-none disabled:bg-gray-50 disabled:text-gray-500">
+                                                <option value="">Select product</option>
+                                                @foreach ($products as $product)
+                                                    <option value="{{ $product->id }}">
+                                                        {{ $product->name }}{{ $product->sku ? ' (' . $product->sku . ')' : '' }}
+                                                    </option>
+                                                @endforeach
+                                            </select>
+                                        </x-searchable-select>
                                         <x-input-error for="items.{{ $index }}.product_id" class="mt-1" />
                                     </td>
 

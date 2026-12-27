@@ -231,12 +231,14 @@
                         {{-- Template --}}
                         <div>
                             <label class="block text-xs font-semibold text-gray-500 uppercase tracking-wide mb-1.5">Load Template (optional)</label>
-                            <select wire:model.live="sTemplateId" style="width:100%;padding:8px 12px;border:1px solid var(--rule);border-radius:7px;font:13px 'Inter',sans-serif;background:var(--canvas);color:var(--ink-1);outline:none;">
-                                <option value="">Select template…</option>
-                                @foreach($templates as $tpl)
-                                <option value="{{ $tpl->id }}">{{ $tpl->name }}</option>
-                                @endforeach
-                            </select>
+                            <x-searchable-select>
+                                <select wire:model.live="sTemplateId" style="width:100%;padding:8px 12px;border:1px solid var(--rule);border-radius:7px;font:13px 'Inter',sans-serif;background:var(--canvas);color:var(--ink-1);outline:none;">
+                                    <option value="">Select template…</option>
+                                    @foreach($templates as $tpl)
+                                    <option value="{{ $tpl->id }}">{{ $tpl->name }}</option>
+                                    @endforeach
+                                </select>
+                            </x-searchable-select>
                         </div>
 
                         {{-- Member --}}
@@ -250,18 +252,20 @@
                             </div>
                             <div class="col-span-2">
                                 <label class="block text-xs text-gray-500 mb-1">Select Member</label>
-                                <select wire:model.live="sMemberId" style="width:100%;padding:8px 10px;border:1px solid var(--rule);border-radius:7px;font:13px 'Inter',sans-serif;background:var(--canvas);color:var(--ink-1);outline:none;">
-                                    <option value="">Select…</option>
-                                    @if($sMemberType === 'lead')
-                                        @foreach($leads as $lead)
-                                        <option value="{{ $lead->id }}">{{ $lead->name }} — {{ $lead->phone }}</option>
-                                        @endforeach
-                                    @else
-                                        @foreach($customers as $cust)
-                                        <option value="{{ $cust->id }}">{{ $cust->name }} — {{ $cust->phone }}</option>
-                                        @endforeach
-                                    @endif
-                                </select>
+                                <x-searchable-select>
+                                    <select wire:model.live="sMemberId" style="width:100%;padding:8px 10px;border:1px solid var(--rule);border-radius:7px;font:13px 'Inter',sans-serif;background:var(--canvas);color:var(--ink-1);outline:none;">
+                                        <option value="">Select…</option>
+                                        @if($sMemberType === 'lead')
+                                            @foreach($leads as $lead)
+                                            <option value="{{ $lead->id }}">{{ $lead->name }} — {{ $lead->phone }}</option>
+                                            @endforeach
+                                        @else
+                                            @foreach($customers as $cust)
+                                            <option value="{{ $cust->id }}">{{ $cust->name }} — {{ $cust->phone }}</option>
+                                            @endforeach
+                                        @endif
+                                    </select>
+                                </x-searchable-select>
                             </div>
                         </div>
 

@@ -192,23 +192,27 @@
 
                         <div>
                             <label class="block text-xs font-semibold text-gray-500 uppercase tracking-wide mb-1.5">Audience <span class="text-red-500">*</span></label>
-                            <select wire:model="fAudienceId" style="width:100%;padding:8px 12px;border:1px solid var(--rule);border-radius:7px;font:13px 'Inter',sans-serif;background:var(--canvas);color:var(--ink-1);outline:none;">
-                                <option value="">Select audience…</option>
-                                @foreach($audiences as $aud)
-                                <option value="{{ $aud->id }}">{{ $aud->name }} ({{ number_format($aud->member_count) }})</option>
-                                @endforeach
-                            </select>
+                            <x-searchable-select>
+                                <select wire:model="fAudienceId" style="width:100%;padding:8px 12px;border:1px solid var(--rule);border-radius:7px;font:13px 'Inter',sans-serif;background:var(--canvas);color:var(--ink-1);outline:none;">
+                                    <option value="">Select audience…</option>
+                                    @foreach($audiences as $aud)
+                                    <option value="{{ $aud->id }}">{{ $aud->name }} ({{ number_format($aud->member_count) }})</option>
+                                    @endforeach
+                                </select>
+                            </x-searchable-select>
                             @error('fAudienceId') <p class="text-red-500 text-xs mt-1">{{ $message }}</p> @enderror
                         </div>
 
                         <div>
                             <label class="block text-xs font-semibold text-gray-500 uppercase tracking-wide mb-1.5">Template <span class="text-red-500">*</span></label>
-                            <select wire:model="fTemplateId" style="width:100%;padding:8px 12px;border:1px solid var(--rule);border-radius:7px;font:13px 'Inter',sans-serif;background:var(--canvas);color:var(--ink-1);outline:none;">
-                                <option value="">Select template…</option>
-                                @foreach($templates as $tpl)
-                                <option value="{{ $tpl->id }}">{{ $tpl->name }} ({{ strtoupper($tpl->type) }})</option>
-                                @endforeach
-                            </select>
+                            <x-searchable-select>
+                                <select wire:model="fTemplateId" style="width:100%;padding:8px 12px;border:1px solid var(--rule);border-radius:7px;font:13px 'Inter',sans-serif;background:var(--canvas);color:var(--ink-1);outline:none;">
+                                    <option value="">Select template…</option>
+                                    @foreach($templates as $tpl)
+                                    <option value="{{ $tpl->id }}">{{ $tpl->name }} ({{ strtoupper($tpl->type) }})</option>
+                                    @endforeach
+                                </select>
+                            </x-searchable-select>
                             @error('fTemplateId') <p class="text-red-500 text-xs mt-1">{{ $message }}</p> @enderror
                         </div>
 

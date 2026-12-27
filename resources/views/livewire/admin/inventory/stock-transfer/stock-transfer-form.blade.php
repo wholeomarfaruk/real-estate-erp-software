@@ -50,33 +50,37 @@
 
                 <div>
                     <label for="sender_store_id" class="text-sm font-medium text-gray-700">Sender Store *</label>
-                    <select id="sender_store_id" wire:model.live="sender_store_id" @disabled($isLocked)
-                        class="mt-1 h-11 w-full rounded-lg border border-gray-300 px-3 text-sm text-gray-800 focus:border-indigo-500 focus:outline-none disabled:bg-gray-50 disabled:text-gray-500">
-                        <option value="">Select sender store</option>
-                        @foreach ($stores->groupBy(fn ($store) => $store->type?->label()) as $typeLabel => $group)
-                            <optgroup label="{{ $typeLabel }}">
-                                @foreach ($group as $store)
-                                    <option value="{{ $store->id }}">{{ $store->name }} ({{ $store->code }})</option>
-                                @endforeach
-                            </optgroup>
-                        @endforeach
-                    </select>
+                    <x-searchable-select>
+                        <select id="sender_store_id" wire:model.live="sender_store_id" @disabled($isLocked)
+                            class="mt-1 h-11 w-full rounded-lg border border-gray-300 px-3 text-sm text-gray-800 focus:border-indigo-500 focus:outline-none disabled:bg-gray-50 disabled:text-gray-500">
+                            <option value="">Select sender store</option>
+                            @foreach ($stores->groupBy(fn ($store) => $store->type?->label()) as $typeLabel => $group)
+                                <optgroup label="{{ $typeLabel }}">
+                                    @foreach ($group as $store)
+                                        <option value="{{ $store->id }}">{{ $store->name }} ({{ $store->code }})</option>
+                                    @endforeach
+                                </optgroup>
+                            @endforeach
+                        </select>
+                    </x-searchable-select>
                     <x-input-error for="sender_store_id" class="mt-1" />
                 </div>
 
                 <div>
                     <label for="receiver_store_id" class="text-sm font-medium text-gray-700">Receiver Store *</label>
-                    <select id="receiver_store_id" wire:model="receiver_store_id" @disabled($isLocked)
-                        class="mt-1 h-11 w-full rounded-lg border border-gray-300 px-3 text-sm text-gray-800 focus:border-indigo-500 focus:outline-none disabled:bg-gray-50 disabled:text-gray-500">
-                        <option value="">Select receiver store</option>
-                        @foreach ($stores->groupBy(fn ($store) => $store->type?->label()) as $typeLabel => $group)
-                            <optgroup label="{{ $typeLabel }}">
-                                @foreach ($group as $store)
-                                    <option value="{{ $store->id }}">{{ $store->name }} ({{ $store->code }})</option>
-                                @endforeach
-                            </optgroup>
-                        @endforeach
-                    </select>
+                    <x-searchable-select>
+                        <select id="receiver_store_id" wire:model="receiver_store_id" @disabled($isLocked)
+                            class="mt-1 h-11 w-full rounded-lg border border-gray-300 px-3 text-sm text-gray-800 focus:border-indigo-500 focus:outline-none disabled:bg-gray-50 disabled:text-gray-500">
+                            <option value="">Select receiver store</option>
+                            @foreach ($stores->groupBy(fn ($store) => $store->type?->label()) as $typeLabel => $group)
+                                <optgroup label="{{ $typeLabel }}">
+                                    @foreach ($group as $store)
+                                        <option value="{{ $store->id }}">{{ $store->name }} ({{ $store->code }})</option>
+                                    @endforeach
+                                </optgroup>
+                            @endforeach
+                        </select>
+                    </x-searchable-select>
                     <x-input-error for="receiver_store_id" class="mt-1" />
                 </div>
 
@@ -123,13 +127,15 @@
                                 @endphp
                                 <tr>
                                     <td data-label="Product *" class="px-4 py-3 min-w-[260px]">
-                                        <select wire:model.live="items.{{ $index }}.product_id" @disabled($isLocked)
-                                            class="h-10 w-full rounded-lg border border-gray-300 px-3 text-sm text-gray-800 focus:border-indigo-500 focus:outline-none disabled:bg-gray-50 disabled:text-gray-500">
-                                            <option value="">Select product</option>
-                                            @foreach ($products as $product)
-                                                <option value="{{ $product->id }}">{{ $product->name }}{{ $product->sku ? ' ('.$product->sku.')' : '' }}</option>
-                                            @endforeach
-                                        </select>
+                                        <x-searchable-select>
+                                            <select wire:model.live="items.{{ $index }}.product_id" @disabled($isLocked)
+                                                class="h-10 w-full rounded-lg border border-gray-300 px-3 text-sm text-gray-800 focus:border-indigo-500 focus:outline-none disabled:bg-gray-50 disabled:text-gray-500">
+                                                <option value="">Select product</option>
+                                                @foreach ($products as $product)
+                                                    <option value="{{ $product->id }}">{{ $product->name }}{{ $product->sku ? ' ('.$product->sku.')' : '' }}</option>
+                                                @endforeach
+                                            </select>
+                                        </x-searchable-select>
                                         <x-input-error for="items.{{ $index }}.product_id" class="mt-1" />
                                     </td>
 

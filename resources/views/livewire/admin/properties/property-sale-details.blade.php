@@ -947,28 +947,32 @@
                         <label style="display:block; font:600 10px 'Inter', sans-serif; letter-spacing:.08em; text-transform:uppercase; color:var(--ink-3); margin-bottom:5px;">
                             Property Unit <span style="color:var(--rj-fg)">*</span>
                         </label>
-                        <select wire:model="dPropertyUnitId"
-                            style="width:100%; appearance:none; outline:none; border:1px solid var(--rule); background:var(--paper); color:var(--ink-1); padding:9px 12px; border-radius:7px; font:13px 'Inter', sans-serif;">
-                            <option value="">— Select unit —</option>
-                            @foreach($units as $unit)
-                                <option value="{{ $unit->id }}">
-                                    {{ $unit->property?->name ?? 'No Property' }} — {{ $unit->code ?? $unit->unit_number }} ({{ $unit->type ?? $unit->unit_type ?? '' }})
-                                </option>
-                            @endforeach
-                        </select>
+                        <x-searchable-select>
+                            <select wire:model="dPropertyUnitId"
+                                style="width:100%; appearance:none; outline:none; border:1px solid var(--rule); background:var(--paper); color:var(--ink-1); padding:9px 12px; border-radius:7px; font:13px 'Inter', sans-serif;">
+                                <option value="">— Select unit —</option>
+                                @foreach($units as $unit)
+                                    <option value="{{ $unit->id }}">
+                                        {{ $unit->property?->name ?? 'No Property' }} — {{ $unit->code ?? $unit->unit_number }} ({{ $unit->type ?? $unit->unit_type ?? '' }})
+                                    </option>
+                                @endforeach
+                            </select>
+                        </x-searchable-select>
                         @error('dPropertyUnitId') <p style="margin-top:4px; font-size:11px; color:var(--rj-fg);">{{ $message }}</p> @enderror
                     </div>
                     <div>
                         <label style="display:block; font:600 10px 'Inter', sans-serif; letter-spacing:.08em; text-transform:uppercase; color:var(--ink-3); margin-bottom:5px;">
                             Customer <span style="color:var(--rj-fg)">*</span>
                         </label>
-                        <select wire:model="dCustomerId"
-                            style="width:100%; appearance:none; outline:none; border:1px solid var(--rule); background:var(--paper); color:var(--ink-1); padding:9px 12px; border-radius:7px; font:13px 'Inter', sans-serif;">
-                            <option value="">— Select customer —</option>
-                            @foreach($customers as $customer)
-                                <option value="{{ $customer->id }}">{{ $customer->name }} ({{ $customer->customer_id }})</option>
-                            @endforeach
-                        </select>
+                        <x-searchable-select>
+                            <select wire:model="dCustomerId"
+                                style="width:100%; appearance:none; outline:none; border:1px solid var(--rule); background:var(--paper); color:var(--ink-1); padding:9px 12px; border-radius:7px; font:13px 'Inter', sans-serif;">
+                                <option value="">— Select customer —</option>
+                                @foreach($customers as $customer)
+                                    <option value="{{ $customer->id }}">{{ $customer->name }} ({{ $customer->customer_id }})</option>
+                                @endforeach
+                            </select>
+                        </x-searchable-select>
                         @error('dCustomerId') <p style="margin-top:4px; font-size:11px; color:var(--rj-fg);">{{ $message }}</p> @enderror
                     </div>
                 </div>
@@ -1174,15 +1178,17 @@
                             Account <span style="color:var(--rj-fg)">*</span>
                             <svg wire:loading wire:target="payNowAccountType" width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" style="animation:spin 1s linear infinite; color:var(--accent);"><path d="M21 12a9 9 0 1 1-6.219-8.56"/></svg>
                         </label>
-                        <select wire:model="payNowAccountId"
-                            wire:loading.attr="disabled" wire:target="payNowAccountType"
-                            @if(!$payNowAccountType) disabled @endif
-                            style="width:100%; appearance:none; outline:none; border:1px solid var(--rule); background:var(--paper); color:var(--ink-1); padding:9px 12px; border-radius:7px; font:13px 'Inter', sans-serif; {{ !$payNowAccountType ? 'opacity:.5; cursor:not-allowed;' : '' }}">
-                            <option value="">— Select account —</option>
-                            @foreach($payNowAccounts as $account)
-                                <option value="{{ $account['id'] }}">{{ $account['name'] }}</option>
-                            @endforeach
-                        </select>
+                        <x-searchable-select>
+                            <select wire:model="payNowAccountId"
+                                wire:loading.attr="disabled" wire:target="payNowAccountType"
+                                @if(!$payNowAccountType) disabled @endif
+                                style="width:100%; appearance:none; outline:none; border:1px solid var(--rule); background:var(--paper); color:var(--ink-1); padding:9px 12px; border-radius:7px; font:13px 'Inter', sans-serif; {{ !$payNowAccountType ? 'opacity:.5; cursor:not-allowed;' : '' }}">
+                                <option value="">— Select account —</option>
+                                @foreach($payNowAccounts as $account)
+                                    <option value="{{ $account['id'] }}">{{ $account['name'] }}</option>
+                                @endforeach
+                            </select>
+                        </x-searchable-select>
                         @error('payNowAccountId') <p style="margin-top:4px; font-size:11px; color:var(--rj-fg);">{{ $message }}</p> @enderror
                     </div>
                 </div>
@@ -1426,15 +1432,17 @@
                             Account <span style="color:var(--rj-fg)">*</span>
                             <svg wire:loading wire:target="bulkPayAccountType" width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" style="animation:spin 1s linear infinite; color:var(--accent);"><path d="M21 12a9 9 0 1 1-6.219-8.56"/></svg>
                         </label>
-                        <select wire:model="bulkPayAccountId"
-                            wire:loading.attr="disabled" wire:target="bulkPayAccountType"
-                            @if(!$bulkPayAccountType) disabled @endif
-                            style="width:100%; appearance:none; outline:none; border:1px solid var(--rule); background:var(--paper); color:var(--ink-1); padding:9px 12px; border-radius:7px; font:13px 'Inter', sans-serif; {{ !$bulkPayAccountType ? 'opacity:.5; cursor:not-allowed;' : '' }}">
-                            <option value="">— Select account —</option>
-                            @foreach($bulkPayAccounts as $account)
-                                <option value="{{ $account['id'] }}">{{ $account['name'] }}</option>
-                            @endforeach
-                        </select>
+                        <x-searchable-select>
+                            <select wire:model="bulkPayAccountId"
+                                wire:loading.attr="disabled" wire:target="bulkPayAccountType"
+                                @if(!$bulkPayAccountType) disabled @endif
+                                style="width:100%; appearance:none; outline:none; border:1px solid var(--rule); background:var(--paper); color:var(--ink-1); padding:9px 12px; border-radius:7px; font:13px 'Inter', sans-serif; {{ !$bulkPayAccountType ? 'opacity:.5; cursor:not-allowed;' : '' }}">
+                                <option value="">— Select account —</option>
+                                @foreach($bulkPayAccounts as $account)
+                                    <option value="{{ $account['id'] }}">{{ $account['name'] }}</option>
+                                @endforeach
+                            </select>
+                        </x-searchable-select>
                         @error('bulkPayAccountId') <p style="margin-top:4px; font-size:11px; color:var(--rj-fg);">{{ $message }}</p> @enderror
                     </div>
                 </div>

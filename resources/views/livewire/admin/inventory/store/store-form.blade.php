@@ -56,12 +56,14 @@
 
                 <div class="col-span-6 sm:col-span-3" x-data="{ selectedType: @entangle('type').live }" x-show="selectedType === '{{ \App\Enums\Inventory\StoreType::PROJECT->value }}'" x-cloak>
                     <x-label for="project_id" value="Project *" />
-                    <select wire:model="project_id" id="project_id" class="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500">
-                        <option value="">Select project</option>
-                        @foreach ($projects as $project)
-                            <option value="{{ $project->id }}">{{ $project->name }} ({{ $project->code }})</option>
-                        @endforeach
-                    </select>
+                    <x-searchable-select>
+                        <select wire:model="project_id" id="project_id" class="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500">
+                            <option value="">Select project</option>
+                            @foreach ($projects as $project)
+                                <option value="{{ $project->id }}">{{ $project->name }} ({{ $project->code }})</option>
+                            @endforeach
+                        </select>
+                    </x-searchable-select>
                     <x-input-error for="project_id" class="mt-2" />
                 </div>
 

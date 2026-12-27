@@ -903,14 +903,16 @@
             <div>
                 <label class="block text-xs font-semibold uppercase tracking-wider mb-1.5"
                     style="color:var(--ink-3)">Section</label>
-                <select wire:model="dFloorId" :disabled="!editMode"
-                    class="w-full rounded-lg border px-3 py-2 text-sm"
-                    style="border-color:var(--rule);background:var(--paper)">
-                    <option value="">— Select section —</option>
-                    @foreach ($property->floors as $fl)
-                        <option value="{{ $fl->id }}">{{ $fl->label ?? $fl->floor_name }}</option>
-                    @endforeach
-                </select>
+                <x-searchable-select>
+                    <select wire:model="dFloorId" :disabled="!editMode"
+                        class="w-full rounded-lg border px-3 py-2 text-sm"
+                        style="border-color:var(--rule);background:var(--paper)">
+                        <option value="">— Select section —</option>
+                        @foreach ($property->floors as $fl)
+                            <option value="{{ $fl->id }}">{{ $fl->label ?? $fl->floor_name }}</option>
+                        @endforeach
+                    </select>
+                </x-searchable-select>
                 @error('dFloorId')
                     <p class="text-xs text-red-500 mt-1">{{ $message }}</p>
                 @enderror

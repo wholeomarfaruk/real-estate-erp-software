@@ -29,12 +29,14 @@
 
             <div class="lg:col-span-2">
                 <label class="text-xs text-gray-500">Product</label>
-                <select wire:model.defer="product_id" class="mt-1 h-10 w-full rounded-lg border border-gray-300 px-3 text-sm">
-                    <option value="">All Products</option>
-                    @foreach ($products as $product)
-                        <option value="{{ $product->id }}">{{ $product->name }}{{ $product->sku ? ' ('.$product->sku.')' : '' }}</option>
-                    @endforeach
-                </select>
+                <x-searchable-select>
+                    <select wire:model.defer="product_id" class="mt-1 h-10 w-full rounded-lg border border-gray-300 px-3 text-sm">
+                        <option value="">All Products</option>
+                        @foreach ($products as $product)
+                            <option value="{{ $product->id }}">{{ $product->name }}{{ $product->sku ? ' ('.$product->sku.')' : '' }}</option>
+                        @endforeach
+                    </select>
+                </x-searchable-select>
             </div>
 
             <div class="flex items-end gap-2">

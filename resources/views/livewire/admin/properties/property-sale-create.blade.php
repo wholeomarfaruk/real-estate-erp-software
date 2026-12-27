@@ -103,14 +103,16 @@
                     <label style="display:block; font:600 10px 'Inter', sans-serif; letter-spacing:.08em; text-transform:uppercase; color:var(--ink-3); margin-bottom:6px;">
                         Property <span style="color:var(--rj-fg)">*</span>
                     </label>
-                    <select wire:model.live="dPropertyId"
-                        wire:loading.attr="disabled" wire:target="dPropertyId"
-                        style="width:100%; appearance:none; outline:none; border:1px solid var(--rule); background:var(--paper); color:var(--ink-1); padding:10px 14px; border-radius:7px; font:13px 'Inter', sans-serif;">
-                        <option value="">— Select property —</option>
-                        @foreach($properties as $property)
-                            <option value="{{ $property->id }}">{{ $property->name }} ({{ $property->code }})</option>
-                        @endforeach
-                    </select>
+                    <x-searchable-select>
+                        <select wire:model.live="dPropertyId"
+                            wire:loading.attr="disabled" wire:target="dPropertyId"
+                            style="width:100%; appearance:none; outline:none; border:1px solid var(--rule); background:var(--paper); color:var(--ink-1); padding:10px 14px; border-radius:7px; font:13px 'Inter', sans-serif;">
+                            <option value="">— Select property —</option>
+                            @foreach($properties as $property)
+                                <option value="{{ $property->id }}">{{ $property->name }} ({{ $property->code }})</option>
+                            @endforeach
+                        </select>
+                    </x-searchable-select>
                     @error('dPropertyId') <p style="margin-top:5px; font-size:11.5px; color:var(--rj-fg);">{{ $message }}</p> @enderror
                 </div>
                 <div x-show="saleType === 'rent'" x-cloak>
@@ -118,30 +120,32 @@
                         Unit <span style="color:var(--rj-fg)">*</span>
                     </label>
                     <div style="position:relative;">
-                        <select wire:model.live="dPropertyUnitId"
-                            wire:loading.attr="disabled" wire:target="dPropertyId,dPropertyUnitId"
-                            @if(!$dPropertyId) disabled @endif
-                            style="width:100%; appearance:none; outline:none; border:1px solid var(--rule);
-                                   background:{{ $dPropertyId ? 'var(--paper)' : 'var(--canvas)' }};
-                                   color:var(--ink-1); padding:10px 14px; border-radius:7px; font:13px 'Inter', sans-serif;
-                                   opacity:{{ $dPropertyId ? '1' : '.5' }};">
-                            <option value="">{{ $dPropertyId ? '— Select unit —' : '— Select property first —' }}</option>
-                            @foreach($units as $unit)
-                                @php
-                                    $purposeLabel = match($unit->purpose) {
-                                        'sell' => ' · For Sale',
-                                        'rent' => ' · For Rent',
-                                        default => '',
-                                    };
-                                    // Rent invoice → hide sale-only units.
-                                    $isDisabled = $unit->purpose === 'sell';
-                                @endphp
-                                <option value="{{ $unit->id }}" @disabled($isDisabled)>
-                                    {{ $unit->code }}
-                                    ({{ ucfirst($unit->type ?? '') }}, {{ ucfirst($unit->status ?? '') }}){{ $purposeLabel }}
-                                </option>
-                            @endforeach
-                        </select>
+                        <x-searchable-select>
+                            <select wire:model.live="dPropertyUnitId"
+                                wire:loading.attr="disabled" wire:target="dPropertyId,dPropertyUnitId"
+                                @if(!$dPropertyId) disabled @endif
+                                style="width:100%; appearance:none; outline:none; border:1px solid var(--rule);
+                                       background:{{ $dPropertyId ? 'var(--paper)' : 'var(--canvas)' }};
+                                       color:var(--ink-1); padding:10px 14px; border-radius:7px; font:13px 'Inter', sans-serif;
+                                       opacity:{{ $dPropertyId ? '1' : '.5' }};">
+                                <option value="">{{ $dPropertyId ? '— Select unit —' : '— Select property first —' }}</option>
+                                @foreach($units as $unit)
+                                    @php
+                                        $purposeLabel = match($unit->purpose) {
+                                            'sell' => ' · For Sale',
+                                            'rent' => ' · For Rent',
+                                            default => '',
+                                        };
+                                        // Rent invoice → hide sale-only units.
+                                        $isDisabled = $unit->purpose === 'sell';
+                                    @endphp
+                                    <option value="{{ $unit->id }}" @disabled($isDisabled)>
+                                        {{ $unit->code }}
+                                        ({{ ucfirst($unit->type ?? '') }}, {{ ucfirst($unit->status ?? '') }}){{ $purposeLabel }}
+                                    </option>
+                                @endforeach
+                            </select>
+                        </x-searchable-select>
                         <span wire:loading wire:target="dPropertyId" style="position:absolute; right:12px; top:50%; transform:translateY(-50%); pointer-events:none;">
                             <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="var(--ink-3)" stroke-width="2.5" style="animation:spin 1s linear infinite;"><path d="M21 12a9 9 0 1 1-6.219-8.56"/></svg>
                         </span>
@@ -158,13 +162,15 @@
                     <label style="display:block; font:600 10px 'Inter', sans-serif; letter-spacing:.08em; text-transform:uppercase; color:var(--ink-3); margin-bottom:6px;">
                         Customer <span style="color:var(--rj-fg)">*</span>
                     </label>
-                    <select wire:model="dCustomerId"
-                        style="width:100%; appearance:none; outline:none; border:1px solid var(--rule); background:var(--paper); color:var(--ink-1); padding:10px 14px; border-radius:7px; font:13px 'Inter', sans-serif;">
-                        <option value="">— Select customer —</option>
-                        @foreach($customers as $customer)
-                            <option value="{{ $customer->id }}">{{ $customer->name }} ({{ $customer->customer_id }})</option>
-                        @endforeach
-                    </select>
+                    <x-searchable-select>
+                        <select wire:model="dCustomerId"
+                            style="width:100%; appearance:none; outline:none; border:1px solid var(--rule); background:var(--paper); color:var(--ink-1); padding:10px 14px; border-radius:7px; font:13px 'Inter', sans-serif;">
+                            <option value="">— Select customer —</option>
+                            @foreach($customers as $customer)
+                                <option value="{{ $customer->id }}">{{ $customer->name }} ({{ $customer->customer_id }})</option>
+                            @endforeach
+                        </select>
+                    </x-searchable-select>
                     @error('dCustomerId') <p style="margin-top:5px; font-size:11.5px; color:var(--rj-fg);">{{ $message }}</p> @enderror
                 </div>
             </div>
@@ -204,32 +210,36 @@
                             {{-- Per-row property --}}
                             <div>
                                 <label style="display:block; font:600 10px 'Inter', sans-serif; letter-spacing:.08em; text-transform:uppercase; color:var(--ink-3); margin-bottom:6px;">Property <span style="color:var(--rj-fg)">*</span></label>
-                                <select wire:model.live="dUnits.{{ $i }}.property_id"
-                                    style="width:100%; appearance:none; outline:none; border:1px solid var(--rule); background:var(--paper); color:var(--ink-1); padding:10px 14px; border-radius:7px; font:13px 'Inter', sans-serif;">
-                                    <option value="">— Select property —</option>
-                                    @foreach($properties as $property)
-                                        <option value="{{ $property->id }}">{{ $property->name }} ({{ $property->code }})</option>
-                                    @endforeach
-                                </select>
+                                <x-searchable-select>
+                                    <select wire:model.live="dUnits.{{ $i }}.property_id"
+                                        style="width:100%; appearance:none; outline:none; border:1px solid var(--rule); background:var(--paper); color:var(--ink-1); padding:10px 14px; border-radius:7px; font:13px 'Inter', sans-serif;">
+                                        <option value="">— Select property —</option>
+                                        @foreach($properties as $property)
+                                            <option value="{{ $property->id }}">{{ $property->name }} ({{ $property->code }})</option>
+                                        @endforeach
+                                    </select>
+                                </x-searchable-select>
                                 @error("dUnits.{$i}.property_id") <p style="margin-top:4px; font-size:11.5px; color:var(--rj-fg);">{{ $message }}</p> @enderror
                             </div>
                             {{-- Per-row unit (filtered by the row's property) --}}
                             <div>
                                 <label style="display:block; font:600 10px 'Inter', sans-serif; letter-spacing:.08em; text-transform:uppercase; color:var(--ink-3); margin-bottom:6px;">Unit <span style="color:var(--rj-fg)">*</span></label>
-                                <select wire:model.live="dUnits.{{ $i }}.property_unit_id"
-                                    @if(!$rowPropertyId) disabled @endif
-                                    style="width:100%; appearance:none; outline:none; border:1px solid var(--rule);
-                                           background:{{ $rowPropertyId ? 'var(--paper)' : 'var(--canvas)' }};
-                                           color:var(--ink-1); padding:10px 14px; border-radius:7px; font:13px 'Inter', sans-serif;
-                                           opacity:{{ $rowPropertyId ? '1' : '.5' }};">
-                                    <option value="">{{ $rowPropertyId ? '— Select unit —' : '— Select property first —' }}</option>
-                                    @foreach($rowUnits as $unit)
-                                        @php $isRentOnly = $unit->purpose === 'rent'; @endphp
-                                        <option value="{{ $unit->id }}" @disabled($isRentOnly)>
-                                            {{ $unit->code }} ({{ ucfirst($unit->type ?? '') }}, {{ ucfirst($unit->status ?? '') }}){{ $isRentOnly ? ' · For Rent' : '' }}
-                                        </option>
-                                    @endforeach
-                                </select>
+                                <x-searchable-select>
+                                    <select wire:model.live="dUnits.{{ $i }}.property_unit_id"
+                                        @if(!$rowPropertyId) disabled @endif
+                                        style="width:100%; appearance:none; outline:none; border:1px solid var(--rule);
+                                               background:{{ $rowPropertyId ? 'var(--paper)' : 'var(--canvas)' }};
+                                               color:var(--ink-1); padding:10px 14px; border-radius:7px; font:13px 'Inter', sans-serif;
+                                               opacity:{{ $rowPropertyId ? '1' : '.5' }};">
+                                        <option value="">{{ $rowPropertyId ? '— Select unit —' : '— Select property first —' }}</option>
+                                        @foreach($rowUnits as $unit)
+                                            @php $isRentOnly = $unit->purpose === 'rent'; @endphp
+                                            <option value="{{ $unit->id }}" @disabled($isRentOnly)>
+                                                {{ $unit->code }} ({{ ucfirst($unit->type ?? '') }}, {{ ucfirst($unit->status ?? '') }}){{ $isRentOnly ? ' · For Rent' : '' }}
+                                            </option>
+                                        @endforeach
+                                    </select>
+                                </x-searchable-select>
                                 @error("dUnits.{$i}.property_unit_id") <p style="margin-top:4px; font-size:11.5px; color:var(--rj-fg);">{{ $message }}</p> @enderror
                             </div>
                         </div>

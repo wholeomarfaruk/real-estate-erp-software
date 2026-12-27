@@ -528,23 +528,27 @@
                         </div>
                         <div>
                             <label class="{{ $lbl }}">Default debit account (Dr)</label>
-                            <select wire:model="form_behaviour.default_debit_account_id" class="{{ $inputClass }}">
-                                <option value="">— None —</option>
-                                @foreach ($debitOptions as $acc)
-                                    <option value="{{ $acc->id }}">{{ $acc->code }} — {{ $acc->name }}</option>
-                                @endforeach
-                            </select>
+                            <x-searchable-select>
+                                <select wire:model="form_behaviour.default_debit_account_id" class="{{ $inputClass }}">
+                                    <option value="">— None —</option>
+                                    @foreach ($debitOptions as $acc)
+                                        <option value="{{ $acc->id }}">{{ $acc->code }} — {{ $acc->name }}</option>
+                                    @endforeach
+                                </select>
+                            </x-searchable-select>
                             <p class="mt-1 text-[11px] text-gray-400">From the Dr list set on the General tab.</p>
                             @if ($err('form_behaviour.default_debit_account_id')) <p class="mt-1 text-xs text-red-600">This account isn't in the Dr list — pick another or change the Dr source.</p> @endif
                         </div>
                         <div>
                             <label class="{{ $lbl }}">Default credit account (Cr)</label>
-                            <select wire:model="form_behaviour.default_credit_account_id" class="{{ $inputClass }}">
-                                <option value="">— None —</option>
-                                @foreach ($creditOptions as $acc)
-                                    <option value="{{ $acc->id }}">{{ $acc->code }} — {{ $acc->name }}</option>
-                                @endforeach
-                            </select>
+                            <x-searchable-select>
+                                <select wire:model="form_behaviour.default_credit_account_id" class="{{ $inputClass }}">
+                                    <option value="">— None —</option>
+                                    @foreach ($creditOptions as $acc)
+                                        <option value="{{ $acc->id }}">{{ $acc->code }} — {{ $acc->name }}</option>
+                                    @endforeach
+                                </select>
+                            </x-searchable-select>
                             <p class="mt-1 text-[11px] text-gray-400">From the Cr list set on the General tab.</p>
                             @if ($err('form_behaviour.default_credit_account_id')) <p class="mt-1 text-xs text-red-600">This account isn't in the Cr list — pick another or change the Cr source.</p> @endif
                         </div>

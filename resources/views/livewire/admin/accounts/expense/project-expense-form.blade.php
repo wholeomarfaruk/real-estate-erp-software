@@ -56,24 +56,28 @@
         {{-- Project --}}
         <div>
           <label class="lbl">Project *</label>
-          <select wire:model="project_id" class="inp @error('project_id') err @enderror">
-            <option value="">— Select project —</option>
-            @foreach($projects as $proj)
-              <option value="{{ $proj->id }}">{{ $proj->name }}</option>
-            @endforeach
-          </select>
+          <x-searchable-select>
+              <select wire:model="project_id" class="inp @error('project_id') err @enderror">
+                <option value="">— Select project —</option>
+                @foreach($projects as $proj)
+                  <option value="{{ $proj->id }}">{{ $proj->name }}</option>
+                @endforeach
+              </select>
+          </x-searchable-select>
           @error('project_id') <div class="err-msg">{{ $message }}</div> @enderror
         </div>
 
         {{-- Expense Head --}}
         <div>
           <label class="lbl">Expense Head *</label>
-          <select wire:model="expense_account_id" class="inp @error('expense_account_id') err @enderror">
-            <option value="">— Select head —</option>
-            @foreach($expenseAccounts as $acc)
-              <option value="{{ $acc->id }}">{{ $acc->name }}</option>
-            @endforeach
-          </select>
+          <x-searchable-select>
+              <select wire:model="expense_account_id" class="inp @error('expense_account_id') err @enderror">
+                <option value="">— Select head —</option>
+                @foreach($expenseAccounts as $acc)
+                  <option value="{{ $acc->id }}">{{ $acc->name }}</option>
+                @endforeach
+              </select>
+          </x-searchable-select>
           @error('expense_account_id') <div class="err-msg">{{ $message }}</div> @enderror
         </div>
 
@@ -134,14 +138,16 @@
         {{-- Pay From Account --}}
         <div>
           <label class="lbl">Pay From (Account) *</label>
-          <select wire:model="payment_account_id" class="inp @error('payment_account_id') err @enderror">
-            <option value="">— Select account —</option>
-            @foreach($paymentAccounts as $acc)
-              <option value="{{ $acc->id }}">
-                ({{ ucfirst($acc->type->value) }}) {{ $acc->name }}
-              </option>
-            @endforeach
-          </select>
+          <x-searchable-select>
+              <select wire:model="payment_account_id" class="inp @error('payment_account_id') err @enderror">
+                <option value="">— Select account —</option>
+                @foreach($paymentAccounts as $acc)
+                  <option value="{{ $acc->id }}">
+                    ({{ ucfirst($acc->type->value) }}) {{ $acc->name }}
+                  </option>
+                @endforeach
+              </select>
+          </x-searchable-select>
           @error('payment_account_id') <div class="err-msg">{{ $message }}</div> @enderror
         </div>
 

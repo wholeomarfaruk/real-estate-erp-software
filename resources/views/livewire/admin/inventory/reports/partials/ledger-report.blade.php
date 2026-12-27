@@ -62,39 +62,47 @@
             </div>
             <div>
                 <label class="text-xs text-gray-500">Product</label>
-                <select wire:model.live="product_id" class="mt-1 h-10 w-full rounded-lg border border-gray-300 px-3 text-sm">
-                    <option value="">All Products</option>
-                    @foreach ($products as $product)
-                        <option value="{{ $product->id }}">{{ $product->name }}</option>
-                    @endforeach
-                </select>
+                <x-searchable-select>
+                    <select wire:model.live="product_id" class="mt-1 h-10 w-full rounded-lg border border-gray-300 px-3 text-sm">
+                        <option value="">All Products</option>
+                        @foreach ($products as $product)
+                            <option value="{{ $product->id }}">{{ $product->name }}</option>
+                        @endforeach
+                    </select>
+                </x-searchable-select>
             </div>
             <div>
                 <label class="text-xs text-gray-500">Store</label>
-                <select wire:model.live="store_id" class="mt-1 h-10 w-full rounded-lg border border-gray-300 px-3 text-sm">
-                    <option value="">All Stores</option>
-                    @foreach ($stores as $store)
-                        <option value="{{ $store->id }}">{{ $store->name }}</option>
-                    @endforeach
-                </select>
+                <x-searchable-select>
+                    <select wire:model.live="store_id" class="mt-1 h-10 w-full rounded-lg border border-gray-300 px-3 text-sm">
+                        <option value="">All Stores</option>
+                        @foreach ($stores as $store)
+                            <option value="{{ $store->id }}">{{ $store->name }}</option>
+                        @endforeach
+                    </select>
+                </x-searchable-select>
             </div>
             <div>
                 <label class="text-xs text-gray-500">Project</label>
-                <select wire:model.live="project_id" class="mt-1 h-10 w-full rounded-lg border border-gray-300 px-3 text-sm">
-                    <option value="">All Projects</option>
-                    @foreach ($projects as $project)
-                        <option value="{{ $project->id }}">{{ $project->name }}</option>
-                    @endforeach
-                </select>
+                <x-searchable-select>
+                    <select wire:model.live="project_id" class="mt-1 h-10 w-full rounded-lg border border-gray-300 px-3 text-sm">
+                        <option value="">All Projects</option>
+                        @foreach ($projects as $project)
+                            <option value="{{ $project->id }}">{{ $project->name }}</option>
+                        @endforeach
+                    </select>
+                </x-searchable-select>
             </div>
             <div>
                 <label class="text-xs text-gray-500">Supplier</label>
-                <select wire:model.live="supplier_id" class="mt-1 h-10 w-full rounded-lg border border-gray-300 px-3 text-sm">
-                    <option value="">All Suppliers</option>
-                    @foreach ($suppliers as $supplier)
-                        <option value="{{ $supplier->id }}">{{ $supplier->name }}</option>
-                    @endforeach
-                </select>
+                <x-searchable-select>
+                    <select wire:model.live="supplier_id" class="mt-1 h-10 w-full rounded-lg border border-gray-300 px-3 text-sm">
+                        <option value="">All Suppliers</option>
+                        @foreach ($suppliers as $supplier)
+                            <option value="{{ $supplier->id }}">{{ $supplier->name }}</option>
+                        @endforeach
+                    </select>
+                </x-searchable-select>
             </div>
             <div class="lg:col-span-2">
                 <label class="text-xs text-gray-500">Search</label>

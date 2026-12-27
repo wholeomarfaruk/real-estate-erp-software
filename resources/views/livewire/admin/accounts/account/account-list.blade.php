@@ -274,12 +274,14 @@
 
                         <div class="sm:col-span-2">
                             <label class="mb-1 block text-xs font-semibold uppercase tracking-wide text-gray-500">Parent Account</label>
-                            <select wire:model.defer="parent_id" class="h-10 w-full rounded-lg border border-gray-300 px-3 text-sm focus:border-indigo-500 focus:ring-2 focus:ring-indigo-100 focus:outline-none">
-                                <option value="">No Parent (top-level)</option>
-                                @foreach ($parentOptions as $parentOption)
-                                    <option value="{{ $parentOption->id }}">{{ $parentOption->name }} ({{ $parentOption->type?->label() ?? '-' }})</option>
-                                @endforeach
-                            </select>
+                            <x-searchable-select>
+                                <select wire:model.defer="parent_id" class="h-10 w-full rounded-lg border border-gray-300 px-3 text-sm focus:border-indigo-500 focus:ring-2 focus:ring-indigo-100 focus:outline-none">
+                                    <option value="">No Parent (top-level)</option>
+                                    @foreach ($parentOptions as $parentOption)
+                                        <option value="{{ $parentOption->id }}">{{ $parentOption->name }} ({{ $parentOption->type?->label() ?? '-' }})</option>
+                                    @endforeach
+                                </select>
+                            </x-searchable-select>
                             @error('parent_id') <p class="mt-1 text-xs text-rose-600">{{ $message }}</p> @enderror
                         </div>
                     </div>

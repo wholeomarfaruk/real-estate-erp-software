@@ -232,19 +232,21 @@
 
             <div>
                 <label class="block text-xs font-semibold uppercase tracking-wider mb-1" style="color:var(--ink-3)">Project</label>
-                <select wire:model.live="fProjectId" class="w-full rounded-lg border px-3 py-2 text-sm" style="border-color:var(--rule);background:var(--paper);color:var(--ink-1)">
-                    <option value="">— Not linked to a project —</option>
-                    @foreach($projects as $project)
-                    <option value="{{ $project->id }}">{{ $project->name }}{{ $project->code ? ' ('.$project->code.')' : '' }}</option>
-                    @endforeach
-                    {{-- when editing, show the current linked project even if "taken" --}}
-                    @if($editingId && $fProjectId && !$projects->contains('id', $fProjectId))
-                        @php $linked = \App\Models\Project::find($fProjectId) @endphp
-                        @if($linked)
-                        <option value="{{ $linked->id }}" selected>{{ $linked->name }}{{ $linked->code ? ' ('.$linked->code.')' : '' }}</option>
+                <x-searchable-select>
+                    <select wire:model.live="fProjectId" class="w-full rounded-lg border px-3 py-2 text-sm" style="border-color:var(--rule);background:var(--paper);color:var(--ink-1)">
+                        <option value="">— Not linked to a project —</option>
+                        @foreach($projects as $project)
+                        <option value="{{ $project->id }}">{{ $project->name }}{{ $project->code ? ' ('.$project->code.')' : '' }}</option>
+                        @endforeach
+                        {{-- when editing, show the current linked project even if "taken" --}}
+                        @if($editingId && $fProjectId && !$projects->contains('id', $fProjectId))
+                            @php $linked = \App\Models\Project::find($fProjectId) @endphp
+                            @if($linked)
+                            <option value="{{ $linked->id }}" selected>{{ $linked->name }}{{ $linked->code ? ' ('.$linked->code.')' : '' }}</option>
+                            @endif
                         @endif
-                    @endif
-                </select>
+                    </select>
+                </x-searchable-select>
                 @error('fProjectId')<p class="text-xs text-red-500 mt-1">{{ $message }}</p>@enderror
             </div>
             <div class="grid grid-cols-2 gap-4">
@@ -317,12 +319,14 @@
             <div class="grid grid-cols-2 gap-4">
                 <div>
                     <label class="block text-xs font-semibold uppercase tracking-wider mb-1" style="color:var(--ink-3)">Assigned Engineer</label>
-                    <select wire:model="fEngineerId" class="w-full rounded-lg border px-3 py-2 text-sm" style="border-color:var(--rule)">
-                        <option value="">— None —</option>
-                        @foreach($engineers as $emp)
-                        <option value="{{ $emp->id }}">{{ $emp->name }}</option>
-                        @endforeach
-                    </select>
+                    <x-searchable-select>
+                        <select wire:model="fEngineerId" class="w-full rounded-lg border px-3 py-2 text-sm" style="border-color:var(--rule)">
+                            <option value="">— None —</option>
+                            @foreach($engineers as $emp)
+                            <option value="{{ $emp->id }}">{{ $emp->name }}</option>
+                            @endforeach
+                        </select>
+                    </x-searchable-select>
                 </div>
                 <div>
                     <label class="block text-xs font-semibold uppercase tracking-wider mb-1" style="color:var(--ink-3)">Registered Date</label>

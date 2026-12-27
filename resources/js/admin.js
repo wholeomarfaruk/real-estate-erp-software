@@ -1,5 +1,6 @@
 import "./inventory-mobile.js";
 import "./stock-request-picker.js";
+import "./searchable-select.js";
 // AlpineJs ==================================================
 // import Alpine from 'alpinejs'
 // window.Alpine = Alpine

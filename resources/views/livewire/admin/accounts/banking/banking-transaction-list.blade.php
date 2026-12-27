@@ -78,13 +78,15 @@
                 class="h-9 rounded-lg border border-gray-300 pl-8! pr-3 text-sm text-gray-800 focus:border-indigo-500 focus:outline-none min-w-52">
         </div>
 
-        <select wire:model.live="bankAccountFilter"
-            class="h-9 rounded-lg border border-gray-300 px-3 text-sm text-gray-700 focus:border-indigo-500 focus:outline-none">
-            <option value="">All Accounts</option>
-            @foreach($bankAccounts as $ba)
-                <option value="{{ $ba->id }}">{{ $ba->bank_name }}</option>
-            @endforeach
-        </select>
+        <x-searchable-select>
+            <select wire:model.live="bankAccountFilter"
+                class="h-9 rounded-lg border border-gray-300 px-3 text-sm text-gray-700 focus:border-indigo-500 focus:outline-none">
+                <option value="">All Accounts</option>
+                @foreach($bankAccounts as $ba)
+                    <option value="{{ $ba->id }}">{{ $ba->bank_name }}</option>
+                @endforeach
+            </select>
+        </x-searchable-select>
 
         <select wire:model.live="typeFilter"
             class="h-9 rounded-lg border border-gray-300 px-3 text-sm text-gray-700 focus:border-indigo-500 focus:outline-none">
@@ -215,25 +217,29 @@
                     <div class="grid grid-cols-2 gap-4">
                         <div class="col-span-2">
                             <label class="block text-xs font-medium text-gray-600 mb-1">Bank Account <span class="text-red-500">*</span></label>
-                            <select wire:model="deposit_account_id"
-                                class="w-full rounded-lg border border-gray-300 px-3 py-2 text-sm text-gray-800 focus:border-indigo-500 focus:outline-none @error('deposit_account_id') border-red-400 @enderror">
-                                <option value="">Select bank account…</option>
-                                @foreach($bankAccounts as $ba)
-                                    <option value="{{ $ba->id }}">{{ $ba->bank_name }}{{ $ba->ac_number ? ' (' . $ba->ac_number . ')' : '' }}</option>
-                                @endforeach
-                            </select>
+                            <x-searchable-select>
+                                <select wire:model="deposit_account_id"
+                                    class="w-full rounded-lg border border-gray-300 px-3 py-2 text-sm text-gray-800 focus:border-indigo-500 focus:outline-none @error('deposit_account_id') border-red-400 @enderror">
+                                    <option value="">Select bank account…</option>
+                                    @foreach($bankAccounts as $ba)
+                                        <option value="{{ $ba->id }}">{{ $ba->bank_name }}{{ $ba->ac_number ? ' (' . $ba->ac_number . ')' : '' }}</option>
+                                    @endforeach
+                                </select>
+                            </x-searchable-select>
                             @error('deposit_account_id') <p class="mt-1 text-xs text-red-500">{{ $message }}</p> @enderror
                         </div>
 
                         <div class="col-span-2">
                             <label class="block text-xs font-medium text-gray-600 mb-1">Contra Account (Credit) <span class="text-red-500">*</span></label>
-                            <select wire:model="deposit_contra_id"
-                                class="w-full rounded-lg border border-gray-300 px-3 py-2 text-sm text-gray-800 focus:border-indigo-500 focus:outline-none @error('deposit_contra_id') border-red-400 @enderror">
-                                <option value="">Select account to credit…</option>
-                                @foreach($contraAccounts as $ac)
-                                    <option value="{{ $ac->id }}">{{ $ac->name }}{{ $ac->code ? ' [' . $ac->code . ']' : '' }}</option>
-                                @endforeach
-                            </select>
+                            <x-searchable-select>
+                                <select wire:model="deposit_contra_id"
+                                    class="w-full rounded-lg border border-gray-300 px-3 py-2 text-sm text-gray-800 focus:border-indigo-500 focus:outline-none @error('deposit_contra_id') border-red-400 @enderror">
+                                    <option value="">Select account to credit…</option>
+                                    @foreach($contraAccounts as $ac)
+                                        <option value="{{ $ac->id }}">{{ $ac->name }}{{ $ac->code ? ' [' . $ac->code . ']' : '' }}</option>
+                                    @endforeach
+                                </select>
+                            </x-searchable-select>
                             @error('deposit_contra_id') <p class="mt-1 text-xs text-red-500">{{ $message }}</p> @enderror
                         </div>
 
@@ -316,25 +322,29 @@
                     <div class="grid grid-cols-2 gap-4">
                         <div class="col-span-2">
                             <label class="block text-xs font-medium text-gray-600 mb-1">Bank Account <span class="text-red-500">*</span></label>
-                            <select wire:model="withdrawal_account_id"
-                                class="w-full rounded-lg border border-gray-300 px-3 py-2 text-sm text-gray-800 focus:border-indigo-500 focus:outline-none @error('withdrawal_account_id') border-red-400 @enderror">
-                                <option value="">Select bank account…</option>
-                                @foreach($bankAccounts as $ba)
-                                    <option value="{{ $ba->id }}">{{ $ba->bank_name }}{{ $ba->ac_number ? ' (' . $ba->ac_number . ')' : '' }}</option>
-                                @endforeach
-                            </select>
+                            <x-searchable-select>
+                                <select wire:model="withdrawal_account_id"
+                                    class="w-full rounded-lg border border-gray-300 px-3 py-2 text-sm text-gray-800 focus:border-indigo-500 focus:outline-none @error('withdrawal_account_id') border-red-400 @enderror">
+                                    <option value="">Select bank account…</option>
+                                    @foreach($bankAccounts as $ba)
+                                        <option value="{{ $ba->id }}">{{ $ba->bank_name }}{{ $ba->ac_number ? ' (' . $ba->ac_number . ')' : '' }}</option>
+                                    @endforeach
+                                </select>
+                            </x-searchable-select>
                             @error('withdrawal_account_id') <p class="mt-1 text-xs text-red-500">{{ $message }}</p> @enderror
                         </div>
 
                         <div class="col-span-2">
                             <label class="block text-xs font-medium text-gray-600 mb-1">Contra Account (Debit) <span class="text-red-500">*</span></label>
-                            <select wire:model="withdrawal_contra_id"
-                                class="w-full rounded-lg border border-gray-300 px-3 py-2 text-sm text-gray-800 focus:border-indigo-500 focus:outline-none @error('withdrawal_contra_id') border-red-400 @enderror">
-                                <option value="">Select account to debit…</option>
-                                @foreach($contraAccounts as $ac)
-                                    <option value="{{ $ac->id }}">{{ $ac->name }}{{ $ac->code ? ' [' . $ac->code . ']' : '' }}</option>
-                                @endforeach
-                            </select>
+                            <x-searchable-select>
+                                <select wire:model="withdrawal_contra_id"
+                                    class="w-full rounded-lg border border-gray-300 px-3 py-2 text-sm text-gray-800 focus:border-indigo-500 focus:outline-none @error('withdrawal_contra_id') border-red-400 @enderror">
+                                    <option value="">Select account to debit…</option>
+                                    @foreach($contraAccounts as $ac)
+                                        <option value="{{ $ac->id }}">{{ $ac->name }}{{ $ac->code ? ' [' . $ac->code . ']' : '' }}</option>
+                                    @endforeach
+                                </select>
+                            </x-searchable-select>
                             @error('withdrawal_contra_id') <p class="mt-1 text-xs text-red-500">{{ $message }}</p> @enderror
                         </div>
 
@@ -418,25 +428,29 @@
                     <div class="grid grid-cols-2 gap-4">
                         <div>
                             <label class="block text-xs font-medium text-gray-600 mb-1">From Account <span class="text-red-500">*</span></label>
-                            <select wire:model="transfer_from_id"
-                                class="w-full rounded-lg border border-gray-300 px-3 py-2 text-sm text-gray-800 focus:border-indigo-500 focus:outline-none @error('transfer_from_id') border-red-400 @enderror">
-                                <option value="">Select source…</option>
-                                @foreach($bankAccounts as $ba)
-                                    <option value="{{ $ba->id }}">{{ $ba->bank_name }}</option>
-                                @endforeach
-                            </select>
+                            <x-searchable-select>
+                                <select wire:model="transfer_from_id"
+                                    class="w-full rounded-lg border border-gray-300 px-3 py-2 text-sm text-gray-800 focus:border-indigo-500 focus:outline-none @error('transfer_from_id') border-red-400 @enderror">
+                                    <option value="">Select source…</option>
+                                    @foreach($bankAccounts as $ba)
+                                        <option value="{{ $ba->id }}">{{ $ba->bank_name }}</option>
+                                    @endforeach
+                                </select>
+                            </x-searchable-select>
                             @error('transfer_from_id') <p class="mt-1 text-xs text-red-500">{{ $message }}</p> @enderror
                         </div>
 
                         <div>
                             <label class="block text-xs font-medium text-gray-600 mb-1">To Account <span class="text-red-500">*</span></label>
-                            <select wire:model="transfer_to_id"
-                                class="w-full rounded-lg border border-gray-300 px-3 py-2 text-sm text-gray-800 focus:border-indigo-500 focus:outline-none @error('transfer_to_id') border-red-400 @enderror">
-                                <option value="">Select destination…</option>
-                                @foreach($bankAccounts as $ba)
-                                    <option value="{{ $ba->id }}">{{ $ba->bank_name }}</option>
-                                @endforeach
-                            </select>
+                            <x-searchable-select>
+                                <select wire:model="transfer_to_id"
+                                    class="w-full rounded-lg border border-gray-300 px-3 py-2 text-sm text-gray-800 focus:border-indigo-500 focus:outline-none @error('transfer_to_id') border-red-400 @enderror">
+                                    <option value="">Select destination…</option>
+                                    @foreach($bankAccounts as $ba)
+                                        <option value="{{ $ba->id }}">{{ $ba->bank_name }}</option>
+                                    @endforeach
+                                </select>
+                            </x-searchable-select>
                             @error('transfer_to_id') <p class="mt-1 text-xs text-red-500">{{ $message }}</p> @enderror
                         </div>
 

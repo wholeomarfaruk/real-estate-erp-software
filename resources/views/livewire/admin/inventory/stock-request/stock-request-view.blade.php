@@ -344,15 +344,17 @@
             <div class="mt-4 grid grid-cols-1 gap-3 md:grid-cols-3">
                 <div class="md:col-span-2">
                     <label for="transfer_transaction_id" class="text-sm font-medium text-gray-700">Link Transfer</label>
-                    <select id="transfer_transaction_id" wire:model="transfer_transaction_id"
-                        class="mt-1 h-11 w-full rounded-lg border border-gray-300 px-3 text-sm text-gray-800 focus:border-indigo-500 focus:outline-none">
-                        <option value="">Select transfer transaction</option>
-                        @foreach ($transferCandidates as $transfer)
-                            <option value="{{ $transfer->id }}">
-                                {{ $transfer->transfer_no }} - {{ optional($transfer->transfer_date)->format('d M, Y') }}
-                            </option>
-                        @endforeach
-                    </select>
+                    <x-searchable-select>
+                        <select id="transfer_transaction_id" wire:model="transfer_transaction_id"
+                            class="mt-1 h-11 w-full rounded-lg border border-gray-300 px-3 text-sm text-gray-800 focus:border-indigo-500 focus:outline-none">
+                            <option value="">Select transfer transaction</option>
+                            @foreach ($transferCandidates as $transfer)
+                                <option value="{{ $transfer->id }}">
+                                    {{ $transfer->transfer_no }} - {{ optional($transfer->transfer_date)->format('d M, Y') }}
+                                </option>
+                            @endforeach
+                        </select>
+                    </x-searchable-select>
                 </div>
                 <div class="flex items-end">
                     <button type="button" wire:click="linkTransfer"

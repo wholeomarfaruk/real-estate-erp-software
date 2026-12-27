@@ -94,14 +94,16 @@
                 @endforeach
             </select>
 
-            <select wire:model.live="filterAssigned"
-                style="padding:7px 10px; border:1px solid var(--rule); border-radius:7px; font:13px 'Inter',sans-serif;
-                       background:var(--canvas); color:var(--ink-1); outline:none; cursor:pointer;">
-                <option value="all">All Assigned</option>
-                @foreach($users as $user)
-                <option value="{{ $user->id }}">{{ $user->name }}</option>
-                @endforeach
-            </select>
+            <x-searchable-select>
+                <select wire:model.live="filterAssigned"
+                    style="padding:7px 10px; border:1px solid var(--rule); border-radius:7px; font:13px 'Inter',sans-serif;
+                           background:var(--canvas); color:var(--ink-1); outline:none; cursor:pointer;">
+                    <option value="all">All Assigned</option>
+                    @foreach($users as $user)
+                    <option value="{{ $user->id }}">{{ $user->name }}</option>
+                    @endforeach
+                </select>
+            </x-searchable-select>
         </div>
 
         {{-- ─── TABLE ─────────────────────────────────────────────────────────── --}}
@@ -363,23 +365,27 @@
                             </div>
                             <div>
                                 <label style="font:600 11px 'Inter',sans-serif; color:var(--ink-2); display:block; margin-bottom:5px;">Project</label>
-                                <select wire:model="fProjectId"
-                                    style="width:100%; padding:8px 12px; border:1px solid var(--rule); border-radius:7px; font:13px 'Inter',sans-serif; background:var(--canvas); color:var(--ink-1); outline:none; box-sizing:border-box;">
-                                    <option value="">— Select project —</option>
-                                    @foreach($projects as $proj)
-                                    <option value="{{ $proj->id }}">{{ $proj->name }}</option>
-                                    @endforeach
-                                </select>
+                                <x-searchable-select>
+                                    <select wire:model="fProjectId"
+                                        style="width:100%; padding:8px 12px; border:1px solid var(--rule); border-radius:7px; font:13px 'Inter',sans-serif; background:var(--canvas); color:var(--ink-1); outline:none; box-sizing:border-box;">
+                                        <option value="">— Select project —</option>
+                                        @foreach($projects as $proj)
+                                        <option value="{{ $proj->id }}">{{ $proj->name }}</option>
+                                        @endforeach
+                                    </select>
+                                </x-searchable-select>
                             </div>
                             <div>
                                 <label style="font:600 11px 'Inter',sans-serif; color:var(--ink-2); display:block; margin-bottom:5px;">Assigned To</label>
-                                <select wire:model="fAssignedTo"
-                                    style="width:100%; padding:8px 12px; border:1px solid var(--rule); border-radius:7px; font:13px 'Inter',sans-serif; background:var(--canvas); color:var(--ink-1); outline:none; box-sizing:border-box;">
-                                    <option value="">— Unassigned —</option>
-                                    @foreach($users as $user)
-                                    <option value="{{ $user->id }}">{{ $user->name }}</option>
-                                    @endforeach
-                                </select>
+                                <x-searchable-select>
+                                    <select wire:model="fAssignedTo"
+                                        style="width:100%; padding:8px 12px; border:1px solid var(--rule); border-radius:7px; font:13px 'Inter',sans-serif; background:var(--canvas); color:var(--ink-1); outline:none; box-sizing:border-box;">
+                                        <option value="">— Unassigned —</option>
+                                        @foreach($users as $user)
+                                        <option value="{{ $user->id }}">{{ $user->name }}</option>
+                                        @endforeach
+                                    </select>
+                                </x-searchable-select>
                             </div>
                             <div>
                                 <label style="font:600 11px 'Inter',sans-serif; color:var(--ink-2); display:block; margin-bottom:5px;">Budget Min (৳)</label>

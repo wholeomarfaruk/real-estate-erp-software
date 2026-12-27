@@ -43,13 +43,15 @@
                 <div class="flex items-center justify-between">
                     <div>
                         <!-- Project Selector -->
-                        <select wire:model.live="selectedProject"
-                            class="rounded-lg border border-gray-300 bg-white px-4 py-3 text-sm shadow-theme-xs focus:border-brand-300 focus:ring-brand-500/10 dark:border-gray-700 dark:bg-gray-900 dark:text-white/90">
-                            <option value="">Select a Project</option>
-                            @foreach($projects as $project)
-                                <option value="{{ $project->id }}">{{ $project->name }}</option>
-                            @endforeach
-                        </select>
+                        <x-searchable-select>
+                            <select wire:model.live="selectedProject"
+                                class="rounded-lg border border-gray-300 bg-white px-4 py-3 text-sm shadow-theme-xs focus:border-brand-300 focus:ring-brand-500/10 dark:border-gray-700 dark:bg-gray-900 dark:text-white/90">
+                                <option value="">Select a Project</option>
+                                @foreach($projects as $project)
+                                    <option value="{{ $project->id }}">{{ $project->name }}</option>
+                                @endforeach
+                            </select>
+                        </x-searchable-select>
                     </div>
                 </div>
             </div>

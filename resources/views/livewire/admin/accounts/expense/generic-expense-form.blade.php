@@ -14,17 +14,19 @@
                 {{-- Expense Account --}}
                 <div>
                     <label for="expense_account_id" class="block text-sm font-medium text-gray-700">Expense Head *</label>
-                    <select
-                        id="expense_account_id"
-                        wire:model="expense_account_id"
-                        required
-                        class="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500 sm:text-sm"
-                    >
-                        <option value="">Select an expense account</option>
-                        @foreach ($expenseAccounts as $account)
-                            <option value="{{ $account->id }}">{{ $account->code }} - {{ $account->name }}</option>
-                        @endforeach
-                    </select>
+                    <x-searchable-select>
+                        <select
+                            id="expense_account_id"
+                            wire:model="expense_account_id"
+                            required
+                            class="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500 sm:text-sm"
+                        >
+                            <option value="">Select an expense account</option>
+                            @foreach ($expenseAccounts as $account)
+                                <option value="{{ $account->id }}">{{ $account->code }} - {{ $account->name }}</option>
+                            @endforeach
+                        </select>
+                    </x-searchable-select>
                     @error('expense_account_id')
                         <p class="mt-1 text-sm text-red-600">{{ $message }}</p>
                     @enderror
@@ -33,17 +35,19 @@
                 {{-- Payment Account --}}
                 <div>
                     <label for="payment_account_id" class="block text-sm font-medium text-gray-700">Payment From *</label>
-                    <select
-                        id="payment_account_id"
-                        wire:model="payment_account_id"
-                        required
-                        class="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500 sm:text-sm"
-                    >
-                        <option value="">Select a payment account</option>
-                        @foreach ($paymentAccounts as $account)
-                            <option value="{{ $account->id }}">{{ $account->name }} ({{ $account->type?->label() ?? '' }})</option>
-                        @endforeach
-                    </select>
+                    <x-searchable-select>
+                        <select
+                            id="payment_account_id"
+                            wire:model="payment_account_id"
+                            required
+                            class="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500 sm:text-sm"
+                        >
+                            <option value="">Select a payment account</option>
+                            @foreach ($paymentAccounts as $account)
+                                <option value="{{ $account->id }}">{{ $account->name }} ({{ $account->type?->label() ?? '' }})</option>
+                            @endforeach
+                        </select>
+                    </x-searchable-select>
                     @error('payment_account_id')
                         <p class="mt-1 text-sm text-red-600">{{ $message }}</p>
                     @enderror

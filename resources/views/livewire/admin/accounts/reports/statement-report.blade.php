@@ -87,35 +87,41 @@
 
                 <div class="lg:col-span-3">
                     <label class="text-xs font-medium uppercase tracking-wide text-gray-500">Bank Account</label>
-                    <select wire:model.live="bankAccountId" class="mt-1 h-11 w-full rounded-xl border border-gray-300 px-3 text-sm text-gray-800 focus:border-indigo-500 focus:outline-none">
-                        <option value="">All Bank Accounts</option>
-                        @foreach ($bankAccounts as $bankAccount)
-                            <option value="{{ $bankAccount->id }}">{{ $bankAccount->name }}</option>
-                        @endforeach
-                    </select>
+                    <x-searchable-select>
+                        <select wire:model.live="bankAccountId" class="mt-1 h-11 w-full rounded-xl border border-gray-300 px-3 text-sm text-gray-800 focus:border-indigo-500 focus:outline-none">
+                            <option value="">All Bank Accounts</option>
+                            @foreach ($bankAccounts as $bankAccount)
+                                <option value="{{ $bankAccount->id }}">{{ $bankAccount->name }}</option>
+                            @endforeach
+                        </select>
+                    </x-searchable-select>
                 </div>
 
                 @if ($supportsProjectFilter)
                     <div class="lg:col-span-2">
                         <label class="text-xs font-medium uppercase tracking-wide text-gray-500">Project</label>
-                        <select wire:model.live="projectId" class="mt-1 h-11 w-full rounded-xl border border-gray-300 px-3 text-sm text-gray-800 focus:border-indigo-500 focus:outline-none">
-                            <option value="">All Projects</option>
-                            @foreach ($projects as $project)
-                                <option value="{{ $project->id }}">{{ $project->name }}</option>
-                            @endforeach
-                        </select>
+                        <x-searchable-select>
+                            <select wire:model.live="projectId" class="mt-1 h-11 w-full rounded-xl border border-gray-300 px-3 text-sm text-gray-800 focus:border-indigo-500 focus:outline-none">
+                                <option value="">All Projects</option>
+                                @foreach ($projects as $project)
+                                    <option value="{{ $project->id }}">{{ $project->name }}</option>
+                                @endforeach
+                            </select>
+                        </x-searchable-select>
                     </div>
                 @endif
 
                 @if ($supportsPropertyFilter)
                     <div class="lg:col-span-2">
                         <label class="text-xs font-medium uppercase tracking-wide text-gray-500">Property</label>
-                        <select wire:model.live="propertyId" class="mt-1 h-11 w-full rounded-xl border border-gray-300 px-3 text-sm text-gray-800 focus:border-indigo-500 focus:outline-none">
-                            <option value="">All Properties</option>
-                            @foreach ($properties as $property)
-                                <option value="{{ $property->id }}">{{ $property->name }}</option>
-                            @endforeach
-                        </select>
+                        <x-searchable-select>
+                            <select wire:model.live="propertyId" class="mt-1 h-11 w-full rounded-xl border border-gray-300 px-3 text-sm text-gray-800 focus:border-indigo-500 focus:outline-none">
+                                <option value="">All Properties</option>
+                                @foreach ($properties as $property)
+                                    <option value="{{ $property->id }}">{{ $property->name }}</option>
+                                @endforeach
+                            </select>
+                        </x-searchable-select>
                     </div>
                 @endif
 

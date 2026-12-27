@@ -13,12 +13,14 @@
                     <x-slot name="form">
                         <div class="col-span-6 sm:col-span-3">
                             <x-label for="project_id" value="Project *" />
-                            <select wire:model="project_id" id="project_id" class="mt-1 block w-full rounded-md border-gray-300 shadow-sm">
-                                <option value="">Select Project</option>
-                                @foreach($projects as $p)
-                                    <option value="{{ $p->id }}">{{ $p->name }}</option>
-                                @endforeach
-                            </select>
+                            <x-searchable-select>
+                                <select wire:model="project_id" id="project_id" class="mt-1 block w-full rounded-md border-gray-300 shadow-sm">
+                                    <option value="">Select Project</option>
+                                    @foreach($projects as $p)
+                                        <option value="{{ $p->id }}">{{ $p->name }}</option>
+                                    @endforeach
+                                </select>
+                            </x-searchable-select>
                             <x-input-error for="project_id" class="mt-2" />
                         </div>
 

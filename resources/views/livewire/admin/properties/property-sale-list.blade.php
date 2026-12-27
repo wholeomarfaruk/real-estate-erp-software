@@ -366,13 +366,15 @@
                         <label style="display:block; font:600 10px 'Inter', sans-serif; letter-spacing:.08em; text-transform:uppercase; color:var(--ink-3); margin-bottom:5px;">
                             Property <span style="color:var(--rj-fg)">*</span>
                         </label>
-                        <select wire:model.live="dPropertyId"
-                            style="width:100%; appearance:none; outline:none; border:1px solid var(--rule); background:var(--paper); color:var(--ink-1); padding:9px 12px; border-radius:7px; font:13px 'Inter', sans-serif;">
-                            <option value="">— Select property —</option>
-                            @foreach($properties as $property)
-                                <option value="{{ $property->id }}">{{ $property->name }} ({{ $property->code }})</option>
-                            @endforeach
-                        </select>
+                        <x-searchable-select>
+                            <select wire:model.live="dPropertyId"
+                                style="width:100%; appearance:none; outline:none; border:1px solid var(--rule); background:var(--paper); color:var(--ink-1); padding:9px 12px; border-radius:7px; font:13px 'Inter', sans-serif;">
+                                <option value="">— Select property —</option>
+                                @foreach($properties as $property)
+                                    <option value="{{ $property->id }}">{{ $property->name }} ({{ $property->code }})</option>
+                                @endforeach
+                            </select>
+                        </x-searchable-select>
                         @error('dPropertyId') <p style="margin-top:4px; font-size:11px; color:var(--rj-fg);">{{ $message }}</p> @enderror
                     </div>
 
@@ -381,21 +383,23 @@
                         <label style="display:block; font:600 10px 'Inter', sans-serif; letter-spacing:.08em; text-transform:uppercase; color:var(--ink-3); margin-bottom:5px;">
                             Unit <span style="color:var(--rj-fg)">*</span>
                         </label>
-                        <select wire:model="dPropertyUnitId"
-                            @if(!$dPropertyId) disabled @endif
-                            style="width:100%; appearance:none; outline:none; border:1px solid var(--rule);
-                                   background:{{ $dPropertyId ? 'var(--paper)' : 'var(--canvas)' }};
-                                   color:var(--ink-1); padding:9px 12px; border-radius:7px; font:13px 'Inter', sans-serif;
-                                   opacity:{{ $dPropertyId ? '1' : '.5' }};">
-                            <option value="">{{ $dPropertyId ? '— Select unit —' : '— Select property first —' }}</option>
-                            @foreach($units as $unit)
-                                <option value="{{ $unit->id }}">
-                                    {{ $unit->code ?? $unit->unit_number }}
-                                    ({{ ucfirst($unit->type ?? $unit->unit_type ?? '') }},
-                                    {{ ucfirst($unit->status ?? $unit->availability_status ?? '') }})
-                                </option>
-                            @endforeach
-                        </select>
+                        <x-searchable-select>
+                            <select wire:model="dPropertyUnitId"
+                                @if(!$dPropertyId) disabled @endif
+                                style="width:100%; appearance:none; outline:none; border:1px solid var(--rule);
+                                       background:{{ $dPropertyId ? 'var(--paper)' : 'var(--canvas)' }};
+                                       color:var(--ink-1); padding:9px 12px; border-radius:7px; font:13px 'Inter', sans-serif;
+                                       opacity:{{ $dPropertyId ? '1' : '.5' }};">
+                                <option value="">{{ $dPropertyId ? '— Select unit —' : '— Select property first —' }}</option>
+                                @foreach($units as $unit)
+                                    <option value="{{ $unit->id }}">
+                                        {{ $unit->code ?? $unit->unit_number }}
+                                        ({{ ucfirst($unit->type ?? $unit->unit_type ?? '') }},
+                                        {{ ucfirst($unit->status ?? $unit->availability_status ?? '') }})
+                                    </option>
+                                @endforeach
+                            </select>
+                        </x-searchable-select>
                         @error('dPropertyUnitId') <p style="margin-top:4px; font-size:11px; color:var(--rj-fg);">{{ $message }}</p> @enderror
                     </div>
 
@@ -404,13 +408,15 @@
                         <label style="display:block; font:600 10px 'Inter', sans-serif; letter-spacing:.08em; text-transform:uppercase; color:var(--ink-3); margin-bottom:5px;">
                             Customer <span style="color:var(--rj-fg)">*</span>
                         </label>
-                        <select wire:model="dCustomerId"
-                            style="width:100%; appearance:none; outline:none; border:1px solid var(--rule); background:var(--paper); color:var(--ink-1); padding:9px 12px; border-radius:7px; font:13px 'Inter', sans-serif;">
-                            <option value="">— Select customer —</option>
-                            @foreach($customers as $customer)
-                                <option value="{{ $customer->id }}">{{ $customer->name }} ({{ $customer->customer_id }})</option>
-                            @endforeach
-                        </select>
+                        <x-searchable-select>
+                            <select wire:model="dCustomerId"
+                                style="width:100%; appearance:none; outline:none; border:1px solid var(--rule); background:var(--paper); color:var(--ink-1); padding:9px 12px; border-radius:7px; font:13px 'Inter', sans-serif;">
+                                <option value="">— Select customer —</option>
+                                @foreach($customers as $customer)
+                                    <option value="{{ $customer->id }}">{{ $customer->name }} ({{ $customer->customer_id }})</option>
+                                @endforeach
+                            </select>
+                        </x-searchable-select>
                         @error('dCustomerId') <p style="margin-top:4px; font-size:11px; color:var(--rj-fg);">{{ $message }}</p> @enderror
                     </div>
                 </div>

@@ -23,12 +23,14 @@
             <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
                 <div>
                     <label class="block text-sm text-gray-600">Project <span class="text-red-500">*</span></label>
-                    <select wire:model.live="project_id" class="w-full rounded border px-3 py-2">
-                        <option value="">-- Select Project --</option>
-                        @foreach($projects as $proj)
-                            <option value="{{ $proj->id }}">{{ $proj->name }}</option>
-                        @endforeach
-                    </select>
+                    <x-searchable-select>
+                        <select wire:model.live="project_id" class="w-full rounded border px-3 py-2">
+                            <option value="">-- Select Project --</option>
+                            @foreach($projects as $proj)
+                                <option value="{{ $proj->id }}">{{ $proj->name }}</option>
+                            @endforeach
+                        </select>
+                    </x-searchable-select>
                     @error('project_id') <span class="text-red-600 text-sm">{{ $message }}</span> @enderror
                 </div>
 

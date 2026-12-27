@@ -129,3 +129,10 @@
     .fixed.inset-0 > [class*="max-w-"] { max-width: 100% !important; }
 
 }
+
+/* <x-searchable-select>: clicks go to the wrapper, so the browser's own list never opens */
+.searchable-select { position: relative; width: 100%; min-width: 0; }
+.searchable-select > select { vertical-align: top; }
+.searchable-select[data-ready] > select { pointer-events: none; }
+.searchable-select[data-ready]:has(> select:not(:disabled)) { cursor: pointer; }
+.searchable-select-panel { position: fixed; inset: auto; margin: 0; padding: 0; overflow: hidden; }

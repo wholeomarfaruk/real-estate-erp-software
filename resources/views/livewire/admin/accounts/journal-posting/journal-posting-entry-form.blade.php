@@ -38,12 +38,14 @@
                         {{ $title }} <span class="text-red-500">*</span>
                         <span class="font-normal text-gray-400">— {{ $hint }}</span>
                     </label>
-                    <select wire:model.live="{{ $field }}" class="{{ $input }}">
-                        <option value="">Select account</option>
-                        @foreach ($options as $account)
-                            <option value="{{ $account->id }}">{{ $account->code ? $account->code . ' — ' : '' }}{{ $account->name }}</option>
-                        @endforeach
-                    </select>
+                    <x-searchable-select>
+                        <select wire:model.live="{{ $field }}" class="{{ $input }}">
+                            <option value="">Select account</option>
+                            @foreach ($options as $account)
+                                <option value="{{ $account->id }}">{{ $account->code ? $account->code . ' — ' : '' }}{{ $account->name }}</option>
+                            @endforeach
+                        </select>
+                    </x-searchable-select>
                     <p class="mt-1 text-[11px] text-gray-400">From: {{ $sourceLabel }}</p>
                     @error($field) <p class="mt-1 text-xs text-red-600">{{ $message }}</p> @enderror
                 </div>

@@ -72,12 +72,14 @@
             </div>
             <div class="space-y-1">
                 <label class="text-xs text-gray-500">Parent Category</label>
-                <select wire:model.defer="parent_id" class="w-full rounded-md border-gray-300 text-sm">
-                    <option value="">None</option>
-                    @foreach ($parents as $parent)
-                        <option value="{{ $parent->id }}">{{ $parent->name }}</option>
-                    @endforeach
-                </select>
+                <x-searchable-select>
+                    <select wire:model.defer="parent_id" class="w-full rounded-md border-gray-300 text-sm">
+                        <option value="">None</option>
+                        @foreach ($parents as $parent)
+                            <option value="{{ $parent->id }}">{{ $parent->name }}</option>
+                        @endforeach
+                    </select>
+                </x-searchable-select>
                 @error('parent_id')
                     <span class="text-red-500 text-xs">{{ $message }}</span>
                 @enderror

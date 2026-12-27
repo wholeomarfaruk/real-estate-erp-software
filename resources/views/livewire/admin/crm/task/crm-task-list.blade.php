@@ -65,10 +65,12 @@
                 <option value="medium">Medium</option>
                 <option value="low">Low</option>
             </select>
-            <select wire:model.live="filterAssigned" style="padding:7px 10px; border:1px solid var(--rule); border-radius:7px; font:13px 'Inter',sans-serif; background:var(--canvas); color:var(--ink-1); outline:none; cursor:pointer;">
-                <option value="all">All Assigned</option>
-                @foreach($users as $u) <option value="{{ $u->id }}">{{ $u->name }}</option> @endforeach
-            </select>
+            <x-searchable-select>
+                <select wire:model.live="filterAssigned" style="padding:7px 10px; border:1px solid var(--rule); border-radius:7px; font:13px 'Inter',sans-serif; background:var(--canvas); color:var(--ink-1); outline:none; cursor:pointer;">
+                    <option value="all">All Assigned</option>
+                    @foreach($users as $u) <option value="{{ $u->id }}">{{ $u->name }}</option> @endforeach
+                </select>
+            </x-searchable-select>
         </div>
 
         {{-- Task List --}}
@@ -186,10 +188,12 @@
                     </div>
                     <div>
                         <label style="font:600 11px 'Inter',sans-serif; color:var(--ink-2); display:block; margin-bottom:5px;">Assigned To</label>
-                        <select wire:model="tAssignedTo" style="width:100%; padding:8px 12px; border:1px solid var(--rule); border-radius:7px; font:13px 'Inter',sans-serif; background:var(--canvas); outline:none; box-sizing:border-box;">
-                            <option value="">— Select —</option>
-                            @foreach($users as $u) <option value="{{ $u->id }}">{{ $u->name }}</option> @endforeach
-                        </select>
+                        <x-searchable-select>
+                            <select wire:model="tAssignedTo" style="width:100%; padding:8px 12px; border:1px solid var(--rule); border-radius:7px; font:13px 'Inter',sans-serif; background:var(--canvas); outline:none; box-sizing:border-box;">
+                                <option value="">— Select —</option>
+                                @foreach($users as $u) <option value="{{ $u->id }}">{{ $u->name }}</option> @endforeach
+                            </select>
+                        </x-searchable-select>
                     </div>
                     <div>
                         <label style="font:600 11px 'Inter',sans-serif; color:var(--ink-2); display:block; margin-bottom:5px;">Related To</label>
@@ -200,10 +204,12 @@
                     </div>
                     <div>
                         <label style="font:600 11px 'Inter',sans-serif; color:var(--ink-2); display:block; margin-bottom:5px;">Related Lead</label>
-                        <select wire:model="tRelatedId" style="width:100%; padding:8px 12px; border:1px solid var(--rule); border-radius:7px; font:13px 'Inter',sans-serif; background:var(--canvas); outline:none; box-sizing:border-box;">
-                            <option value="">— Select —</option>
-                            @foreach($leads as $lead) <option value="{{ $lead->id }}">{{ $lead->lead_no }} – {{ $lead->name }}</option> @endforeach
-                        </select>
+                        <x-searchable-select>
+                            <select wire:model="tRelatedId" style="width:100%; padding:8px 12px; border:1px solid var(--rule); border-radius:7px; font:13px 'Inter',sans-serif; background:var(--canvas); outline:none; box-sizing:border-box;">
+                                <option value="">— Select —</option>
+                                @foreach($leads as $lead) <option value="{{ $lead->id }}">{{ $lead->lead_no }} – {{ $lead->name }}</option> @endforeach
+                            </select>
+                        </x-searchable-select>
                     </div>
                     <div style="grid-column:1/-1;">
                         <label style="font:600 11px 'Inter',sans-serif; color:var(--ink-2); display:block; margin-bottom:5px;">Description</label>

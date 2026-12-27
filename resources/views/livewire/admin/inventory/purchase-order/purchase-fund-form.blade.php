@@ -80,15 +80,17 @@
                                 <label class="text-sm font-medium text-gray-700">
                                     Source Account <span class="text-red-500">*</span>
                                 </label>
-                                <select wire:model="payment_account_id" @disabled(! $account_type)
-                                    class="mt-1 h-11 w-full rounded-lg border border-gray-300 px-3 text-sm text-gray-800 focus:border-indigo-500 focus:outline-none disabled:bg-gray-100 disabled:text-gray-400">
-                                    <option value="">{{ $account_type ? 'Select account' : 'Select a type first' }}</option>
-                                    @foreach ($sourceAccounts as $acc)
-                                        <option value="{{ $acc->id }}">
-                                            {{ $acc->code ? $acc->code.' · ' : '' }}{{ $acc->name }}@if ($acc->bankAccount) — {{ $acc->bankAccount->bank_name }}{{ $acc->bankAccount->ac_number ? ' ('.$acc->bankAccount->ac_number.')' : '' }}@endif
-                                        </option>
-                                    @endforeach
-                                </select>
+                                <x-searchable-select>
+                                    <select wire:model="payment_account_id" @disabled(! $account_type)
+                                        class="mt-1 h-11 w-full rounded-lg border border-gray-300 px-3 text-sm text-gray-800 focus:border-indigo-500 focus:outline-none disabled:bg-gray-100 disabled:text-gray-400">
+                                        <option value="">{{ $account_type ? 'Select account' : 'Select a type first' }}</option>
+                                        @foreach ($sourceAccounts as $acc)
+                                            <option value="{{ $acc->id }}">
+                                                {{ $acc->code ? $acc->code.' · ' : '' }}{{ $acc->name }}@if ($acc->bankAccount) — {{ $acc->bankAccount->bank_name }}{{ $acc->bankAccount->ac_number ? ' ('.$acc->bankAccount->ac_number.')' : '' }}@endif
+                                            </option>
+                                        @endforeach
+                                    </select>
+                                </x-searchable-select>
                                 <x-input-error for="payment_account_id" class="mt-1" />
                             </div>
 
@@ -156,13 +158,15 @@
                         @if (! $purchaseOrder->supplier_id)
                             <div class="mb-3">
                                 <label for="supplier_id" class="text-sm font-medium text-gray-700">Supplier <span class="text-red-500">*</span></label>
-                                <select id="supplier_id" wire:model="supplier_id"
-                                    class="mt-1 h-11 w-full rounded-lg border border-gray-300 px-3 text-sm text-gray-800 focus:border-indigo-500 focus:outline-none">
-                                    <option value="">Select supplier</option>
-                                    @foreach ($suppliers as $supplier)
-                                        <option value="{{ $supplier->id }}">{{ $supplier->name }}</option>
-                                    @endforeach
-                                </select>
+                                <x-searchable-select>
+                                    <select id="supplier_id" wire:model="supplier_id"
+                                        class="mt-1 h-11 w-full rounded-lg border border-gray-300 px-3 text-sm text-gray-800 focus:border-indigo-500 focus:outline-none">
+                                        <option value="">Select supplier</option>
+                                        @foreach ($suppliers as $supplier)
+                                            <option value="{{ $supplier->id }}">{{ $supplier->name }}</option>
+                                        @endforeach
+                                    </select>
+                                </x-searchable-select>
                                 <p class="mt-1 text-xs text-gray-500">This order has no supplier yet. The one you select is saved on the order.</p>
                                 <x-input-error for="supplier_id" class="mt-1" />
                             </div>
@@ -199,13 +203,15 @@
                         @if ($receiver_mode === 'via_employee')
                             <div class="mt-3">
                                 <label class="text-sm font-medium text-gray-700">Employee <span class="text-red-500">*</span></label>
-                                <select wire:model="receiver_id"
-                                    class="mt-1 h-11 w-full rounded-lg border border-gray-300 px-3 text-sm text-gray-800 focus:border-indigo-500 focus:outline-none">
-                                    <option value="">Select employee</option>
-                                    @foreach ($employees as $r)
-                                        <option value="{{ $r->id }}" @selected($receiver_id == $r->id)>{{ $r->name }}</option>
-                                    @endforeach
-                                </select>
+                                <x-searchable-select>
+                                    <select wire:model="receiver_id"
+                                        class="mt-1 h-11 w-full rounded-lg border border-gray-300 px-3 text-sm text-gray-800 focus:border-indigo-500 focus:outline-none">
+                                        <option value="">Select employee</option>
+                                        @foreach ($employees as $r)
+                                            <option value="{{ $r->id }}" @selected($receiver_id == $r->id)>{{ $r->name }}</option>
+                                        @endforeach
+                                    </select>
+                                </x-searchable-select>
                                 <x-input-error for="receiver_id" class="mt-1" />
                             </div>
                         @endif

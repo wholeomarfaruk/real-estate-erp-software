@@ -81,24 +81,26 @@
 
                         Add</button>
                 </div>
-                <select wire:model.defer="category_id" class="w-full rounded-md border-gray-300 text-sm">
-                    <option value="">Select category</option>
-                    @foreach ($categories as $parent)
-                        @if ($parent->children->count())
-                            <optgroup label="{{ $parent->name }}">
-                                @foreach ($parent->children as $child)
-                                    <option value="{{ $child->id }}">
-                                        {{ $child->name }}
-                                    </option>
-                                @endforeach
-                            </optgroup>
-                        @else
-                            <option value="{{ $parent->id }}">
-                                {{ $parent->name }}
-                            </option>
-                        @endif
-                    @endforeach
-                </select>
+                <x-searchable-select>
+                    <select wire:model.defer="category_id" class="w-full rounded-md border-gray-300 text-sm">
+                        <option value="">Select category</option>
+                        @foreach ($categories as $parent)
+                            @if ($parent->children->count())
+                                <optgroup label="{{ $parent->name }}">
+                                    @foreach ($parent->children as $child)
+                                        <option value="{{ $child->id }}">
+                                            {{ $child->name }}
+                                        </option>
+                                    @endforeach
+                                </optgroup>
+                            @else
+                                <option value="{{ $parent->id }}">
+                                    {{ $parent->name }}
+                                </option>
+                            @endif
+                        @endforeach
+                    </select>
+                </x-searchable-select>
                 @error('category_id')
                     <span class="text-red-500 text-xs">{{ $message }}</span>
                 @enderror
@@ -116,12 +118,14 @@
 
                         Add</button>
                 </div>
-                <select wire:model.defer="brand_id" class="w-full rounded-md border-gray-300 text-sm">
-                    <option value="">No brand</option>
-                    @foreach ($brands as $brand)
-                        <option value="{{ $brand->id }}">{{ $brand->name }}</option>
-                    @endforeach
-                </select>
+                <x-searchable-select>
+                    <select wire:model.defer="brand_id" class="w-full rounded-md border-gray-300 text-sm">
+                        <option value="">No brand</option>
+                        @foreach ($brands as $brand)
+                            <option value="{{ $brand->id }}">{{ $brand->name }}</option>
+                        @endforeach
+                    </select>
+                </x-searchable-select>
                 @error('brand_id')
                     <span class="text-red-500 text-xs">{{ $message }}</span>
                 @enderror
@@ -139,12 +143,14 @@
 
                         Add</button>
                 </div>
-                <select wire:model.defer="unit" class="w-full rounded-md border-gray-300 text-sm">
-                    <option value="">Select Unit</option>
-                    @foreach ($units as $unit)
-                        <option value="{{ $unit->name }}">{{ $unit->name }}</option>
-                    @endforeach
-                </select>
+                <x-searchable-select>
+                    <select wire:model.defer="unit" class="w-full rounded-md border-gray-300 text-sm">
+                        <option value="">Select Unit</option>
+                        @foreach ($units as $unit)
+                            <option value="{{ $unit->name }}">{{ $unit->name }}</option>
+                        @endforeach
+                    </select>
+                </x-searchable-select>
                 @error('unit')
                     <span class="text-red-500 text-xs">{{ $message }}</span>
                 @enderror
@@ -274,29 +280,31 @@
                     <div class="grid grid-cols-1 gap-1">
                         <label class="block text-sm font-medium text-gray-900" for="parent_category">Parent
                             category</label>
-                        <select wire:model="categoryParentId"
-                            class="mt-1 w-full rounded-lg border border-gray-300 focus:border-indigo-500 focus:outline-none p-2"
-                            id="parent_category">
+                        <x-searchable-select>
+                            <select wire:model="categoryParentId"
+                                class="mt-1 w-full rounded-lg border border-gray-300 focus:border-indigo-500 focus:outline-none p-2"
+                                id="parent_category">
 
-                            <option value="">No Parent</option>
+                                <option value="">No Parent</option>
 
-                            @foreach ($categories as $parent)
-                                @if ($parent->children->count())
-                                    <optgroup label="{{ $parent->name }}">
-                                        @foreach ($parent->children as $child)
-                                            <option value="{{ $child->id }}">
-                                                {{ $child->name }}
-                                            </option>
-                                        @endforeach
-                                    </optgroup>
-                                @else
-                                    <option value="{{ $parent->id }}">
-                                        {{ $parent->name }}
-                                    </option>
-                                @endif
-                            @endforeach
+                                @foreach ($categories as $parent)
+                                    @if ($parent->children->count())
+                                        <optgroup label="{{ $parent->name }}">
+                                            @foreach ($parent->children as $child)
+                                                <option value="{{ $child->id }}">
+                                                    {{ $child->name }}
+                                                </option>
+                                            @endforeach
+                                        </optgroup>
+                                    @else
+                                        <option value="{{ $parent->id }}">
+                                            {{ $parent->name }}
+                                        </option>
+                                    @endif
+                                @endforeach
 
-                        </select>
+                            </select>
+                        </x-searchable-select>
                         @error('categoryParentId')
                             <span class="text-red-500 text-xs">{{ $message }}</span>
                         @enderror

@@ -26,12 +26,14 @@
                 <label class="block text-xs font-medium text-gray-600">To<input type="date" wire:model.live="to" class="mt-1 {{ $field }}"></label>
             @endif
             <label class="col-span-2 block text-xs font-medium text-gray-600 sm:col-span-1">Project
-                <select wire:model.live="projectId" class="mt-1 {{ $field }}">
-                    <option value="">All projects</option>
-                    @foreach ($projects as $id => $name)
-                        <option value="{{ $id }}">{{ $name }}</option>
-                    @endforeach
-                </select>
+                <x-searchable-select>
+                    <select wire:model.live="projectId" class="mt-1 {{ $field }}">
+                        <option value="">All projects</option>
+                        @foreach ($projects as $id => $name)
+                            <option value="{{ $id }}">{{ $name }}</option>
+                        @endforeach
+                    </select>
+                </x-searchable-select>
             </label>
         </div>
     </div>
