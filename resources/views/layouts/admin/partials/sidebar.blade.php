@@ -309,27 +309,31 @@
                             All Reports
                         </a>
                         <a href="{{ route('admin.reports.category', 'crm') }}"
-                            class="hover:text-gray-200 block cursor-pointer text-xs {{ Route::is('admin.reports.category') && request()->route('category') === 'crm' ? 'text-gray-200' : '' }}">
+                            class="hover:text-gray-200 block cursor-pointer text-xs {{ Route::is('admin.reports.category') && request()->route('key') === 'crm' ? 'text-gray-200' : '' }}">
                             CRM
                         </a>
                         <a href="{{ route('admin.reports.category', 'sales') }}"
-                            class="hover:text-gray-200 block cursor-pointer text-xs {{ Route::is('admin.reports.category') && request()->route('category') === 'sales' ? 'text-gray-200' : '' }}">
+                            class="hover:text-gray-200 block cursor-pointer text-xs {{ Route::is('admin.reports.category') && request()->route('key') === 'sales' ? 'text-gray-200' : '' }}">
                             Sales & Rents
                         </a>
                         <a href="{{ route('admin.reports.category', 'finance') }}"
-                            class="hover:text-gray-200 block cursor-pointer text-xs {{ Route::is('admin.reports.category') && request()->route('category') === 'finance' ? 'text-gray-200' : '' }}">
+                            class="hover:text-gray-200 block cursor-pointer text-xs {{ Route::is('admin.reports.category') && request()->route('key') === 'finance' ? 'text-gray-200' : '' }}">
                             Finance
                         </a>
                         <a href="{{ route('admin.reports.category', 'project') }}"
-                            class="hover:text-gray-200 block cursor-pointer text-xs {{ Route::is('admin.reports.category') && request()->route('category') === 'project' ? 'text-gray-200' : '' }}">
+                            class="hover:text-gray-200 block cursor-pointer text-xs {{ Route::is('admin.reports.category') && request()->route('key') === 'project' ? 'text-gray-200' : '' }}">
                             Projects
                         </a>
+                        <a href="{{ route('admin.reports.category', 'marketing') }}"
+                            class="hover:text-gray-200 block cursor-pointer text-xs {{ Route::is('admin.reports.category') && request()->route('key') === 'marketing' ? 'text-gray-200' : '' }}">
+                            Marketing
+                        </a>
                         <a href="{{ route('admin.reports.category', 'hr') }}"
-                            class="hover:text-gray-200 block cursor-pointer text-xs {{ Route::is('admin.reports.category') && request()->route('category') === 'hr' ? 'text-gray-200' : '' }}">
+                            class="hover:text-gray-200 block cursor-pointer text-xs {{ Route::is('admin.reports.category') && request()->route('key') === 'hr' ? 'text-gray-200' : '' }}">
                             HR
                         </a>
                         <a href="{{ route('admin.reports.category', 'inventory') }}"
-                            class="hover:text-gray-200 block cursor-pointer text-xs {{ Route::is('admin.reports.category') && request()->route('category') === 'inventory' ? 'text-gray-200' : '' }}">
+                            class="hover:text-gray-200 block cursor-pointer text-xs {{ Route::is('admin.reports.category') && request()->route('key') === 'inventory' ? 'text-gray-200' : '' }}">
                             Inventory
                         </a>
                     </div>

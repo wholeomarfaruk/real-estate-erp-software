@@ -521,6 +521,21 @@ Route::controller(ReportController::class)->prefix('reports')->name('reports.')-
     Route::get('/scheduled', 'scheduled')->name('scheduled');
 });
 
+// HR and marketing reports, one page each, as listed in config/reports.php. A config cache
+// from before a category existed must not stop the app, or optimize:clear could not run either.
+foreach (['hr', 'marketing'] as $category) {
+    foreach (config("reports.{$category}.reports") ?? [] as $slug => $report) {
+        Route::get("/reports/{$category}/{$slug}", App\Livewire\Admin\Reports\TableReport::class)
+            ->defaults('category', $category)->defaults('report', $slug)
+            ->middleware(array_map(fn (string $permission): string => 'can:'.$permission, (array) $report['permission']))
+            ->name("reports.{$category}.{$slug}");
+    }
+}
+
+Route::get('/reports/{category}/{report}/export/{format}', App\Http\Controllers\Admin\Reports\TableReportExportController::class)
+    ->whereIn('category', ['hr', 'marketing'])->whereIn('format', ['excel', 'pdf'])
+    ->name('reports.table.export');
+
 // Finance Reports
 Route::prefix('reports/finance')->name('reports.finance.')->group(function () {
     Route::get('/daily-statement',

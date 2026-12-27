@@ -29,12 +29,10 @@ class ReportsCategory extends Component
     {
         $this->authorizePermission('reports.category.view');
 
-        $all = $assembler->assemble($registry);
-        $category = collect($all)->firstWhere('key', $this->key);
-
-        return view('livewire.admin.reports.category', [
-            'category'      => $category,
-            'allCategories' => $all,
+        // The same page as the hub, opened on one category.
+        return view('livewire.admin.reports.hub', [
+            'categories' => $assembler->assemble($registry),
+            'active'     => $this->key,
         ]);
     }
 }

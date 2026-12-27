@@ -31,6 +31,8 @@ class ConfigBasedRegistry
                 }
 
                 $categoryResult['items'][] = [
+                    'id' => $categoryKey . '.' . $reportSlug,
+                    'group' => $reportData['group'] ?? '',
                     'name' => $reportData['title'],
                     'desc' => $reportData['description'],
                     'route' => route($reportData['route'] ?? 'admin.reports.' . $categoryKey . '.' . str_replace('_', '-', $reportSlug)),

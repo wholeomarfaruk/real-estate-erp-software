@@ -3,6 +3,10 @@
 <head>
     <meta charset="utf-8">
     <title>{{ $report['title'] }}</title>
+    {{-- Text cells stay text: Excel would drop the first 0 of a phone number and run a name that starts with "=". --}}
+    <style>
+        .text { mso-number-format: "\@"; }
+    </style>
 </head>
 <body>
     <table>
@@ -24,7 +28,7 @@
         @forelse ($report['rows'] as $row)
             <tr>
                 @foreach ($report['columns'] as $column)
-                    <td>{{ $row[$column['key']] ?? '' }}</td>
+                    <td @class(['text' => ($column['align'] ?? 'left') !== 'right'])>{{ $row[$column['key']] ?? '' }}</td>
                 @endforeach
             </tr>
         @empty

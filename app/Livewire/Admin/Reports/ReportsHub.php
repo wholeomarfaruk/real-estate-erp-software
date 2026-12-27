@@ -23,11 +23,9 @@ class ReportsHub extends Component
     {
         $this->authorizePermission('reports.hub.view');
 
-        $categories = $assembler->assemble($registry);
-
         return view('livewire.admin.reports.hub', [
-            'categories'   => $categories,
-            'totalReports' => array_sum(array_column($categories, 'count')),
+            'categories' => $assembler->assemble($registry),
+            'active'     => '',
         ]);
     }
 }

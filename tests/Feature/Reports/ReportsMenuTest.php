@@ -77,4 +77,28 @@ class ReportsMenuTest extends TestCase
         $this->get(route('admin.reports.category', 'inventory'))->assertOk()
             ->assertSee('Stocks Report')->assertDontSee('Product Ledger')->assertDontSee('Product Wise Cost');
     }
+
+    public function test_the_reports_page_groups_reports_and_opens_on_the_asked_category(): void
+    {
+        $this->login('admin');
+
+        $this->get(route('admin.reports.index'))->assertOk()->assertSeeInOrder(['Finance Reports', 'Company accounts', 'Balance Sheet', 'Money and ledgers', 'Cash Book']);
+
+        $page = $this->get(route('admin.reports.category', 'finance'))->assertOk()->getContent();
+        $this->assertMatchesRegularExpression('/aria-labelledby="cat-sales"[^>]*\shidden\s/', $page);
+        $this->assertDoesNotMatchRegularExpression('/aria-labelledby="cat-finance"[^>]*\shidden\s/', $page);
+
+        // A category without reports is not offered, but its own link still explains itself.
+        $this->get(route('admin.reports.category', 'crm'))->assertOk()->assertSee('There are no CRM Reports you can open yet')->assertDontSee('id="cat-crm"', false);
+        $this->get(route('admin.reports.category', 'nothing'))->assertNotFound();
+    }
+
+    public function test_every_report_of_a_long_category_has_a_heading(): void
+    {
+        foreach (['finance', 'inventory', 'hr', 'marketing'] as $category) {
+            foreach (config("reports.{$category}.reports") as $slug => $report) {
+                $this->assertNotEmpty($report['group'] ?? null, $category.'.'.$slug);
+            }
+        }
+    }
 }

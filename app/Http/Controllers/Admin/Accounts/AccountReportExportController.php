@@ -4,7 +4,7 @@ namespace App\Http\Controllers\Admin\Accounts;
 
 use App\Http\Controllers\Controller;
 use App\Services\Accounts\AccountReportService;
-use Barryvdh\DomPDF\Facade\Pdf;
+use App\Services\Reports\TableReportFile;
 use Illuminate\Http\Request;
 use Symfony\Component\HttpFoundation\Response;
 
@@ -17,14 +17,7 @@ class AccountReportExportController extends Controller
 
         $payload = $reportService->build($report, $request->all());
 
-        $content = view('admin.accounts.reports.exports.account-report-excel', [
-            'report' => $payload,
-        ])->render();
-
-        return response($content, 200, [
-            'Content-Type' => 'application/vnd.ms-excel; charset=UTF-8',
-            'Content-Disposition' => 'attachment; filename="'.$payload['meta']['file_name'].'.xls"',
-        ]);
+        return TableReportFile::excel($payload);
     }
 
     public function pdf(string $report, Request $request, AccountReportService $reportService): Response
@@ -34,14 +27,7 @@ class AccountReportExportController extends Controller
         abort_unless($reportService->supportsPdfExport(), 404, 'PDF export is not available.');
 
         $payload = $reportService->build($report, $request->all());
-        $columns = count($payload['columns']);
-        $paper = [$columns > 9 ? 'a3' : 'a4', $columns > 5 ? 'landscape' : 'portrait'];
-
-        $pdf = Pdf::loadView('admin.accounts.reports.exports.account-report-pdf', [
-            'report' => $payload,
-        ])->setPaper($paper[0], $paper[1]);
-
-        return $pdf->download($payload['meta']['file_name'].'.pdf');
+        return TableReportFile::pdf($payload);
     }
 
     protected function authorizePermission(string $permission): void

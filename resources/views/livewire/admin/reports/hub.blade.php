@@ -1,73 +1,101 @@
-<div class="max-w-[1100px] mx-auto px-6 py-7" x-data="reportsHub()">
+@php
+    // Categories without a report the user may open are left out, except the one that was asked for.
+    $shown = collect($categories)->filter(fn (array $cat): bool => $cat['items'] !== [])->values();
+    $asked = collect($categories)->firstWhere('key', $active);
+    $total = $shown->sum(fn (array $cat): int => count($cat['items']));
+    $search = $shown->flatMap(fn (array $cat) => collect($cat['items'])->map(fn (array $item): array => [
+        'id'    => $item['id'],
+        'cat'   => $cat['key'],
+        'group' => $cat['key'].'|'.$item['group'],
+        'name'  => $item['name'],
+        'text'  => Str::lower(implode(' ', [$item['name'], $item['desc'], $cat['name']])),
+    ]))->values();
+@endphp
 
-    {{-- Breadcrumb --}}
-    <div class="flex items-center gap-1.5 text-[11.5px] font-mono text-ink-3 mb-3.5">
-        <a href="{{ route('admin.dashboard') }}" class="hover:text-ink-1 transition-colors">Admin</a>
-        <span class="opacity-50">/</span>
-        <span class="text-ink-1">Reports</span>
-    </div>
+<div class="mx-auto max-w-6xl" x-data="reportsHub">
 
-    {{-- Header --}}
-    <div class="flex justify-between items-end gap-5 mb-5 flex-wrap">
-        <div>
-            <h1 class="text-[25px] font-semibold tracking-tight">Reports</h1>
-            <div class="mt-1.5 flex items-center gap-2 text-[12px] font-mono text-ink-2 flex-wrap">
-                <span x-text="catLabel"></span>
-                <span class="w-[3px] h-[3px] rounded-full bg-ink-3"></span>
-                <span x-text="repLabel"></span>
-                <span class="w-[3px] h-[3px] rounded-full bg-ink-3"></span>
-                <span>Real-estate ERP</span>
-            </div>
+    {{-- Search and the reports opened last --}}
+    <header class="rounded-2xl bg-[#067a3d] px-5 py-6 text-white sm:px-8 sm:py-8">
+        <h1 class="text-2xl font-semibold tracking-tight sm:text-3xl">Reports</h1>
+
+        <div class="relative mt-4">
+            <svg class="pointer-events-none absolute left-4 top-1/2 h-5 w-5 -translate-y-1/2 text-gray-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/></svg>
+            <input type="search" x-ref="q" x-model="q" aria-label="Search reports" autocomplete="off"
+                   placeholder="Search {{ $total }} reports, like supplier due or salary"
+                   @keydown.window="focusSearch($event)" @keydown.escape="q = ''" @keydown.enter.prevent="openFirst()"
+                   class="h-14 w-full rounded-xl! border-0! bg-white pl-12! pr-4! text-base! text-gray-900 placeholder:text-gray-500! focus:outline-none! focus:ring-4! focus:ring-[#f58220]!">
         </div>
-        <div class="flex items-center gap-2 flex-wrap">
-            <div class="search-box">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/></svg>
-                <input x-ref="q" x-model="q"
-                       placeholder="Search all reports…"
-                       @keydown.window.slash.prevent="$refs.q.focus()"
-                       @keydown.escape="q='';$refs.q.blur()"/>
-                <kbd>/</kbd>
-            </div>
-        </div>
-    </div>
 
-    {{-- Category masonry (Alpine renders + filters) --}}
-    <div class="cat-grid">
-        <template x-for="cat in filtered" :key="cat.key">
-            <article class="cat-card">
-                <div class="cat-head">
-                    <div class="cat-ic" :class="'t-' + cat.key" x-html="cat.icon"></div>
-                    <div class="flex-1 min-w-0">
-                        <div class="text-[14.5px] font-semibold tracking-[-0.005em]" x-text="cat.name"></div>
-                        <div class="mt-0.5 text-[10.5px] font-mono text-ink-3">
-                            <span x-text="cat.count"></span>&nbsp;reports
-                        </div>
+        <div class="mt-4 flex flex-wrap items-center gap-2 text-sm" x-cloak x-show="recent.length">
+            <span class="text-white/80">Opened last</span>
+            <template x-for="item in recent" :key="item.id">
+                <a :href="urlOf(item.id)" @click="remember(item.id)" x-text="item.name"
+                   class="rounded-lg bg-white/15 px-3 py-1.5 font-medium text-white hover:bg-white/25 focus-visible:outline-2 focus-visible:outline-white"></a>
+            </template>
+        </div>
+    </header>
+
+    <div class="mt-5 gap-6 lg:flex lg:items-start">
+
+        {{-- Categories --}}
+        <nav aria-label="Report categories" class="-mx-3 flex gap-1 overflow-x-auto px-3 pb-3 lg:sticky lg:top-6 lg:mx-0 lg:w-56 lg:shrink-0 lg:flex-col lg:overflow-visible lg:p-0">
+            @foreach ($shown->map(fn (array $cat): array => [$cat['key'], Str::beforeLast($cat['name'], ' Reports'), count($cat['items']), $cat['icon'], route('admin.reports.category', $cat['key'])])
+                ->prepend(['', 'All reports', $total, null, route('admin.reports.index')]) as [$key, $name, $count, $icon, $url])
+                <a href="{{ $url }}" @click="pick($event, @js($key))"
+                   class="flex shrink-0 items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-medium focus-visible:outline-2 focus-visible:outline-[#067a3d]"
+                   :class="active === @js($key) && !q.trim() ? 'bg-white text-[#067a3d]' : 'text-gray-600 hover:bg-white hover:text-gray-900'"
+                   :aria-current="active === @js($key) && !q.trim() ? 'page' : false">
+                    <span class="hidden h-5 w-5 shrink-0 lg:block [&>svg]:h-5 [&>svg]:w-5" aria-hidden="true">
+                        {!! $icon ?? '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/></svg>' !!}
+                    </span>
+                    <span class="whitespace-nowrap">{{ $name }}</span>
+                    <span class="ml-auto text-xs tabular-nums text-gray-500" x-text="countIn(@js($key))">{{ $count }}</span>
+                </a>
+            @endforeach
+        </nav>
+
+        {{-- Reports --}}
+        <div class="min-w-0 flex-1 space-y-4">
+            @foreach ($shown as $cat)
+                <section class="rounded-2xl bg-white px-3 py-5 sm:px-5" aria-labelledby="cat-{{ $cat['key'] }}"
+                         :hidden="!hits.cats.has(@js($cat['key']))" @if ($active !== '' && $active !== $cat['key']) hidden @endif>
+                    <div class="flex flex-wrap items-baseline justify-between gap-x-4 px-3">
+                        <h2 id="cat-{{ $cat['key'] }}" class="text-lg font-semibold text-gray-900">{{ $cat['name'] }}</h2>
+                        <p class="text-sm text-gray-500"><span x-text="q.trim() ? countIn(@js($cat['key'])) + ' of ' : ''"></span>{{ count($cat['items']) }} {{ Str::plural('report', count($cat['items'])) }}</p>
                     </div>
-                    <a class="view-all" :href="catRoute(cat.key)">
-                        View all
-                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="9 18 15 12 9 6"/></svg>
-                    </a>
-                </div>
-                <div class="cat-list">
-                    <template x-for="item in cat.items" :key="item.name">
-                        <a class="rep-row" :href="item.route !== '#' ? item.route : catRoute(cat.key)">
-                            <span class="dot" :class="'d-' + cat.key"></span>
-                            <span class="rep-name" x-html="highlight(item.name)"></span>
-                            <span class="chev"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="9 18 15 12 9 6"/></svg></span>
-                        </a>
-                    </template>
-                </div>
-            </article>
-        </template>
-    </div>
 
-    {{-- Empty state --}}
-    <div class="py-16 text-center text-ink-3" x-show="filtered.length === 0">
-        <svg class="w-8 h-8 opacity-50 mx-auto mb-3" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/></svg>
-        <div class="text-[14px] font-semibold text-ink-2">No reports match</div>
-        <div class="text-[12.5px] mt-1">Try a different keyword.</div>
-    </div>
+                    @foreach (collect($cat['items'])->groupBy('group') as $group => $items)
+                        <div class="mt-4" :hidden="!hits.groups.has(@js($cat['key'].'|'.$group))">
+                            @if ($group !== '')
+                                <h3 class="px-3 text-sm font-medium text-[#067a3d]">{{ $group }}</h3>
+                            @endif
+                            <ul class="mt-1 grid gap-x-4 sm:grid-cols-2">
+                                @foreach ($items as $item)
+                                    <li :hidden="!hits.ids.has(@js($item['id']))">
+                                        <a href="{{ $item['route'] }}" data-report="{{ $item['id'] }}" @click="remember(@js($item['id']))"
+                                           class="group block h-full rounded-lg px-3 py-2.5 hover:bg-[#067a3d]/8 focus-visible:outline-2 focus-visible:outline-[#067a3d]">
+                                            <span class="block text-sm font-medium text-gray-900 group-hover:text-[#067a3d]">{{ $item['name'] }}</span>
+                                            <span class="mt-0.5 block text-[13px] leading-snug text-gray-500">{{ $item['desc'] }}</span>
+                                        </a>
+                                    </li>
+                                @endforeach
+                            </ul>
+                        </div>
+                    @endforeach
+                </section>
+            @endforeach
 
+            @if ($asked && $asked['items'] === [])
+                <p class="rounded-2xl bg-white px-6 py-10 text-center text-sm text-gray-600" x-show="active === @js($active) && !q.trim()">
+                    There are no {{ $asked['name'] }} you can open yet. Pick another category or search above.
+                </p>
+            @endif
+
+            <p class="rounded-2xl bg-white px-6 py-10 text-center text-sm text-gray-600" x-cloak x-show="q.trim() && !hits.ids.size" role="status">
+                No report matches “<span x-text="q.trim()"></span>”. Try one word, like stock, due or salary.
+            </p>
+        </div>
+    </div>
 </div>
 
 @push('scripts')
@@ -75,43 +103,83 @@
 document.addEventListener('alpine:init', () => {
     Alpine.data('reportsHub', () => ({
         q: '',
-        totalReports: {{ $totalReports }},
-        cats: @js($categories),
-        get filtered() {
-            const q = this.q.trim().toLowerCase();
-            if (!q) return this.cats;
-            return this.cats.map(c => {
-                const matchCat = c.name.toLowerCase().includes(q);
-                const items = matchCat
-                    ? c.items
-                    : c.items.filter(i => i.name.toLowerCase().includes(q) || i.desc.toLowerCase().includes(q));
-                return { ...c, items };
-            }).filter(c => c.items.length);
+        active: @js($active),
+        reports: @js($search),
+        hits: { ids: new Set(), groups: new Set(), cats: new Set() },
+        recent: [],
+        storeKey: @js('reports.recent.'.auth()->id()),
+
+        init() {
+            this.filter();
+            this.$watch('q', () => this.filter());
+            this.$watch('active', () => this.filter());
+            this.loadRecent();
+            // Coming back with the browser's back button shows the page as it was left.
+            window.addEventListener('pageshow', () => this.loadRecent());
         },
-        highlight(name) {
-            const q = this.q.trim();
-            const esc = s => s.replace(/[&<>"]/g, m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[m]));
-            if (!q) return esc(name);
-            const i = name.toLowerCase().indexOf(q.toLowerCase());
-            if (i < 0) return esc(name);
-            return esc(name.slice(0,i))+'<mark>'+esc(name.slice(i,i+q.length))+'</mark>'+esc(name.slice(i+q.length));
-        },
-        catRoute(key) {
-            const routes = {
-                @foreach($categories as $cat)
-                    '{{ $cat['key'] }}': '{{ route('admin.reports.category', $cat['key']) }}',
-                @endforeach
+
+        // A search looks in every category; without one the picked category is shown.
+        filter() {
+            const words = this.words();
+            const found = this.reports.filter(r => words.length ? this.matches(r, words) : !this.active || r.cat === this.active);
+            this.hits = {
+                ids: new Set(found.map(r => r.id)),
+                groups: new Set(found.map(r => r.group)),
+                cats: new Set(found.map(r => r.cat)),
             };
-            return routes[key] ?? '#';
         },
-        get catLabel() {
-            const n = this.filtered.length;
-            return this.q.trim() ? `${n} ${n===1?'category':'categories'}` : `${this.cats.length} categories`;
+        words() {
+            return this.q.toLowerCase().split(/\s+/).filter(Boolean);
         },
-        get repLabel() {
-            if (!this.q.trim()) return `${this.totalReports} reports`;
-            const n = this.filtered.reduce((a,c)=>a+c.items.length,0);
-            return `${n} ${n===1?'report':'reports'}`;
+        matches(report, words) {
+            return words.every(word => report.text.includes(word));
+        },
+        countIn(key) {
+            const words = this.words();
+            return this.reports.filter(r => (!key || r.cat === key) && this.matches(r, words)).length;
+        },
+
+        pick(event, key) {
+            if (event.ctrlKey || event.metaKey || event.shiftKey) return;
+            event.preventDefault();
+            this.q = '';
+            this.active = key;
+            history.replaceState(history.state, '', event.currentTarget.href);
+        },
+        focusSearch(event) {
+            if (event.key !== '/' || event.target.closest('input, textarea, select, [contenteditable]')) return;
+            event.preventDefault();
+            this.$refs.q.focus();
+        },
+        openFirst() {
+            const words = this.words();
+            const found = words.length ? this.reports.filter(r => this.matches(r, words)) : [];
+            // A word in the name is a better guess than one in the description.
+            const first = found.find(r => words.every(word => r.name.toLowerCase().includes(word))) ?? found[0];
+            if (!first) return;
+            this.remember(first.id);
+            window.location.href = this.urlOf(first.id);
+        },
+
+        // The links come from the list on this page, so a report the user lost access to drops out.
+        urlOf(id) {
+            return document.querySelector(`[data-report="${id}"]`)?.href;
+        },
+        recentIds() {
+            try {
+                const ids = JSON.parse(localStorage.getItem(this.storeKey));
+                return Array.isArray(ids) ? ids : [];
+            } catch {
+                return [];
+            }
+        },
+        loadRecent() {
+            this.recent = this.recentIds().map(id => this.reports.find(r => r.id === id)).filter(Boolean);
+        },
+        remember(id) {
+            try {
+                localStorage.setItem(this.storeKey, JSON.stringify([id, ...this.recentIds().filter(other => other !== id)].slice(0, 5)));
+            } catch {}
         },
     }));
 });
