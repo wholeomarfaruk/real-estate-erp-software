@@ -3,6 +3,7 @@
 namespace App\Models;
 
 use App\Enums\Inventory\StoreType;
+use App\Enums\Inventory\TransferStatus;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -62,6 +63,21 @@ class Store extends Model
     public function purchaseReturns(): HasMany
     {
         return $this->hasMany(PurchaseReturn::class);
+    }
+
+    /** Why the store cannot be closed (deactivated) now, or null when it can. */
+    public function closingBlocker(): ?string
+    {
+        if ($this->stockBalances()->where('quantity', '>', 0)->exists()) {
+            return 'This store still has stock. Transfer or adjust it first.';
+        }
+
+        $openTransfers = TransferTransaction::query()
+            ->whereNotIn('status', [TransferStatus::COMPLETED->value, TransferStatus::CANCELLED->value])
+            ->where(fn (Builder $query): Builder => $query->where('sender_store_id', $this->id)->orWhere('receiver_store_id', $this->id))
+            ->exists();
+
+        return $openTransfers ? 'This store has unfinished transfers. Complete or cancel them first.' : null;
     }
 
     public function scopeActive(Builder $query): Builder

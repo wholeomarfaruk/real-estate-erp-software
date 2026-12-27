@@ -1,4 +1,4 @@
-<div x-data x-init="$store.pageName = { name: 'Purchase Return Details', slug: 'purchase-return-view' }">
+<div x-data x-init="$store.pageName = { name: 'Purchase Return Details', slug: 'purchase-return-view' }" class="inv-page">
     <div class="flex flex-wrap justify-between gap-6">
         <h1 class="text-gray-500 text-lg font-bold">Purchase Return Details</h1>
 
@@ -25,7 +25,7 @@
         </nav>
     </div>
 
-    <div class="mt-4 grid grid-cols-1 gap-4 xl:grid-cols-3">
+    <div class="inv-summary mt-4 grid grid-cols-1 gap-4 xl:grid-cols-3">
         <div class="rounded-2xl border border-gray-200 bg-white p-5 sm:p-6 xl:col-span-2">
             <div class="flex items-start justify-between gap-4">
                 <div>
@@ -91,11 +91,12 @@
             @endif
         </div>
 
-        <div class="rounded-2xl border border-gray-200 bg-white p-5 sm:p-6">
+        <div class="inv-actions rounded-2xl border border-gray-200 bg-white p-5 sm:p-6" x-data="{ more: false }" :class="more && 'is-open'" @click.outside="more = false">
             <h3 class="text-base font-semibold text-gray-800">Actions</h3>
             <p class="mt-1 text-xs text-gray-500">Posting will reduce stock balance and create return ledger rows.</p>
+            <button type="button" class="inv-more" @click="more = !more" x-text="more ? 'Close' : 'More options'">More options</button>
 
-            <div class="mt-4 space-y-2">
+            <div class="inv-list mt-4 space-y-2">
                 <a href="{{ route('admin.inventory.purchase-returns.index') }}" class="inline-flex w-full items-center justify-center rounded-lg border border-gray-300 bg-white px-4 py-2 text-sm font-medium text-gray-700 transition hover:bg-gray-50">
                     Back to List
                 </a>
@@ -117,7 +118,7 @@
                                 text: 'This will reduce stock and update stock movement ledger.',
                                 confirmText: 'Yes, post now'
                             })"
-                            class="inline-flex w-full items-center justify-center rounded-lg bg-emerald-600 px-4 py-2 text-sm font-medium text-white transition hover:bg-emerald-700">
+                            class="inv-main inline-flex w-full items-center justify-center rounded-lg bg-emerald-600 px-4 py-2 text-sm font-medium text-white transition hover:bg-emerald-700">
                             Post Return
                         </button>
                     @endif
@@ -145,7 +146,7 @@
         <h3 class="text-base font-semibold text-gray-800">Items</h3>
         <div class="mt-4 overflow-hidden rounded-xl border border-gray-200">
             <div class="max-w-full overflow-x-auto">
-                <table class="min-w-full">
+                <table class="inv-cards min-w-full">
                     <thead>
                         <tr class="border-b border-gray-100 bg-gray-50">
                             <th class="px-5 py-3 text-left text-xs font-medium text-gray-500">Product</th>
@@ -160,19 +161,19 @@
                     <tbody class="divide-y divide-gray-100">
                         @forelse ($purchaseReturn->items as $item)
                             <tr>
-                                <td class="px-5 py-4">
+                                <td data-label="Product" class="px-5 py-4">
                                     <p class="text-sm font-medium text-gray-800">{{ $item->product?->name ?? 'N/A' }}</p>
                                     <p class="text-xs text-gray-500">{{ $item->product?->sku ?? 'No SKU' }}</p>
                                 </td>
-                                <td class="px-5 py-4 text-sm text-gray-700">
+                                <td data-label="Source Receive Item" class="px-5 py-4 text-sm text-gray-700">
                                     <p>SR Item #{{ $item->stock_receive_item_id ?? 'N/A' }}</p>
                                     <p class="text-xs text-gray-500">PO Item: {{ $item->purchase_order_item_id ?? 'N/A' }}</p>
                                 </td>
-                                <td class="px-5 py-4 text-sm text-gray-700">{{ number_format((float) ($item->stockReceiveItem?->quantity ?? 0), 3) }}</td>
-                                <td class="px-5 py-4 text-sm text-gray-700">{{ number_format((float) $item->quantity, 3) }}</td>
-                                <td class="px-5 py-4 text-sm text-gray-700">{{ number_format((float) $item->unit_price, 2) }}</td>
-                                <td class="px-5 py-4 text-sm text-gray-700">{{ number_format((float) $item->total_price, 2) }}</td>
-                                <td class="px-5 py-4 text-sm text-gray-700">{{ $item->remarks ?: 'N/A' }}</td>
+                                <td data-label="Original Received Qty" class="px-5 py-4 text-sm text-gray-700">{{ number_format((float) ($item->stockReceiveItem?->quantity ?? 0), 3) }}</td>
+                                <td data-label="Return Qty" class="px-5 py-4 text-sm text-gray-700">{{ number_format((float) $item->quantity, 3) }}</td>
+                                <td data-label="Rate" class="px-5 py-4 text-sm text-gray-700">{{ number_format((float) $item->unit_price, 2) }}</td>
+                                <td data-label="Total" class="px-5 py-4 text-sm text-gray-700">{{ number_format((float) $item->total_price, 2) }}</td>
+                                <td data-label="Remarks" class="px-5 py-4 text-sm text-gray-700">{{ $item->remarks ?: 'N/A' }}</td>
                             </tr>
                         @empty
                             <tr>

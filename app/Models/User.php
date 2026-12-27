@@ -8,6 +8,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\Relations\HasOne;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Illuminate\Database\Eloquent\SoftDeletes;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
 use Laravel\Fortify\TwoFactorAuthenticatable;
@@ -28,6 +29,7 @@ class User extends Authenticatable
         Notifiable::unreadNotifications as unreadDatabaseNotifications;
     }
     use HasProfilePhoto;
+    use SoftDeletes;
     use TwoFactorAuthenticatable;
 
     /**
@@ -130,6 +132,24 @@ class User extends Authenticatable
                 $q->orWhereIn('id', $alwaysInclude);
             }
         });
+    }
+
+    /**
+     * Users who can be put on a project: engineers by role, and active employees.
+     * Ids in $alwaysInclude are kept so a currently-assigned user still shows on edit.
+     */
+    public function scopeAssignableToProject($query, array $alwaysInclude = [])
+    {
+        return $query->where(fn ($q) => $q
+            ->assignableEmployees($alwaysInclude)
+            ->orWhereHas('roles', fn ($r) => $r->whereIn('name', ['engineer', 'chiefengineer'])));
+    }
+
+    /** Site engineers see only the projects they work on; every other role sees all. */
+    public function seesOnlyOwnProjects(): bool
+    {
+        return $this->hasRole('engineer')
+            && ! $this->hasAnyRole(['superadmin', 'admin', 'chairman', 'md', 'chiefengineer', 'accounts']);
     }
 
     public function managedStores(): HasMany

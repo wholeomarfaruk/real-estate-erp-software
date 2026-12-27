@@ -12,7 +12,7 @@ class ProjectPdfController extends Controller
 {
     public function details(Project $project): Response
     {
-        abort_unless(auth()->user()?->can('project.view'), 403, 'Unauthorized.');
+        abort_unless(auth()->user()?->can('project.view') && $project->isVisibleTo(auth()->user()), 403, 'Unauthorized.');
 
         $project->load([
             'timelinePhases',
@@ -39,7 +39,7 @@ class ProjectPdfController extends Controller
 
     public function estimate(Project $project, ProjectEstimate $estimate): Response
     {
-        abort_unless(auth()->user()?->can('project.view'), 403, 'Unauthorized.');
+        abort_unless(auth()->user()?->can('project.view') && $project->isVisibleTo(auth()->user()), 403, 'Unauthorized.');
         abort_unless($estimate->project_id === $project->id, 403, 'Estimate does not belong to this project.');
 
         $estimate->load(['items', 'createdBy', 'approvedBy']);

@@ -53,6 +53,7 @@ class ProductBrands extends Component
 
     public function save(): void
     {
+        abort_unless(auth()->user()?->can('inventory.product.' . ($this->editingId ? 'update' : 'create')), 403);
         $data = $this->validate();
         $data['slug'] = $this->uniqueSlug($this->name, $this->editingId);
 
@@ -68,6 +69,7 @@ class ProductBrands extends Component
 
     public function delete(int $id): void
     {
+        abort_unless(auth()->user()?->can('inventory.product.delete'), 403);
         $brand = ProductBrand::find($id);
         if (!$brand) {
             return;

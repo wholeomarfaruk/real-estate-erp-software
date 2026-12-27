@@ -24,7 +24,7 @@ class UnitList extends Component
             abort(403, 'Unauthorized action.');
         }
 
-        $this->projects = Project::orderBy('name')->get();
+        $this->projects = Project::visibleTo(auth()->user())->orderBy('name')->get();
     }
 
     public function updatedSelectedProject()
@@ -40,6 +40,7 @@ class UnitList extends Component
         }
 
         $units = Unit::query()
+            ->when(auth()->user()->seesOnlyOwnProjects(), fn ($query) => $query->whereHas('project', fn ($q) => $q->visibleTo(auth()->user())))
             ->when($this->selectedProject, function ($query) {
                 $query->where('project_id', $this->selectedProject);
             })
@@ -47,14 +48,14 @@ class UnitList extends Component
                 $query->where('floor_id', $this->selectedFloor);
             })
             ->when($this->search, function ($query) {
-                $query->where('unit_number', 'like', '%' . $this->search . '%')
+                $query->where(fn ($w) => $w->where('unit_number', 'like', '%' . $this->search . '%')
                     ->orWhere('unit_type', 'like', '%' . $this->search . '%')
                     ->orWhereHas('project', function ($q) {
                         $q->where('name', 'like', '%' . $this->search . '%');
                     })
                     ->orWhereHas('floor', function ($q) {
                         $q->where('floor_name', 'like', '%' . $this->search . '%');
-                    });
+                    }));
             })
             ->with(['project', 'floor'])
             ->orderBy('created_at', 'desc')

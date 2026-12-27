@@ -2,6 +2,8 @@
 
 namespace App\Models;
 
+use App\Services\Inventory\PurchaseOrderApprovalNotifier;
+use Illuminate\Support\Facades\DB;
 use App\Enums\Inventory\PurchaseMode;
 use App\Enums\Inventory\PurchaseOrderStatus;
 use Illuminate\Database\Eloquent\Builder;
@@ -51,6 +53,23 @@ class PurchaseOrder extends Model
         'chairman_approved_at' => 'datetime',
         'accounts_approved_at' => 'datetime',
     ];
+
+    protected static function booted(): void
+    {
+        static::updated(function (PurchaseOrder $order): void {
+            if ($order->wasChanged('status') && $order->status === PurchaseOrderStatus::PENDING_CHAIRMAN) {
+                DB::afterCommit(fn () => app(PurchaseOrderApprovalNotifier::class)->orderReachedChairman($order));
+            }
+        });
+    }
+
+    /**
+     * Order total the chairman is asked to approve.
+     */
+    public function chairmanTotal(): float
+    {
+        return round($this->items->sum(fn (PurchaseOrderItem $item): float => round($item->chairmanQuantity() * $item->chairmanUnitPrice(), 2)), 2);
+    }
 
     public function requester(): BelongsTo
     {

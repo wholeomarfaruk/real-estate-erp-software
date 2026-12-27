@@ -5,10 +5,12 @@
             <h1 class="text-3xl font-bold text-gray-900">SMS Gateway Settings</h1>
             <p class="text-gray-600 text-sm mt-1">Configure SMS providers for sending messages</p>
         </div>
+        @can('settings.sms_gateway.create')
         <button type="button" @click="$wire.openCreate()"
             class="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition">
             + New Provider
         </button>
+        @endcan
     </div>
 
     <!-- Table -->
@@ -16,10 +18,12 @@
         @if ($gateways->isEmpty())
             <div class="p-8 text-center text-gray-500">
                 <p>No SMS gateways configured.</p>
+                @can('settings.sms_gateway.create')
                 <button type="button" @click="$wire.openCreate()"
                     class="text-blue-600 hover:underline mt-2">
                     Add one now
                 </button>
+                @endcan
             </div>
         @else
             <div class="overflow-x-auto">
@@ -64,10 +68,12 @@
                             </td>
                             <td class="px-6 py-4 text-sm text-right space-x-2">
                                 @if (!$gateway->is_active)
+                                    @can('settings.sms_gateway.edit')
                                     <button type="button" @click="$wire.setActive({{ $gateway->id }})"
                                         class="text-green-600 hover:text-green-800 font-medium">
                                         Set Active
                                     </button>
+                                    @endcan
                                 @endif
 
                                 @if ($gateway->credentials && isset($gateway->credentials['website']))
@@ -102,14 +108,18 @@
                                     </button>
                                 @endif
 
+                                @can('settings.sms_gateway.edit')
                                 <button type="button" @click="$wire.openEdit({{ $gateway->id }})"
                                     class="text-blue-600 hover:text-blue-800 font-medium">
                                     Edit
                                 </button>
+                                @endcan
+                                @can('settings.sms_gateway.delete')
                                 <button type="button" @click="if (confirm('Delete this gateway?')) $wire.delete({{ $gateway->id }})"
                                     class="text-red-600 hover:text-red-800 font-medium">
                                     Delete
                                 </button>
+                                @endcan
                             </td>
                         </tr>
                     @endforeach

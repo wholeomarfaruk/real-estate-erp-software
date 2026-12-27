@@ -1,4 +1,4 @@
-<div x-data x-init="$store.pageName = { name: '{{ $editMode ? 'Edit Purchase Return' : 'Create Purchase Return' }}', slug: 'purchase-returns' }">
+<div x-data x-init="$store.pageName = { name: '{{ $editMode ? 'Edit Purchase Return' : 'Create Purchase Return' }}', slug: 'purchase-returns' }" class="inv-page">
     <div class="flex flex-wrap justify-between gap-6">
         <h1 class="text-gray-500 text-lg font-bold" x-cloak x-text="$store.pageName?.name ?? ''"></h1>
 
@@ -61,10 +61,10 @@
                 </div>
 
                 <div>
-                    <label for="store_id" class="text-sm font-medium text-gray-700">Office Store *</label>
+                    <label for="store_id" class="text-sm font-medium text-gray-700">Central Store *</label>
                     <select id="store_id" wire:model.live="store_id" @disabled($isLocked)
                         class="mt-1 h-11 w-full rounded-lg border border-gray-300 px-3 text-sm text-gray-800 focus:border-indigo-500 focus:outline-none disabled:bg-gray-50 disabled:text-gray-500">
-                        <option value="">Select office store</option>
+                        <option value="">Select central store</option>
                         @foreach ($stores as $store)
                             <option value="{{ $store->id }}">{{ $store->name }} ({{ $store->code }})</option>
                         @endforeach
@@ -126,7 +126,7 @@
 
             <div class="mt-3 overflow-hidden rounded-xl border border-gray-200">
                 <div class="max-w-full overflow-x-auto">
-                    <table class="min-w-full">
+                    <table class="inv-cards inv-cards-form min-w-full">
                         <thead>
                             <tr class="border-b border-gray-100 bg-gray-50">
                                 <th class="px-4 py-3 text-left text-xs font-medium text-gray-500">Product</th>
@@ -148,7 +148,7 @@
                                     $exceeds = $qty > ($maxQty + 0.0001);
                                 @endphp
                                 <tr>
-                                    <td class="px-4 py-3 min-w-[250px]">
+                                    <td data-label="Product" class="px-4 py-3 min-w-[250px]">
                                         <input type="hidden" wire:model="items.{{ $index }}.stock_receive_item_id">
                                         <input type="hidden" wire:model="items.{{ $index }}.purchase_order_item_id">
                                         <input type="hidden" wire:model="items.{{ $index }}.product_id">
@@ -156,12 +156,12 @@
                                         <p class="text-xs text-gray-500">{{ $item['product_sku'] ?: 'No SKU' }}</p>
                                     </td>
 
-                                    <td class="px-4 py-3 min-w-[130px] text-sm text-gray-700">{{ number_format((float) ($item['original_quantity'] ?? 0), 3) }}</td>
-                                    <td class="px-4 py-3 min-w-[130px] text-sm text-gray-700">{{ number_format((float) ($item['already_returned_quantity'] ?? 0), 3) }}</td>
-                                    <td class="px-4 py-3 min-w-[130px] text-sm text-gray-700">{{ number_format((float) ($item['available_quantity'] ?? 0), 3) }}</td>
-                                    <td class="px-4 py-3 min-w-[130px] text-sm {{ $maxQty <= 0 ? 'text-red-600' : 'text-emerald-700' }}">{{ number_format($maxQty, 3) }}</td>
+                                    <td data-label="Original Received" class="px-4 py-3 min-w-[130px] text-sm text-gray-700">{{ number_format((float) ($item['original_quantity'] ?? 0), 3) }}</td>
+                                    <td data-label="Already Returned" class="px-4 py-3 min-w-[130px] text-sm text-gray-700">{{ number_format((float) ($item['already_returned_quantity'] ?? 0), 3) }}</td>
+                                    <td data-label="Available Stock" class="px-4 py-3 min-w-[130px] text-sm text-gray-700">{{ number_format((float) ($item['available_quantity'] ?? 0), 3) }}</td>
+                                    <td data-label="Max Return Qty" class="px-4 py-3 min-w-[130px] text-sm {{ $maxQty <= 0 ? 'text-red-600' : 'text-emerald-700' }}">{{ number_format($maxQty, 3) }}</td>
 
-                                    <td class="px-4 py-3 min-w-[150px]">
+                                    <td data-label="Return Qty" class="px-4 py-3 min-w-[150px]">
                                         <input type="number" min="0" step="0.001" wire:model.live="items.{{ $index }}.quantity" @disabled($isLocked)
                                             class="h-10 w-full rounded-lg border {{ $exceeds ? 'border-red-300' : 'border-gray-300' }} px-3 text-sm text-gray-800 focus:border-indigo-500 focus:outline-none disabled:bg-gray-50 disabled:text-gray-500">
                                         <x-input-error for="items.{{ $index }}.quantity" class="mt-1" />
@@ -170,17 +170,17 @@
                                         @endif
                                     </td>
 
-                                    <td class="px-4 py-3 min-w-[130px]">
+                                    <td data-label="Unit Price" class="px-4 py-3 min-w-[130px]">
                                         <input type="number" wire:model="items.{{ $index }}.unit_price" disabled
                                             class="h-10 w-full rounded-lg border border-gray-300 bg-gray-50 px-3 text-sm text-gray-700">
                                     </td>
 
-                                    <td class="px-4 py-3 min-w-[130px]">
+                                    <td data-label="Total" class="px-4 py-3 min-w-[130px]">
                                         <input type="number" wire:model="items.{{ $index }}.total_price" disabled
                                             class="h-10 w-full rounded-lg border border-gray-300 bg-gray-50 px-3 text-sm text-gray-700">
                                     </td>
 
-                                    <td class="px-4 py-3 min-w-[220px]">
+                                    <td data-label="Remarks" class="px-4 py-3 min-w-[220px]">
                                         <input type="text" wire:model="items.{{ $index }}.remarks" @disabled($isLocked)
                                             class="h-10 w-full rounded-lg border border-gray-300 px-3 text-sm text-gray-800 focus:border-indigo-500 focus:outline-none disabled:bg-gray-50 disabled:text-gray-500">
                                         <x-input-error for="items.{{ $index }}.remarks" class="mt-1" />
@@ -189,7 +189,7 @@
                             @empty
                                 <tr>
                                     <td colspan="9" class="px-5 py-10 text-center text-sm text-gray-500">
-                                        Select supplier, office store, and linked stock receive to load returnable items.
+                                        Select supplier, central store, and linked stock receive to load returnable items.
                                     </td>
                                 </tr>
                             @endforelse
@@ -205,7 +205,7 @@
                 </div>
             </div>
 
-            <div class="mt-6 flex flex-wrap items-center justify-end gap-3">
+            <div class="inv-form-bar mt-6 flex flex-wrap items-center justify-end gap-3">
                 <a href="{{ route('admin.inventory.purchase-returns.index') }}" class="inline-flex items-center rounded-lg border border-gray-300 bg-white px-4 py-2 text-sm font-medium text-gray-700 transition hover:bg-gray-50">
                     Cancel
                 </a>

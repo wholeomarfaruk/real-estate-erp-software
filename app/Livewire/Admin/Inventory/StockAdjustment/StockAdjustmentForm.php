@@ -35,6 +35,9 @@ class StockAdjustmentForm extends Component
 
     public string $adjustment_type = 'in';
 
+    /** Stock that was already in hand when the system started. */
+    public bool $is_opening = false;
+
     public ?string $reason = null;
 
     public ?string $remarks = null;
@@ -58,6 +61,7 @@ class StockAdjustmentForm extends Component
             $this->adjustment_date = optional($stockAdjustment->adjustment_date)->format('Y-m-d') ?: now()->toDateString();
             $this->store_id = $stockAdjustment->store_id;
             $this->adjustment_type = $stockAdjustment->adjustment_type?->value ?? StockAdjustmentType::IN->value;
+            $this->is_opening = (bool) $stockAdjustment->is_opening;
             $this->reason = $stockAdjustment->reason;
             $this->remarks = $stockAdjustment->remarks;
             $this->status = $stockAdjustment->status?->value ?? StockAdjustmentStatus::DRAFT->value;
@@ -103,6 +107,8 @@ class StockAdjustmentForm extends Component
     public function updatedAdjustmentType(string $type): void
     {
         if ($type === StockAdjustmentType::OUT->value) {
+            $this->is_opening = false;
+
             foreach (array_keys($this->items) as $index) {
                 $this->items[$index]['unit_price'] = 0;
                 $this->items[$index]['total_price'] = 0;
@@ -256,7 +262,8 @@ class StockAdjustmentForm extends Component
                 'adjustment_date' => $validated['adjustment_date'],
                 'store_id' => $validated['store_id'],
                 'adjustment_type' => $validated['adjustment_type'],
-                'reason' => $validated['reason'],
+                'is_opening' => $isOpening = $validated['is_opening'] && $validated['adjustment_type'] === StockAdjustmentType::IN->value,
+                'reason' => $validated['reason'] ?: ($isOpening ? 'Opening Balance' : null),
                 'remarks' => $validated['remarks'],
                 'status' => $status->value,
                 'created_by' => $this->editMode && $this->stockAdjustmentRecord
@@ -311,6 +318,7 @@ class StockAdjustmentForm extends Component
             'adjustment_date' => ['required', 'date'],
             'store_id' => ['required', 'integer', 'exists:stores,id'],
             'adjustment_type' => ['required', 'string', Rule::in(array_map(fn (StockAdjustmentType $type): string => $type->value, StockAdjustmentType::cases()))],
+            'is_opening' => ['boolean'],
             'reason' => ['nullable', 'string', 'max:255'],
             'remarks' => ['nullable', 'string'],
             'items' => ['required', 'array', 'min:1'],

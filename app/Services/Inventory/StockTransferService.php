@@ -5,6 +5,8 @@ namespace App\Services\Inventory;
 use App\Enums\Inventory\StockMovementDirection;
 use App\Enums\Inventory\StockMovementType;
 use App\Enums\Inventory\TransferStatus;
+use App\Models\Store;
+use App\Models\TransferItem;
 use App\Models\TransferTransaction;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
@@ -72,137 +74,218 @@ class StockTransferService
         });
     }
 
-    public function completeTransfer(TransferTransaction $transferTransaction, ?int $userId = null): TransferTransaction
+    /** Goods leave the sender store. They belong to no store until they are received. */
+    public function dispatchTransfer(TransferTransaction $transferTransaction, ?int $userId = null): TransferTransaction
     {
         $actorId = $this->resolveActorId($userId);
 
         return DB::transaction(function () use ($transferTransaction, $actorId): TransferTransaction {
-            $lockedTransfer = TransferTransaction::query()
-                ->with(['senderStore', 'receiverStore', 'items', 'items.product'])
-                ->lockForUpdate()
-                ->findOrFail($transferTransaction->id);
+            $transfer = $this->lockTransfer($transferTransaction);
 
-            if ($lockedTransfer->status === TransferStatus::COMPLETED) {
-                throw new \DomainException('Transfer is already completed.');
+            if ($transfer->status !== TransferStatus::APPROVED) {
+                throw new \DomainException('Only approved transfer can be dispatched.');
             }
 
-            if ($lockedTransfer->status !== TransferStatus::APPROVED) {
-                throw new \DomainException('Only approved transfer can be completed.');
-            }
+            $this->validateTransferData($transfer);
+            $this->validateStockAvailability($transfer);
 
-            $this->validateTransferData($lockedTransfer);
-            $this->validateStockAvailability($lockedTransfer);
-
-            foreach ($lockedTransfer->items as $item) {
-                $quantity = (float) ($item->received_quantity ?: $item->quantity);
-
-                if ($quantity <= 0) {
-                    throw new \DomainException('Transfer quantity must be greater than zero.');
-                }
-
-                $sourceAvgRate = $this->stockService->getAverageRate(
-                    storeId: (int) $lockedTransfer->sender_store_id,
-                    productId: (int) $item->product_id
-                );
+            foreach ($transfer->items as $item) {
+                $quantity = (float) $item->quantity;
 
                 $decreased = $this->stockService->decreaseBalance(
-                    storeId: (int) $lockedTransfer->sender_store_id,
+                    storeId: (int) $transfer->sender_store_id,
                     productId: (int) $item->product_id,
-                    quantity: $quantity,
-                    unitRate: $sourceAvgRate
-                );
-
-                $sourceBalance = $decreased['balance'];
-                $unitRate = (float) $decreased['unit_rate'];
-                $totalPrice = (float) $decreased['total_price'];
-
-                $destinationBalance = $this->stockService->increaseBalance(
-                    storeId: (int) $lockedTransfer->receiver_store_id,
-                    productId: (int) $item->product_id,
-                    quantity: $quantity,
-                    unitRate: $unitRate
+                    quantity: $quantity
                 );
 
                 $item->update([
-                    'received_quantity' => $quantity,
-                    'unit_price' => $unitRate,
-                    'total_price' => $totalPrice,
+                    'unit_price' => $decreased['unit_rate'],
+                    'total_price' => $decreased['total_price'],
                     'checked_by_sender_at' => $item->checked_by_sender_at ?: now(),
+                ]);
+
+                $this->recordMovement(
+                    $transfer, $item, $transfer->senderStore, StockMovementDirection::OUT,
+                    $quantity, (float) $decreased['total_price'], (float) $decreased['balance']->quantity,
+                    $transfer->transfer_date, $item->remarks ?: $transfer->remarks, $actorId
+                );
+            }
+
+            $transfer->update([
+                'status' => TransferStatus::IN_TRANSIT->value,
+                'dispatched_by' => $actorId,
+                'dispatched_at' => now(),
+            ]);
+
+            return $transfer->refresh();
+        });
+    }
+
+    /**
+     * Goods arrive at the receiver store. Anything not received goes back to the sender store's stock,
+     * where a real loss can be written off with a stock adjustment.
+     *
+     * @param  array<int, float|int|string>|null  $receivedQuantities  item id => received quantity (null = everything)
+     */
+    public function completeTransfer(
+        TransferTransaction $transferTransaction,
+        ?int $userId = null,
+        ?array $receivedQuantities = null
+    ): TransferTransaction {
+        $actorId = $this->resolveActorId($userId);
+
+        return DB::transaction(function () use ($transferTransaction, $actorId, $receivedQuantities): TransferTransaction {
+            $transfer = $this->lockTransfer($transferTransaction);
+
+            if ($transfer->status === TransferStatus::COMPLETED) {
+                throw new \DomainException('Transfer is already completed.');
+            }
+
+            if ($transfer->status !== TransferStatus::IN_TRANSIT) {
+                throw new \DomainException('Only dispatched transfer can be received.');
+            }
+
+            $receivedByItem = [];
+            foreach ($transfer->items as $item) {
+                $received = $receivedQuantities[$item->id] ?? $item->quantity;
+
+                if (! is_numeric($received) || (float) $received < 0) {
+                    throw new \DomainException('Received quantity must be zero or more.');
+                }
+
+                $received = round((float) $received, 3);
+                if ($received > (float) $item->quantity) {
+                    throw new \DomainException(
+                        ($item->product?->name ?? 'Selected product').' received quantity cannot exceed the sent quantity.'
+                    );
+                }
+
+                $receivedByItem[$item->id] = $received;
+            }
+
+            if (array_sum($receivedByItem) <= 0) {
+                throw new \DomainException('Nothing was received. Cancel the transfer to return the goods to the sender store.');
+            }
+
+            foreach ($transfer->items as $item) {
+                $received = $receivedByItem[$item->id];
+                $sentValue = (float) $item->total_price;
+                $short = round((float) $item->quantity - $received, 3);
+                $receivedValue = $short > 0 ? round($received * (float) $item->unit_price, 2) : $sentValue;
+
+                if ($received > 0) {
+                    $this->putInStore($transfer, $item, $transfer->receiverStore, $received, $receivedValue, $item->remarks ?: $transfer->remarks, $actorId);
+                }
+
+                if ($short > 0) {
+                    $this->putInStore($transfer, $item, $transfer->senderStore, $short, round($sentValue - $receivedValue, 2), 'Not received, returned to sender', $actorId);
+                }
+
+                $item->update([
+                    'received_quantity' => $received,
+                    'total_price' => $receivedValue,
                     'checked_by_receiver_at' => $item->checked_by_receiver_at ?: now(),
-                ]);
-
-                $this->stockService->createMovement([
-                    'movement_date' => $lockedTransfer->transfer_date,
-                    'product_id' => (int) $item->product_id,
-                    'store_id' => (int) $lockedTransfer->sender_store_id,
-                    'project_id' => $lockedTransfer->senderStore?->project_id,
-                    'direction' => StockMovementDirection::OUT,
-                    'movement_type' => StockMovementType::TRANSFER_OUT,
-                    'quantity' => $quantity,
-                    'unit_price' => $unitRate,
-                    'total_price' => $totalPrice,
-                    'balance_after' => (float) $sourceBalance->quantity,
-                    'reference_type' => 'transfer',
-                    'reference_id' => (int) $lockedTransfer->id,
-                    'reference_no' => $lockedTransfer->transfer_no,
-                    'remarks' => $item->remarks ?: $lockedTransfer->remarks,
-                    'created_by' => $actorId,
-                ]);
-
-                $this->stockService->createMovement([
-                    'movement_date' => $lockedTransfer->transfer_date,
-                    'product_id' => (int) $item->product_id,
-                    'store_id' => (int) $lockedTransfer->receiver_store_id,
-                    'project_id' => $lockedTransfer->receiverStore?->project_id,
-                    'direction' => StockMovementDirection::IN,
-                    'movement_type' => StockMovementType::TRANSFER_IN,
-                    'quantity' => $quantity,
-                    'unit_price' => $unitRate,
-                    'total_price' => $totalPrice,
-                    'balance_after' => (float) $destinationBalance->quantity,
-                    'reference_type' => 'transfer',
-                    'reference_id' => (int) $lockedTransfer->id,
-                    'reference_no' => $lockedTransfer->transfer_no,
-                    'remarks' => $item->remarks ?: $lockedTransfer->remarks,
-                    'created_by' => $actorId,
                 ]);
             }
 
-            $lockedTransfer->update([
+            $transfer->update([
                 'status' => TransferStatus::COMPLETED->value,
                 'received_by' => $actorId,
                 'received_at' => now(),
             ]);
 
-            app(StockRequestService::class)->recalculateLinkedRequestsForTransfer($lockedTransfer->refresh(), $actorId);
+            app(StockRequestService::class)->recalculateLinkedRequestsForTransfer($transfer->refresh(), $actorId);
 
-            return $lockedTransfer->refresh();
+            return $transfer->refresh();
         });
     }
 
     public function cancelTransfer(TransferTransaction $transferTransaction, ?int $userId = null): TransferTransaction
     {
-        $this->resolveActorId($userId);
+        $actorId = $this->resolveActorId($userId);
 
-        return DB::transaction(function () use ($transferTransaction): TransferTransaction {
-            $lockedTransfer = TransferTransaction::query()
-                ->lockForUpdate()
-                ->findOrFail($transferTransaction->id);
+        return DB::transaction(function () use ($transferTransaction, $actorId): TransferTransaction {
+            $transfer = $this->lockTransfer($transferTransaction);
 
-            if (! in_array($lockedTransfer->status, [
-                TransferStatus::DRAFT,
-                TransferStatus::REQUESTED,
-                TransferStatus::APPROVED,
-            ], true)) {
-                throw new \DomainException('Only draft, requested, or approved transfer can be cancelled.');
+            if (in_array($transfer->status, [TransferStatus::COMPLETED, TransferStatus::CANCELLED], true)) {
+                throw new \DomainException('Completed or cancelled transfer cannot be cancelled.');
             }
 
-            $lockedTransfer->update([
+            // Goods already on the way go back to the sender store.
+            if ($transfer->status === TransferStatus::IN_TRANSIT) {
+                foreach ($transfer->items as $item) {
+                    $this->putInStore($transfer, $item, $transfer->senderStore, (float) $item->quantity, (float) $item->total_price, 'Transfer cancelled, returned to sender', $actorId);
+                }
+            }
+
+            $transfer->update([
                 'status' => TransferStatus::CANCELLED->value,
             ]);
 
-            return $lockedTransfer->refresh();
+            return $transfer->refresh();
         });
+    }
+
+    protected function lockTransfer(TransferTransaction $transferTransaction): TransferTransaction
+    {
+        return TransferTransaction::query()
+            ->with(['senderStore', 'receiverStore', 'items.product'])
+            ->lockForUpdate()
+            ->findOrFail($transferTransaction->id);
+    }
+
+    /** Transferred goods enter a store: the receiver, or back to the sender. */
+    protected function putInStore(
+        TransferTransaction $transfer,
+        TransferItem $item,
+        Store $store,
+        float $quantity,
+        float $value,
+        ?string $remarks,
+        int $actorId
+    ): void {
+        $balance = $this->stockService->increaseBalance(
+            storeId: (int) $store->id,
+            productId: (int) $item->product_id,
+            quantity: $quantity,
+            unitRate: $value / $quantity
+        );
+
+        // Arrival is today, but never before the goods were sent.
+        $date = now()->startOfDay()->max($transfer->transfer_date);
+
+        $this->recordMovement($transfer, $item, $store, StockMovementDirection::IN, $quantity, $value, (float) $balance->quantity, $date, $remarks, $actorId);
+    }
+
+    protected function recordMovement(
+        TransferTransaction $transfer,
+        TransferItem $item,
+        Store $store,
+        StockMovementDirection $direction,
+        float $quantity,
+        float $value,
+        float $balanceAfter,
+        mixed $date,
+        ?string $remarks,
+        int $actorId
+    ): void {
+        $this->stockService->createMovement([
+            'movement_date' => $date,
+            'product_id' => (int) $item->product_id,
+            'store_id' => (int) $store->id,
+            'project_id' => $store->project_id,
+            'direction' => $direction,
+            'movement_type' => $direction === StockMovementDirection::OUT ? StockMovementType::TRANSFER_OUT : StockMovementType::TRANSFER_IN,
+            'quantity' => $quantity,
+            'unit_price' => (float) $item->unit_price,
+            'total_price' => $value,
+            'balance_after' => $balanceAfter,
+            'reference_type' => 'transfer',
+            'reference_id' => (int) $transfer->id,
+            'reference_no' => $transfer->transfer_no,
+            'remarks' => $remarks,
+            'created_by' => $actorId,
+        ]);
     }
 
     protected function validateTransferData(TransferTransaction $transferTransaction): void

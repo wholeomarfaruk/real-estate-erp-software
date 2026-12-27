@@ -58,6 +58,7 @@ class FeatureAccountConfigurator extends Component
 
     public function createFeature(): void
     {
+        abort_unless(auth()->user()?->can('accounts.chart.edit'), 403);
         $this->validate([
             'newFeatureLabel' => 'required|string|max:120',
         ]);
@@ -89,6 +90,7 @@ class FeatureAccountConfigurator extends Component
 
     public function deleteFeature(int $featureId): void
     {
+        abort_unless(auth()->user()?->can('accounts.chart.edit'), 403);
         $feature = Feature::find($featureId);
 
         if (!$feature) {
@@ -115,6 +117,7 @@ class FeatureAccountConfigurator extends Component
 
     public function toggleFeatureActive(int $featureId): void
     {
+        abort_unless(auth()->user()?->can('accounts.chart.edit'), 403);
         $feature = Feature::find($featureId);
 
         if (!$feature) {
@@ -202,6 +205,7 @@ class FeatureAccountConfigurator extends Component
 
     public function saveAll(): void
     {
+        abort_unless(auth()->user()?->can('accounts.chart.edit'), 403);
         if (!$this->selectedFeature) {
             $this->dispatch('toast', ['type' => 'error', 'message' => 'Please select a feature first.']);
             return;

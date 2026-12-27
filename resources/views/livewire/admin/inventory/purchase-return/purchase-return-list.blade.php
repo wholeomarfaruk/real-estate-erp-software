@@ -1,4 +1,4 @@
-<div x-data x-init="$store.pageName = { name: 'Supplier Purchase Return', slug: 'purchase-returns' }">
+<div x-data x-init="$store.pageName = { name: 'Supplier Purchase Return', slug: 'purchase-returns' }" class="inv-page">
     <div class="flex flex-wrap justify-between gap-6">
         <h1 class="text-gray-500 text-lg font-bold" x-cloak x-text="$store.pageName?.name ?? ''"></h1>
 
@@ -17,7 +17,7 @@
         </nav>
     </div>
 
-    <div class="mt-4 grid grid-cols-1 gap-4 md:grid-cols-4">
+    <div class="inv-kpis mt-4 grid grid-cols-1 gap-4 md:grid-cols-4">
         <div class="rounded-2xl border border-gray-200 bg-white px-5 py-4">
             <p class="text-xs text-gray-500">Total Returns</p>
             <p class="mt-2 text-2xl font-semibold text-gray-800">{{ number_format($totalReturns) }}</p>
@@ -37,9 +37,9 @@
     </div>
 
     <div class="mt-4 rounded-2xl border border-gray-200 bg-white">
-        <div class="px-5 py-4 sm:px-6 sm:py-5">
-            <div class="grid grid-cols-1 gap-3 md:grid-cols-7">
-                <div class="md:col-span-2">
+        <div class="inv-filter-box px-5 py-4 sm:px-6 sm:py-5" x-data="invFilters">
+            <div class="inv-filters grid grid-cols-1 gap-3 md:grid-cols-7" :class="open && 'is-open'">
+                <div class="inv-search md:col-span-2">
                     <label for="search" class="sr-only">Search</label>
                     <input
                         id="search"
@@ -49,6 +49,10 @@
                         class="h-11 w-full rounded-lg border border-gray-300 px-4 text-sm text-gray-800 focus:border-indigo-500 focus:outline-none"
                     >
                 </div>
+                <button type="button" class="inv-filter-toggle" @click="open = !open" :aria-expanded="open">
+                    <span x-text="open ? 'Hide filters' : 'Filters'">Filters</span>
+                    <b x-cloak x-show="used" x-text="used"></b>
+                </button>
 
                 <div>
                     <label for="statusFilter" class="sr-only">Status</label>
@@ -91,8 +95,8 @@
                 </div>
 
                 <div class="grid grid-cols-2 gap-2">
-                    <input type="date" wire:model.live="dateFrom" class="h-11 w-full rounded-lg border border-gray-300 px-3 text-xs text-gray-800 focus:border-indigo-500 focus:outline-none flatpickr-only-date">
-                    <input type="date" wire:model.live="dateTo" class="h-11 w-full rounded-lg border border-gray-300 px-3 text-xs text-gray-800 focus:border-indigo-500 focus:outline-none flatpickr-only-date">
+                    <input type="date" wire:model.live="dateFrom" placeholder="From date" class="h-11 w-full rounded-lg border border-gray-300 px-3 text-xs text-gray-800 focus:border-indigo-500 focus:outline-none flatpickr-only-date">
+                    <input type="date" wire:model.live="dateTo" placeholder="To date" class="h-11 w-full rounded-lg border border-gray-300 px-3 text-xs text-gray-800 focus:border-indigo-500 focus:outline-none flatpickr-only-date">
                 </div>
             </div>
 
@@ -111,7 +115,7 @@
         <div class="border-t border-gray-100 p-5 sm:p-6">
             <div class="overflow-hidden rounded-xl border border-gray-200 bg-white">
                 <div class="max-w-full overflow-x-auto min-h-[55vh]">
-                    <table class="min-w-full">
+                    <table class="inv-cards min-w-full">
                         <thead>
                             <tr class="border-b border-gray-100">
                                 <th class="px-5 py-3 text-left text-xs font-medium text-gray-500">Return</th>
@@ -134,7 +138,7 @@
                                     };
                                 @endphp
                                 <tr>
-                                    <td class="px-5 py-4">
+                                    <td data-label="Return" class="px-5 py-4">
                                         <p class="text-sm font-medium text-gray-800">{{ $purchaseReturn->return_no }}</p>
                                         <p class="text-xs text-gray-500">{{ optional($purchaseReturn->return_date)->format('d M, Y') }}</p>
                                         @if ($purchaseReturn->reason)
@@ -142,33 +146,33 @@
                                         @endif
                                     </td>
 
-                                    <td class="px-5 py-4 text-sm text-gray-700">
+                                    <td data-label="Supplier" class="px-5 py-4 text-sm text-gray-700">
                                         <p>{{ $purchaseReturn->supplier?->name ?? 'N/A' }}</p>
                                         <p class="text-xs text-gray-500">{{ $purchaseReturn->supplier?->phone ?? '' }}</p>
                                     </td>
 
-                                    <td class="px-5 py-4 text-sm text-gray-700">
+                                    <td data-label="Store" class="px-5 py-4 text-sm text-gray-700">
                                         <p>{{ $purchaseReturn->store?->name ?? 'N/A' }}</p>
                                         <p class="text-xs text-gray-500">{{ $purchaseReturn->store?->code ?? '' }}</p>
                                     </td>
 
-                                    <td class="px-5 py-4 text-sm text-gray-700">
+                                    <td data-label="Linked Receive / PO" class="px-5 py-4 text-sm text-gray-700">
                                         <p class="text-xs text-gray-500">Receive:</p>
                                         <p>{{ $purchaseReturn->stockReceive?->receive_no ?? 'N/A' }}</p>
                                         <p class="mt-1 text-xs text-gray-500">PO: {{ $purchaseReturn->purchaseOrder?->po_no ?? 'N/A' }}</p>
                                     </td>
 
-                                    <td class="px-5 py-4 text-sm text-gray-700">
+                                    <td data-label="Total" class="px-5 py-4 text-sm text-gray-700">
                                         {{ number_format((float) ($purchaseReturn->grand_total ?? 0), 2) }}
                                     </td>
 
-                                    <td class="px-5 py-4">
+                                    <td data-label="Status" class="px-5 py-4">
                                         <span class="inline-flex rounded-full px-2.5 py-1 text-xs font-medium {{ $statusClass }}">
                                             {{ $purchaseReturn->status?->label() ?? 'N/A' }}
                                         </span>
                                     </td>
 
-                                    <td class="px-5 py-4">
+                                    <td data-label="Actions" class="px-5 py-4">
                                         <div class="relative flex justify-end" x-data="{ open: false }">
                                             <button type="button" @click="open = !open" class="inline-flex h-9 w-9 items-center justify-center rounded-md border border-zinc-200 bg-white text-zinc-600 shadow-sm transition hover:bg-zinc-50 hover:text-zinc-900 focus:outline-none focus:ring-2 focus:ring-indigo-500">
                                                 <span class="sr-only">Open actions</span>
@@ -179,7 +183,7 @@
 
                                             <div x-show="open" @click.away="open = false" style="display: none;" x-transition class="absolute right-0 z-40 mt-10 w-52 origin-top-right rounded-md border border-zinc-200 bg-white p-1 shadow-lg">
                                                 @can('inventory.purchase_return.view')
-                                                    <a href="{{ route('admin.inventory.purchase-returns.view', $purchaseReturn) }}" class="flex items-center rounded-lg px-3 py-2 text-sm text-zinc-700 transition hover:bg-zinc-100">
+                                                    <a data-inv-view href="{{ route('admin.inventory.purchase-returns.view', $purchaseReturn) }}" class="flex items-center rounded-lg px-3 py-2 text-sm text-zinc-700 transition hover:bg-zinc-100">
                                                         View
                                                     </a>
                                                 @endcan

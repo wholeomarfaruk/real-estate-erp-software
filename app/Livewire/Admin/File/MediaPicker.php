@@ -43,7 +43,7 @@ class MediaPicker extends Component
     public function render()
     {
         $files = File::query()
-            ->when($this->user_id && ($this->role  !== 'admin' || $this->role  !== 'super-admin'), function ($query) {
+            ->when($this->user_id && ! auth()->user()?->hasAnyRole(['admin', 'superadmin']), function ($query) {
                 $query->where('user_id', $this->user_id);
             })
             ->when($this->type && $this->type !== 'all', function ($query) {
@@ -64,6 +64,7 @@ class MediaPicker extends Component
         $file = File::find($id);
 
         if ($file) {
+            abort_unless($file->isDeletableBy(auth()->user()), 403);
 
             $item = FileItem::where('file_id', $file->id)->first();
 
@@ -73,7 +74,7 @@ class MediaPicker extends Component
             }
 
             $file->delete();
-            $this->files = File::all();
+            $this->selected = array_values(array_diff($this->selected, [$id]));
         }
     }
     public function selectImage($id)
@@ -96,10 +97,14 @@ class MediaPicker extends Component
     }
     public function save()
     {
+        if (empty($this->selected)) {
+            $this->dispatch('toast', ['type' => 'error', 'message' => 'Please select a file first.']);
+            return;
+        }
         if ($this->multiple) {
             $this->dispatch('mediaSelected', $this->target, $this->selected);
         } else {
-            $this->dispatch('mediaSelected', $this->target, $this->selected[0]);
+            $this->dispatch('mediaSelected', $this->target, array_values($this->selected)[0]);
         }
         $this->mediapickerModal = false;
     }

@@ -6,12 +6,12 @@
     <div class="bg-white rounded-lg p-6">
         <h2 class="text-lg font-semibold">Property: {{ $property->name }}</h2>
         <div class="mt-4 space-y-6">
-            @foreach($property->floors->sortBy('floor_number') as $floor)
+            @foreach($property->floors->sortBy('sort_order') as $floor)
                 <div class="border rounded p-4">
                     <div class="flex items-center justify-between">
                         <div>
-                            <h3 class="font-medium">{{ $floor->floor_name }}</h3>
-                            <div class="text-sm text-gray-500">Total: {{ $floor->units->count() }} | Available: {{ $floor->units->where('availability_status','available')->count() }}</div>
+                            <h3 class="font-medium">{{ $floor->label }}</h3>
+                            <div class="text-sm text-gray-500">Total: {{ $floor->units->count() }} | Available: {{ $floor->units->where('status','available')->count() }}</div>
                         </div>
                     </div>
                     <div class="mt-3 grid grid-cols-1 md:grid-cols-4 gap-3">
@@ -19,11 +19,11 @@
                             <div class="p-3 border rounded">
                                 <div class="flex items-center justify-between">
                                     <div>
-                                        <div class="text-sm font-medium">{{ $unit->unit_number }} {{ $unit->unit_name ? '- '.$unit->unit_name : '' }}</div>
-                                        <div class="text-xs text-gray-500">{{ $unit->unit_type }}</div>
+                                        <div class="text-sm font-medium">{{ $unit->effective_code }}</div>
+                                        <div class="text-xs text-gray-500">{{ ucfirst($unit->effective_type) }}</div>
                                     </div>
                                     <div>
-                                        <span class="inline-block px-2 py-1 text-xs rounded-full bg-gray-100 text-gray-800">{{ ucfirst($unit->availability_status) }}</span>
+                                        <span class="inline-block px-2 py-1 text-xs rounded-full bg-gray-100 text-gray-800">{{ ucfirst($unit->effective_status) }}</span>
                                     </div>
                                 </div>
                             </div>

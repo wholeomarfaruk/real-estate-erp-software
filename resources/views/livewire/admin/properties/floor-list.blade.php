@@ -47,8 +47,8 @@
                 <thead>
                     <tr class="border-b">
                         <th class="px-4 py-2">Name</th>
-                        <th class="px-4 py-2">Number</th>
-                        <th class="px-4 py-2">Type</th>
+                        <th class="px-4 py-2">Code</th>
+                        <th class="px-4 py-2">Area (sqft)</th>
                         <th class="px-4 py-2">Units</th>
                         <th class="px-4 py-2">Available</th>
                         <th class="px-4 py-2">Actions</th>
@@ -57,15 +57,17 @@
                 <tbody>
                     @forelse($floors as $floor)
                         <tr>
-                            <td class="px-4 py-3">{{ $floor->floor_name }}</td>
-                            <td class="px-4 py-3">{{ $floor->floor_number }}</td>
-                            <td class="px-4 py-3">{{ $floor->floor_type }}</td>
+                            <td class="px-4 py-3">{{ $floor->label ?: '—' }}</td>
+                            <td class="px-4 py-3">{{ $floor->code ?: '—' }}</td>
+                            <td class="px-4 py-3">{{ $floor->floor_area ? number_format((float) $floor->floor_area) : '—' }}</td>
                             <td class="px-4 py-3">{{ $floor->units->count() }}</td>
-                            <td class="px-4 py-3">{{ $floor->units->where('availability_status','available')->count() }}</td>
+                            <td class="px-4 py-3">{{ $floor->units->where('status','available')->count() }}</td>
                             <td class="px-4 py-3">
                                 <a href="{{ route('admin.projects.properties.floors.view', [$property->id, $floor->id]) }}" class="text-blue-600 mr-3">View</a>
                                 <a href="{{ route('admin.projects.properties.floors.edit', [$property->id, $floor->id]) }}" class="text-indigo-600 mr-3">Edit</a>
-                                <button @click="$wire.deleteFloor({{ $floor->id }})" class="text-red-600">Delete</button>
+                                @can('property.edit')
+                                    <button type="button" wire:click="deleteFloor({{ $floor->id }})" wire:confirm="Delete this floor?" class="text-red-600">Delete</button>
+                                @endcan
                             </td>
                         </tr>
                     @empty

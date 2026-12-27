@@ -11,6 +11,7 @@ use App\Models\StockBalance;
 use App\Models\Supplier;
 use App\Models\Transaction;
 use App\Models\User;
+use App\Services\Panels\PanelAccess;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
 use Livewire\Component;
@@ -27,6 +28,17 @@ class Dashboard extends Component
         $isMD        = $this->hasRole($roles, ['md', 'chairman']);
         $isStore     = $this->hasRole($roles, ['storemanager']);
         $isEngineer  = $this->hasRole($roles, ['chiefengineer', 'engineer']);
+
+        // Inside a panel of its own (chairman, MD, engineer) the dashboard is that panel's, for roles meant for it.
+        $panel = app(PanelAccess::class)->current($user);
+        $panelRoles = config("panels.{$panel}.roles", []);
+        $inOwnPanel = $panelRoles && $this->hasRole($roles, $panelRoles);
+        if ($inOwnPanel) {
+            $isAdmin = $isAccounts = $isStore = false;
+            $isEngineer = $panel === 'engineers';
+            $isMD = ! $isEngineer;
+        }
+
         $isFinance   = $isAdmin || $isAccounts || $isMD;
         $isPurchase  = $isAdmin || $isStore || $isEngineer || $isMD;
 
@@ -76,7 +88,7 @@ class Dashboard extends Component
             $kpis[] = [
                 'label' => 'Expenses This Month',
                 'value' => number_format($thisMonthExpense, 2),
-                'sub'   => Expense::where('status', 'posted')->whereMonth('date', now()->month)->count() . ' entries',
+                'sub'   => Expense::where('status', 'posted')->whereMonth('date', now()->month)->whereYear('date', now()->year)->count() . ' entries',
                 'color' => 'rose',
                 'icon'  => 'expense',
             ];
@@ -95,6 +107,7 @@ class Dashboard extends Component
         if ($isMD && ! $isAdmin) {
             $thisMonthExpense = (float) Expense::where('status', 'posted')
                 ->whereMonth('date', now()->month)
+                ->whereYear('date', now()->year)
                 ->sum('amount');
 
             $kpis[] = [
@@ -112,7 +125,7 @@ class Dashboard extends Component
             $kpis[] = [
                 'label' => 'Active Purchase Orders',
                 'value' => $activePOs,
-                'sub'   => PurchaseOrder::where('status', 'pending')->count() . ' pending approval',
+                'sub'   => PurchaseOrder::whereIn('status', ['pending_engineer', 'pending_chairman', 'pending_accounts'])->count() . ' pending approval',
                 'color' => 'blue',
                 'icon'  => 'po',
             ];
@@ -204,6 +217,7 @@ class Dashboard extends Component
 
         // ── Role display label ─────────────────────────────────────────────
         $roleLabel = match (true) {
+            $inOwnPanel => config("panels.{$panel}.name"),
             $isAdmin    => 'Administrator',
             $isAccounts => 'Accounts',
             $isMD       => in_array('md', $roles) ? 'Managing Director' : 'Chairman',
@@ -223,6 +237,7 @@ class Dashboard extends Component
             'isAdmin',
             'isAccounts',
             'isFinance',
+            'isMD',
             'isPurchase',
             'isStore',
         ))->layout('layouts.admin.admin');

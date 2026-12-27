@@ -6,7 +6,6 @@ use Livewire\Component;
 use App\Models\Property;
 use App\Models\PropertyFloor;
 use Illuminate\Contracts\View\View;
-use Illuminate\Validation\Rule;
 
 class FloorForm extends Component
 {
@@ -15,11 +14,11 @@ class FloorForm extends Component
     public ?int $floorId = null;
     public bool $editMode = false;
 
-    public ?int $floor_number = null;
-    public string $floor_name = '';
-    public string $floor_type = '';
-    public string $status = 'planned';
-    public ?string $notes = null;
+    public string $label = '';
+    public ?string $code = null;
+    public $sort_order = null;
+    public $floor_area = null;
+    public ?string $remarks = null;
 
     public function mount(Property $property, ?PropertyFloor $floor = null): void
     {
@@ -35,26 +34,27 @@ class FloorForm extends Component
             $this->editMode = true;
             $this->floorRecord = $floor;
             $this->floorId = $floor->id;
-            $this->floor_number = $floor->floor_number;
-            $this->floor_name = $floor->floor_name;
-            $this->floor_type = $floor->floor_type;
-            $this->status = $floor->status;
-            $this->notes = $floor->notes;
+            $this->label = $floor->label ?? '';
+            $this->code = $floor->code;
+            $this->sort_order = $floor->sort_order;
+            $this->floor_area = $floor->floor_area;
+            $this->remarks = $floor->remarks;
 
             return;
         }
 
         $this->authorizeCreate();
+        $this->sort_order = $this->nextPosition();
     }
 
     public function rules(): array
     {
         return [
-            'floor_number' => ['nullable', 'integer'],
-            'floor_name' => ['required', 'string', 'max:255'],
-            'floor_type' => ['nullable', 'string', 'max:255'],
-            'status' => ['required', Rule::in(['planned', 'ongoing', 'completed'])],
-            'notes' => ['nullable', 'string'],
+            'label' => ['required', 'string', 'max:100'],
+            'code' => ['nullable', 'string', 'max:10'],
+            'sort_order' => ['nullable', 'integer', 'min:0'],
+            'floor_area' => ['nullable', 'numeric', 'min:0'],
+            'remarks' => ['nullable', 'string'],
         ];
     }
 
@@ -68,7 +68,10 @@ class FloorForm extends Component
 
         $validated = $this->validate();
 
-        $data = array_merge($validated, ['property_id' => $this->property->id]);
+        // Cleared number fields arrive as '' and the columns do not accept that.
+        $data = array_map(fn ($value) => $value === '' ? null : $value, $validated);
+        $data['property_id'] = $this->property->id;
+        $data['sort_order'] ??= $this->floorRecord?->sort_order ?? $this->nextPosition();
 
         if ($this->editMode && $this->floorRecord) {
             $this->floorRecord->update($data);
@@ -86,6 +89,11 @@ class FloorForm extends Component
         return view('livewire.admin.properties.floor-form', [
             'property' => $this->property,
         ])->layout('layouts.admin.admin');
+    }
+
+    protected function nextPosition(): int
+    {
+        return (int) PropertyFloor::where('property_id', $this->property->id)->max('sort_order') + 1;
     }
 
     protected function authorizeCreate(): void

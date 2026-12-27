@@ -29,16 +29,18 @@
                 <tbody>
                     @forelse($units as $unit)
                         <tr>
-                            <td class="px-4 py-3">{{ $unit->unit_number }} {{ $unit->unit_name ? '- '.$unit->unit_name : '' }}</td>
-                            <td class="px-4 py-3">{{ $unit->floor?->floor_name }}</td>
-                            <td class="px-4 py-3">{{ $unit->unit_type }}</td>
-                            <td class="px-4 py-3">{{ $unit->purpose }}</td>
-                            <td class="px-4 py-3">{{ $unit->size_sqft }}</td>
-                            <td class="px-4 py-3">{{ ucfirst($unit->availability_status) }}</td>
+                            <td class="px-4 py-3">{{ $unit->effective_code }}</td>
+                            <td class="px-4 py-3">{{ $unit->floor?->label }}</td>
+                            <td class="px-4 py-3">{{ ucfirst($unit->effective_type) }}</td>
+                            <td class="px-4 py-3">{{ ucfirst($unit->purpose ?? '—') }}</td>
+                            <td class="px-4 py-3">{{ $unit->effective_area ? number_format($unit->effective_area) : '—' }}</td>
+                            <td class="px-4 py-3">{{ ucfirst($unit->effective_status) }}</td>
                             <td class="px-4 py-3">
                                 <a href="{{ route('admin.projects.properties.units.view', [$property->id, $unit->id]) }}" class="text-blue-600 mr-3">View</a>
                                 <a href="{{ route('admin.projects.properties.units.edit', [$property->id, $unit->id]) }}" class="text-indigo-600 mr-3">Edit</a>
-                                <button @click="$wire.deleteUnit({{ $unit->id }})" class="text-red-600">Delete</button>
+                                @can('property.edit')
+                                    <button type="button" wire:click="deleteUnit({{ $unit->id }})" wire:confirm="Delete this unit?" class="text-red-600">Delete</button>
+                                @endcan
                             </td>
                         </tr>
                     @empty

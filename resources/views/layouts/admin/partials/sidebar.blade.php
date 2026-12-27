@@ -1,3 +1,4 @@
+@inject('panelAccess', 'App\Services\Panels\PanelAccess')
     <!-- Mobile / tablet backdrop -->
     <div x-cloak x-show="$store.sidebar.navOpen" x-transition.opacity
         @click="$store.sidebar.navOpen = false"
@@ -39,8 +40,11 @@
             </button>
             <!-- Sales Point -->
 
-            <div class="h-[calc(100dvh-14rem)] lg:h-[60vh] overflow-y-auto lg:overflow-visible scrollbar-thumb-gray-900  scrollbar-thin scrollbar-track-transparent"
+            <div class="{{ count($panelAccess->for(auth()->user())) > 1 ? 'h-[calc(100dvh-17.5rem)] lg:h-[min(60vh,calc(100dvh-19rem))]' : 'h-[calc(100dvh-14rem)] lg:h-[60vh]' }} sidebar-scroll overflow-y-scroll lg:overflow-visible"
                 :class="$store.sidebar.full ? 'lg:overflow-y-scroll' : ''">
+                @if (($panelMenu = $panelAccess->menu(auth()->user())) !== null)
+                    @include('layouts.admin.partials.panel-menu', ['menu' => $panelMenu])
+                @else
                 @can('section.quick_actions.access')
                 <!-- Quick Action -->
                 <div class="mt-4 mb-1">
@@ -454,27 +458,7 @@
                         </a>
                     @endcan
 
-                        <!-- uploads -->
-                        <a href="{{ route('admin.engineers') }}" x-data="tooltip" x-on:mouseover="show = true"
-                            x-on:mouseleave="show = false"
-                            class="relative flex items-center hover:text-gray-200 hover:bg-gray-800 space-x-2 rounded-md p-2 cursor-pointer justify-start text-gray-400 text-xs
-                    {{ Route::currentRouteName() == 'admin.engineers' ? 'text-gray-200 bg-gray-800' : '' }}
-
-                    ">
-
-                            <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2"
-                                stroke="currentColor" class="h-4 w-4">
-                                <path stroke-linecap="round" stroke-linejoin="round"
-                                    d="M12 16.5V9.75m0 0 3 3m-3-3-3 3M6.75 19.5a4.5 4.5 0 0 1-1.41-8.775 5.25 5.25 0 0 1 10.233-2.33 3 3 0 0 1 3.758 3.848A3.752 3.752 0 0 1 18 19.5H6.75Z" />
-                            </svg>
-
-                            <p x-cloak
-                                x-bind:class="!$store.sidebar.full && show ? visibleClass : '' || !$store.sidebar.full ?
-                                    'lg:hidden' : ''">
-                                Site Engineers</p>
-                        </a>
-
-                    @can('module.materials.access')
+                    @if (auth()->user()?->can('module.materials.access') && auth()->user()->canAny(['inventory.product.view', 'inventory.product_category.view', 'inventory.product_unit.view']))
                         <!-- Materials Management -->
                         <div x-data="dropdown('materials')" class="relative">
                             <div @click="toggle('materials')" x-data="tooltip" @mouseover="show = true"
@@ -508,27 +492,35 @@
                                 </svg>
                             </div>
 
+                            @can('inventory.product_category.view')
                             <div x-cloak x-show="open"                                :class="$store.sidebar.full ? expandedClass : shrinkedClass" class="text-gray-400 space-y-3">
                                 <a href="{{ route('admin.materials.categories') }}"
                                     class="hover:text-gray-200 cursor-pointer text-xs">Product Categories</a>
                             </div>
+                            @endcan
+                            @can('inventory.product.view')
                             <div x-cloak x-show="open"                                :class="$store.sidebar.full ? expandedClass : shrinkedClass" class="text-gray-400 space-y-3">
 
                                 <a href="{{ route('admin.materials.brands') }}"
                                     class="hover:text-gray-200 cursor-pointer text-xs">Product Brands</a>
                             </div>
+                            @endcan
+                            @can('inventory.product.view')
                             <div x-cloak x-show="open"                                :class="$store.sidebar.full ? expandedClass : shrinkedClass" class="text-gray-400 space-y-3">
 
                                 <a href="{{ route('admin.materials.products') }}"
                                     class="hover:text-gray-200 cursor-pointer text-xs">Products</a>
                             </div>
+                            @endcan
+                            @can('inventory.product_unit.view')
                             <div x-cloak x-show="open"                                :class="$store.sidebar.full ? expandedClass : shrinkedClass" class="text-gray-400 space-y-3">
                                 <a href="{{ route('admin.materials.units') }}"
                                     class="hover:text-gray-200 cursor-pointer text-xs">Product Units</a>
                             </div>
+                            @endcan
 
                         </div>
-                    @endcan
+                    @endif
 
 
                     @can('module.suppliers.access')
@@ -903,7 +895,7 @@
 
                                 $summaryReportRoutes = [
                                     'Total Stock Summary' => 'admin.inventory.reports.total-stock-summary',
-                                    'Office Store Summary' => 'admin.inventory.reports.office-store-summary',
+                                    'Central Store Summary' => 'admin.inventory.reports.office-store-summary',
                                     'Project Store Summary' => 'admin.inventory.reports.project-store-summary',
                                     'Product Stock Summary' => 'admin.inventory.reports.product-stock-summary',
                                     'Product Wise Cost' => 'admin.inventory.reports.product-cost',
@@ -940,7 +932,7 @@
 
                                             @if (auth()->user()?->can('inventory.stock.report.view') || auth()->user()?->can('inventory.report.view'))
                                                 @foreach ($summaryReportRoutes as $label => $routeName)
-                                                    @if (Route::has($routeName))
+                                                    @if (Route::has($routeName) && auth()->user()?->can($routeName === 'admin.inventory.reports.product-cost' ? 'inventory.report.view' : 'inventory.stock.report.view'))
                                                         <a href="{{ route($routeName) }}"
                                                             class="hover:text-gray-200 cursor-pointer block text-xs pl-2">
                                                             {{ $label }}
@@ -958,46 +950,6 @@
 
                         </div>
                     @endcan
-
-                    @can('module.users.access')
-                        <!-- User Management -->
-                        <div x-data="dropdown('users')" class="relative">
-                            <div @click="toggle('users')" x-data="tooltip" @mouseover="show = true"
-                                @mouseleave="show = false"
-                                class="flex justify-between text-gray-400 hover:text-gray-200 hover:bg-gray-800 items-center space-x-2 rounded-md p-2 cursor-pointer text-xs"
-                                :class="{
-                                    'justify-start': $store.sidebar.full,
-                                    'lg:justify-center': !$store.sidebar.full,
-                                    'text-gray-200 bg-gray-800': $store.sidebar.active == 'users',
-                                    'text-gray-400': $store.sidebar.active != 'users'
-                                }">
-                                <div class="relative flex items-center gap-2">
-                                    <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24"
-                                        stroke-width="2" stroke="currentColor" class="h-4 w-4">
-                                        <path stroke-linecap="round" stroke-linejoin="round"
-                                            d="M17.982 18.725A7.488 7.488 0 0 0 12 15.75a7.488 7.488 0 0 0-5.982 2.975m11.963 0a9 9 0 1 0-11.963 0m11.963 0A8.966 8.966 0 0 1 12 21a8.966 8.966 0 0 1-5.982-2.275M15 9.75a3 3 0 1 1-6 0 3 3 0 0 1 6 0Z" />
-                                    </svg>
-
-                                    <p x-cloak class="text-xs"
-                                        :class="!$store.sidebar.full ? (show ? visibleClass : 'lg:hidden') : ''">
-                                        User Management
-                                    </p>
-                                </div>
-
-                                <svg x-cloak :class="$store.sidebar.full ? '' : 'lg:hidden'"
-                                    xmlns="http://www.w3.org/2000/svg" class="h-4 w-4 size-6" viewBox="0 0 20 20"
-                                    stroke-width="1.5" fill="currentColor">
-                                    <path fill-rule="evenodd"
-                                        d="M5.293 7.293a1 1 0 011.414 0L10 10.586l3.293-3.293a1 1 0 111.414 1.414l-4 4a1 1 0 01-1.414 0l-4-4a1 1 0 010-1.414z"
-                                        clip-rule="evenodd" />
-                                </svg>
-                            </div>
-                            <div x-cloak x-show="open"                                :class="$store.sidebar.full ? expandedClass : shrinkedClass" class="text-gray-400 space-y-3">
-                                <a href="{{ route('admin.users') }}"
-                                    class="hover:text-gray-200 cursor-pointer text-xs">Users</a>
-                            </div>
-                        </div>
-                    @endcan
                 @endcan
                 {{-- general section end --}}
 
@@ -1011,6 +963,7 @@
 
                     <!-- Settings -->
                     <!-- Role and permissions -->
+                    @can('role.view')
                     <a href="{{ route('admin.roles.list') }}" x-data="tooltip" x-on:mouseover="show = true"
                         x-on:mouseleave="show = false"
                         class="relative flex items-center hover:text-gray-200 hover:bg-gray-800 space-x-2 rounded-md p-2 cursor-pointer justify-start text-gray-400 text-xs
@@ -1029,6 +982,7 @@
                             Permissions</p>
 
                     </a>
+                    @endcan
 
                     <!-- SMS Gateway -->
                     @can('settings.sms_gateway.view')
@@ -1111,64 +1065,25 @@
                     </a>
                     @endcan
                 @endcan
-                @can('section.ui_components.access')
-                    <!-- Ui elements -->
-                    <div class="mt-4 mb-1">
-                        <h2 class="text-gray-500 text-md font-semibold" :class="{ 'hidden': !$store.sidebar.full }"
-                            x-transition>Ui Elements</h2>
-                    </div>
-
-                    @can('module.ui_components.access')
-                        <!-- UI Elements -->
-                        <div x-data="dropdown('uicomponents')" class="relative">
-                            <!-- Dropdown head -->
-                            <div @click="toggle('uicomponents')" x-data="tooltip" x-on:mouseover="show = true"
-                                x-on:mouseleave="show = false"
-                                class="flex justify-between text-gray-400 hover:text-gray-200 hover:bg-gray-800 items-center space-x-2 rounded-md p-2 cursor-pointer text-xs"
-                                x-bind:class="{
-                                    'justify-start': $store.sidebar.full,
-                                    'lg:justify-center': !$store.sidebar
-                                        .full,
-                                    'text-gray-200 bg-gray-800': $store.sidebar.active == 'uielements',
-                                    'text-gray-400 ': $store
-                                        .sidebar.active != 'uielements'
-                                }">
-                                <div class="relative flex space-x-2 items-center">
-                                    <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none"
-                                        viewBox="0 0 24 24" stroke-width="2" stroke="currentColor">
-                                        <path stroke-linecap="round" stroke-linejoin="round"
-                                            d="M11.42 15.17 17.25 21A2.652 2.652 0 0 0 21 17.25l-5.877-5.877M11.42 15.17l2.496-3.03c.317-.384.74-.626 1.208-.766M11.42 15.17l-4.655 5.653a2.548 2.548 0 1 1-3.586-3.586l6.837-5.63m5.108-.233c.55-.164 1.163-.188 1.743-.14a4.5 4.5 0 0 0 4.486-6.336l-3.276 3.277a3.004 3.004 0 0 1-2.25-2.25l3.276-3.276a4.5 4.5 0 0 0-6.336 4.486c.091 1.076-.071 2.264-.904 2.95l-.102.085m-1.745 1.437L5.909 7.5H4.5L2.25 3.75l1.5-1.5L7.5 4.5v1.409l4.26 4.26m-1.745 1.437 1.745-1.437m6.615 8.206L15.75 15.75M4.867 19.125h.008v.008h-.008v-.008Z" />
-                                    </svg>
-
-                                    <h1 x-cloak class="text-xs"
-                                        x-bind:class="!$store.sidebar.full && show ? visibleClass : '' || !$store.sidebar.full && !
-                                            show ?
-                                            'lg:hidden' : ''">
-                                        Ui Components</h1>
-                                </div>
-                                <svg x-cloak x-bind:class="$store.sidebar.full ? '' : 'lg:hidden'"
-                                    xmlns="http://www.w3.org/2000/svg" class="h-4 w-4 size-6" viewBox="0 0 20 20"
-                                    stroke-width="1.5" fill="currentColor">
-                                    <path fill-rule="evenodd"
-                                        d="M5.293 7.293a1 1 0 011.414 0L10 10.586l3.293-3.293a1 1 0 111.414 1.414l-4 4a1 1 0 01-1.414 0l-4-4a1 1 0 010-1.414z"
-                                        clip-rule="evenodd" />
-                                </svg>
-                            </div>
-                            <div x-cloak x-show="open"                                :class="$store.sidebar.full ? expandedClass : shrinkedClass" class="text-gray-400 space-y-3">
-                                <a href="{{ route('admin.ui.layouts') }}"
-                                    class="hover:text-gray-200 cursor-pointer text-xs">Layouts</a>
-                            </div>
-
-                        </div>
-                    @endcan
-
-                @endcan
+                @endif
             </div>
 
         </div>
         <div>
 
             <hr class="border-gray-700 mt-4">
+            @if (count($panelAccess->for(auth()->user())) > 1)
+                <!-- Switch Panel: only for logins with several panels -->
+                <div class="px-2 pt-2">
+                    <a href="{{ route('panels.index') }}" title="Switch Panel"
+                        class="flex items-center gap-2 rounded-md border border-gray-700 px-3 py-2 text-xs text-gray-300 hover:bg-gray-800 hover:text-white"
+                        :class="{ 'lg:justify-center': !$store.sidebar.full }">
+                        <svg class="h-4 w-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8h15M15 4l4 4-4 4M20 16H5M9 12l-4 4 4 4"/></svg>
+                        <span class="min-w-0 flex-1 truncate" :class="{ 'lg:hidden': !$store.sidebar.full }">{{ config('panels.' . $panelAccess->current(auth()->user()) . '.name') }}</span>
+                        <span class="shrink-0 font-semibold text-white" :class="{ 'lg:hidden': !$store.sidebar.full }">Switch Panel</span>
+                    </a>
+                </div>
+            @endif
             <!-- Profile / Dropup -->
             <div x-data="{ openProfile: false }" class="relative px-2 py-2">
                 <div @click="openProfile = !openProfile"

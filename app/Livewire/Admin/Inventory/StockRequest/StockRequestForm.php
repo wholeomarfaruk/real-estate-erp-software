@@ -94,6 +94,7 @@ class StockRequestForm extends Component
         $this->request_no = app(StockRequestService::class)->generateRequestNo();
         $this->request_date = now()->toDateString();
         $this->priority = StockRequestPriority::NORMAL->value;
+        $this->source_store_id = $this->onlyStoreId(StoreType::OFFICE, accessibleOnly: false);
         $this->items[] = $this->blankItem();
     }
 

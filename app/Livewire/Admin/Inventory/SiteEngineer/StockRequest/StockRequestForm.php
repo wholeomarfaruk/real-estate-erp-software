@@ -102,6 +102,18 @@ class StockRequestForm extends Component
         $this->request_date = now()->toDateString();
         $this->priority = StockRequestPriority::NORMAL->value;
         $this->items[] = $this->blankItem();
+
+        $this->source_store_id = $this->onlyStoreId(StoreType::OFFICE, accessibleOnly: false);
+
+        // Stores offered here are always those of the engineer's own projects.
+        $ownStores = Store::query()->active()
+            ->whereHas('project.engineers', fn (Builder $query) => $query->where('users.id', auth()->id()))
+            ->limit(2)->get(['id', 'project_id']);
+
+        if ($ownStores->count() === 1) {
+            $this->requester_store_id = $ownStores->first()->id;
+            $this->project_id = $ownStores->first()->project_id;
+        }
     }
 
     public function updatedRequesterStoreId($storeId): void

@@ -23,6 +23,11 @@
             <a href="{{ route('admin.profiles.balances') }}" class="inline-flex h-10 items-center gap-2 rounded-lg border border-gray-200 bg-white px-3.5 text-sm font-medium text-gray-700 shadow-sm transition hover:bg-gray-50">
                 {!! $icon('bank') !!} Balances
             </a>
+            @can('profile.login.manage')
+                <a href="{{ route('admin.profiles.users') }}" class="inline-flex h-10 items-center gap-2 rounded-lg border border-gray-200 bg-white px-3.5 text-sm font-medium text-gray-700 shadow-sm transition hover:bg-gray-50">
+                    {!! $icon('key') !!} Login Users
+                </a>
+            @endcan
             @can('profile.type.manage')
                 <a href="{{ route('admin.profiles.types') }}" class="inline-flex h-10 items-center gap-2 rounded-lg border border-gray-200 bg-white px-3.5 text-sm font-medium text-gray-700 shadow-sm transition hover:bg-gray-50">
                     {!! $icon('settings') !!} Profile Types
@@ -173,7 +178,7 @@
                     </div>
                 </div>
                 <div class="flex items-center justify-between border-t border-gray-100 px-4 py-2.5">
-                    @if ($profile->user_id)
+                    @if ($profile->user)
                         <span class="inline-flex items-center gap-1.5 text-[11px] font-medium text-emerald-600">
                             <span class="h-1.5 w-1.5 rounded-full bg-emerald-500"></span> Login enabled
                         </span>

@@ -3,6 +3,7 @@
 namespace App\Livewire\Admin\Profiles;
 
 use App\Livewire\Admin\Profiles\Concerns\HasProfileForm;
+use App\Livewire\Admin\Profiles\Concerns\ManagesLoginUsers;
 use App\Models\Department;
 use App\Models\Designation;
 use App\Models\Employee;
@@ -12,6 +13,7 @@ use App\Models\MasterProfileRole;
 use App\Models\Panel;
 use App\Models\ProfileType;
 use App\Models\User;
+use App\Services\Panels\PanelAccess;
 use App\Services\Profiles\MasterProfileService;
 use Illuminate\Contracts\View\View;
 use Illuminate\Support\Facades\DB;
@@ -19,11 +21,10 @@ use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Str;
 use Illuminate\Validation\Rule;
 use Livewire\Component;
-use Spatie\Permission\Models\Role;
 
 class ProfileShow extends Component
 {
-    use HasProfileForm;
+    use HasProfileForm, ManagesLoginUsers;
 
     public MasterProfile $profile;
 
@@ -55,6 +56,9 @@ class ProfileShow extends Component
     public string $login_user_search = '';
     public ?int $login_user_id = null;
     public ?string $newPassword = null;
+
+    // Edit existing login
+    public bool $showEditLoginModal = false;
 
 
     public function mount(MasterProfile $profile): void
@@ -367,34 +371,21 @@ class ProfileShow extends Component
         $this->login_email = (string) $this->profile->email;
         $this->login_password = Str::password(10, symbols: false);
         $this->login_role = $this->profile->roles()->with('type')->get()->pluck('type.login_role')->filter()->first() ?? '';
-        $this->login_panels = [];
+        $this->login_panels = app(PanelAccess::class)->defaultIdsFor($this->login_role);
         $this->login_user_search = '';
         $this->login_user_id = null;
         $this->showLoginModal = true;
     }
 
+    /** The panels follow the role until someone ticks others. */
+    public function updatedLoginRole(): void
+    {
+        $this->login_panels = app(PanelAccess::class)->defaultIdsFor($this->login_role);
+    }
+
     public function generatePassword(): void
     {
         $this->login_password = Str::password(10, symbols: false);
-    }
-
-    /** Roles only a superadmin may grant or manage. */
-    protected const PROTECTED_ROLES = ['superadmin', 'admin'];
-
-    /** Role names the current user may assign to a profile login. */
-    protected function assignableRoles()
-    {
-        $roles = Role::orderBy('name')->pluck('name');
-
-        return auth()->user()?->hasRole('superadmin')
-            ? $roles
-            : $roles->reject(fn ($r) => in_array($r, self::PROTECTED_ROLES, true))->values();
-    }
-
-    /** A non-superadmin may not take over (link / reset / re-role) a privileged account. */
-    protected function canManageUser(User $user): bool
-    {
-        return auth()->user()?->hasRole('superadmin') || ! $user->hasAnyRole(self::PROTECTED_ROLES);
     }
 
     public function saveLogin(MasterProfileService $service): void
@@ -427,7 +418,8 @@ class ProfileShow extends Component
                 'login_role'     => ['nullable', Rule::in($this->assignableRoles()->all())],
                 'login_panels'   => ['array'],
                 'login_panels.*' => ['integer', 'exists:panels,id'],
-            ], [], ['login_email' => 'email', 'login_password' => 'password', 'login_role' => 'role']);
+            ], $this->trashedLoginMatch() ? ['login_email.unique' => 'A deleted user already has this email. Restore that user, or use another email.'] : [],
+                ['login_email' => 'email', 'login_password' => 'password', 'login_role' => 'role']);
 
             $service->createLogin($this->profile, mb_strtolower($this->login_email), $this->login_password, $this->login_role ?: null, $this->login_panels);
             if (! $this->profile->email) {
@@ -438,6 +430,103 @@ class ProfileShow extends Component
         $this->profile->refresh();
         $this->showLoginModal = false;
         $this->dispatch('toast', type: 'success', message: 'Login account ready');
+    }
+
+    /** Deleted user that holds the email typed in the login form. */
+    protected function trashedLoginMatch(): ?User
+    {
+        $email = mb_strtolower(trim($this->login_email));
+
+        return $email === '' ? null : User::onlyTrashed()->where('email', $email)->first();
+    }
+
+    /** Bring back the deleted user with the typed email and make it this profile's login. */
+    public function restoreMatchedLogin(MasterProfileService $service): void
+    {
+        $this->authorizeTo('profile.login.manage');
+        $this->resetValidation();
+        $user = $this->trashedLoginMatch();
+        abort_unless($user, 404);
+
+        if ($this->profile->fresh()->user_id) {
+            $this->addError('login_email', 'This profile already has a login. Unlink it first.');
+            return;
+        }
+        if (! $service->userIsFree($user->id, $this->profile->id)) {
+            $this->addError('login_email', 'That deleted user belongs to another profile. Restore it from there.');
+            return;
+        }
+
+        if ($this->restoreTrashedUser($user)) {
+            $service->attachUser($this->profile, $user);
+            $this->profile->refresh();
+            $this->showLoginModal = false;
+        }
+    }
+
+    public function openEditLoginModal(): void
+    {
+        $user = $this->manageableLogin();
+        $this->resetValidation();
+        $this->login_email = $user->email;
+        $this->login_password = '';
+        $this->login_panels = $user->panels()->pluck('panels.id')->map(fn ($id) => (string) $id)->all();
+        $this->showEditLoginModal = true;
+    }
+
+    public function updateLogin(): void
+    {
+        $user = $this->manageableLogin();
+        $this->validate([
+            'login_email'    => ['required', 'email', 'max:150', Rule::unique('users', 'email')->ignore($user->id)],
+            'login_password' => ['nullable', 'string', 'min:8'],
+            'login_panels'   => ['array'],
+            'login_panels.*' => ['integer', 'exists:panels,id'],
+        ], [], ['login_email' => 'email', 'login_password' => 'password']);
+
+        DB::transaction(function () use ($user) {
+            $user->update(['email' => mb_strtolower($this->login_email)]
+                + ($this->login_password !== '' ? ['password' => Hash::make($this->login_password)] : []));
+            $user->panels()->sync($this->login_panels);
+        });
+
+        $this->login_password = '';
+        $this->newPassword = null;
+        $this->showEditLoginModal = false;
+        $this->dispatch('toast', type: 'success', message: 'Login updated');
+    }
+
+    protected function manageableLogin(): User
+    {
+        $this->authorizeTo('profile.login.manage');
+        $user = $this->profile->user;
+        abort_unless($user, 404);
+        abort_unless($this->canManageUser($user), 403, 'Only a superadmin can manage an admin account.');
+
+        return $user;
+    }
+
+    public function deleteLogin(): void
+    {
+        $user = $this->manageableLogin();
+        if ($this->trashUser($user)) {
+            $this->newPassword = null;
+            $this->profile->refresh();
+        }
+    }
+
+    public function restoreLogin(): void
+    {
+        $this->authorizeTo('profile.login.manage');
+        $this->restoreTrashedUser(User::onlyTrashed()->findOrFail($this->profile->user_id));
+        $this->profile->refresh();
+    }
+
+    public function forceDeleteLogin(): void
+    {
+        $this->authorizeTo('profile.login.manage');
+        $this->destroyTrashedUser(User::onlyTrashed()->findOrFail($this->profile->user_id));
+        $this->profile->refresh();
     }
 
     public function resetLoginPassword(): void
@@ -513,6 +602,11 @@ class ProfileShow extends Component
             'linkResults'  => $roleType?->module && $this->role_mode === 'link' ? $service->searchModuleRecords($roleType, trim($this->role_search)) : collect(),
             'spatieRoles'  => $this->assignableRoles(),
             'canManageUser' => $this->profile->user ? $this->canManageUser($this->profile->user) : true,
+            'canDeleteUser' => $this->profile->user ? $this->canDeleteUser($this->profile->user) : false,
+            'trashedUser'  => $trashedUser = $this->profile->user_id && ! $this->profile->user ? User::onlyTrashed()->find($this->profile->user_id) : null,
+            'canRestoreUser' => $trashedUser && auth()->user()->can('profile.login.manage') && auth()->user()->can('user.delete') && $this->canManageUser($trashedUser),
+            'canDestroyUser' => $trashedUser && $this->canDeleteUser($trashedUser),
+            'trashedMatch' => $this->showLoginModal && $this->login_mode === 'create' && auth()->user()->can('user.delete') ? $this->trashedLoginMatch() : null,
             'panels'       => Panel::orderBy('name')->get(['id', 'name']),
             'userResults'  => $this->showLoginModal && $this->login_mode === 'link'
                 ? User::query()

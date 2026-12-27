@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\PanelController;
 use Illuminate\Support\Facades\Route;
 
 Route::get('/', fn () => redirect()->route('login'))->name('home');
@@ -9,9 +10,9 @@ Route::middleware([
     config('jetstream.auth_session'),
     'verified',
 ])->group(function () {
-    Route::get('/dashboard', function () {
-        return redirect()->route('admin.dashboard');
-    })->name('dashboard');
+    Route::get('/dashboard', [PanelController::class, 'home'])->name('dashboard');
+    Route::get('/panels', [PanelController::class, 'index'])->name('panels.index');
+    Route::post('/panels/{panel}', [PanelController::class, 'enter'])->name('panels.enter');
 });
 Route::get('/projects/properties', function () {
     return "test";

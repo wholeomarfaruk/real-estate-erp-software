@@ -6,6 +6,7 @@ use Livewire\Component;
 use App\Models\Property;
 use App\Models\PropertyUnit;
 use App\Models\PropertyFloor;
+use App\Models\UnitType;
 use Illuminate\Contracts\View\View;
 use Illuminate\Validation\Rule;
 
@@ -16,22 +17,20 @@ class UnitForm extends Component
     public ?int $unitId = null;
     public bool $editMode = false;
 
-    public $unit_number = '';
-    public $unit_name = '';
-    public $unit_type = '';
+    public $property_floor_id = null;
+    public $code = '';
+    public $type = '';
+    public $status = 'available';
     public $purpose = '';
     public $down_payment_percentage = null;
     public $deposit_amount = null;
-    public $size_sqft = null;
-    public $sell_price = null;
-    public $rent_amount = null;
-    public $bedrooms = null;
-    public $bathrooms = null;
-    public $balcony = null;
+    public $area = null;
+    public $price = null;
+    public $rate_per_sqft = null;
+    public $service_charge = null;
+    public $utility_charge = null;
     public $facing = '';
-    public $availability_status = 'available';
     public $notes = null;
-    public $property_floor_id = null;
 
     public function mount(Property $property, ?PropertyUnit $unit = null): void
     {
@@ -48,20 +47,18 @@ class UnitForm extends Component
             $this->unitRecord = $unit;
             $this->unitId = $unit->id;
             $this->property_floor_id = $unit->property_floor_id;
-            $this->unit_number = $unit->unit_number;
-            $this->unit_name = $unit->unit_name ?? '';
-            $this->unit_type = $unit->unit_type ?? '';
+            $this->code = $unit->effective_code;
+            $this->type = $unit->effective_type;
+            $this->status = $unit->effective_status;
             $this->purpose = $unit->purpose ?? '';
             $this->down_payment_percentage = $unit->down_payment_percentage;
             $this->deposit_amount = $unit->deposit_amount;
-            $this->size_sqft = $unit->size_sqft;
-            $this->sell_price = $unit->sell_price;
-            $this->rent_amount = $unit->rent_amount;
-            $this->bedrooms = $unit->bedrooms;
-            $this->bathrooms = $unit->bathrooms;
-            $this->balcony = $unit->balcony;
-            $this->facing = $unit->facing;
-            $this->availability_status = $unit->availability_status ?? 'available';
+            $this->area = $unit->effective_area ?: null;
+            $this->price = $unit->effective_price ?: null;
+            $this->rate_per_sqft = (float) $unit->rate_per_sqft ?: null;
+            $this->service_charge = (float) $unit->service_charge ?: null;
+            $this->utility_charge = (float) $unit->utility_charge ?: null;
+            $this->facing = $unit->facing ?? '';
             $this->notes = $unit->notes;
 
             return;
@@ -73,21 +70,19 @@ class UnitForm extends Component
     public function rules(): array
     {
         return [
-            'property_floor_id' => ['nullable', 'integer', 'exists:property_floors,id'],
-            'unit_number' => ['required', 'string', 'max:50'],
-            'unit_name' => ['nullable', 'string', 'max:255'],
-            'unit_type' => ['nullable', 'string', 'max:100'],
-            'purpose' => ['nullable', Rule::in(['sell', 'rent', ''])],
+            'property_floor_id' => ['required', 'integer', Rule::exists('property_floors', 'id')->where('property_id', $this->property->id)],
+            'code' => ['required', 'string', 'max:30'],
+            'type' => ['required', 'exists:unit_types,slug'],
+            'status' => ['required', Rule::in(['available', 'booked', 'sold', 'rented'])],
+            'purpose' => ['nullable', Rule::in(['sell', 'rent'])],
             'down_payment_percentage' => ['nullable', 'numeric', 'min:0', 'max:100'],
             'deposit_amount' => ['nullable', 'numeric', 'min:0'],
-            'size_sqft' => ['nullable', 'numeric', 'min:0'],
-            'sell_price' => ['nullable', 'numeric', 'min:0'],
-            'rent_amount' => ['nullable', 'numeric', 'min:0'],
-            'bedrooms' => ['nullable', 'integer', 'min:0'],
-            'bathrooms' => ['nullable', 'integer', 'min:0'],
-            'balcony' => ['nullable', 'integer', 'min:0'],
+            'area' => ['nullable', 'numeric', 'min:0'],
+            'price' => ['nullable', 'numeric', 'min:0'],
+            'rate_per_sqft' => ['nullable', 'numeric', 'min:0'],
+            'service_charge' => ['nullable', 'numeric', 'min:0'],
+            'utility_charge' => ['nullable', 'numeric', 'min:0'],
             'facing' => ['nullable', 'string', 'max:50'],
-            'availability_status' => ['required', Rule::in(['available','sold','booked','reserved','handover'])],
             'notes' => ['nullable', 'string'],
         ];
     }
@@ -101,12 +96,20 @@ class UnitForm extends Component
         }
 
         $validated = $this->validate();
-        $data = array_merge($validated, ['property_id' => $this->property->id, 'property_floor_id' => $this->property_floor_id]);
+        // Cleared fields arrive as ''; money columns need 0 and the rest null.
+        $data = array_map(fn ($value) => $value === '' ? null : $value, $validated);
+        foreach (['price', 'rate_per_sqft', 'service_charge', 'utility_charge'] as $money) {
+            $data[$money] ??= 0;
+        }
+        $data['down_payment_percentage'] = $this->purpose === 'sell' ? $data['down_payment_percentage'] : null;
+        $data['deposit_amount'] = $this->purpose === 'rent' ? $data['deposit_amount'] : null;
+        $data['property_id'] = $this->property->id;
 
         if ($this->editMode && $this->unitRecord) {
             $this->unitRecord->update($data);
             $this->dispatch('toast', ['type' => 'success', 'message' => 'Unit updated successfully.']);
         } else {
+            $data['sort_order'] = (int) PropertyUnit::where('property_floor_id', $data['property_floor_id'])->max('sort_order') + 1;
             PropertyUnit::create($data);
             $this->dispatch('toast', ['type' => 'success', 'message' => 'Unit created successfully.']);
         }
@@ -118,7 +121,8 @@ class UnitForm extends Component
     {
         return view('livewire.admin.properties.unit-form', [
             'property' => $this->property,
-            'floors' => PropertyFloor::where('property_id', $this->property->id)->orderBy('floor_number')->get(),
+            'floors' => PropertyFloor::where('property_id', $this->property->id)->orderBy('sort_order')->orderBy('id')->get(),
+            'types' => UnitType::orderBy('name')->get(['slug', 'name']),
         ])->layout('layouts.admin.admin');
     }
 

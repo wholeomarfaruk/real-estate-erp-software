@@ -68,6 +68,7 @@ class Products extends Component
 
     public function saveProduct(): void
     {
+        abort_unless(auth()->user()?->can('inventory.product.' . ($this->editingId ? 'update' : 'create')), 403);
         $data = $this->validate($this->productRules());
       
         Product::updateOrCreate(
@@ -82,6 +83,7 @@ class Products extends Component
 
     public function deleteProduct(int $id): void
     {
+        abort_unless(auth()->user()?->can('inventory.product.delete'), 403);
         $product = Product::find($id);
         if (!$product) {
             return;
@@ -105,18 +107,19 @@ class Products extends Component
 
     protected function resetProductForm(): void
     {
-        $this->reset(['name', 'category_id', 'brand_id', 'unit', 'description', 'editingId']);
+        $this->reset(['name', 'category_id', 'brand_id', 'unit', 'description', 'image_id', 'editingId']);
     }
     public function saveCategory(): void
     {
-        $data = $this->validate([
+        abort_unless(auth()->user()?->can('inventory.product_category.create'), 403);
+        $this->validate([
             'categoryName' => 'required|string|max:255',
             'categoryParentId' => 'nullable|exists:product_categories,id',
         ]);
-        $slug = Str::slug($this->brandName);
-            if(ProductBrand::where('slug', $slug)->exists()){
-                $data['slug'] = $slug . '-' . Str::random(5);
-            }
+        $slug = Str::slug($this->categoryName);
+        if ($slug === '' || ProductCategory::where('slug', $slug)->exists()) {
+            $slug = ltrim($slug . '-' . Str::lower(Str::random(5)), '-');
+        }
 
         ProductCategory::create(
             [
@@ -133,14 +136,15 @@ class Products extends Component
     }
         public function saveBrand(): void
         {
-            $data = $this->validate([
+            abort_unless(auth()->user()?->can('inventory.product.create'), 403);
+            $this->validate([
                 'brandName' => 'required|string|max:255',
                 'brandDescription' => 'nullable|string',
                 'brandImageId' => 'nullable|exists:files,id',
             ]);
             $slug = Str::slug($this->brandName);
-            if(ProductBrand::where('slug', $slug)->exists()){
-                $data['slug'] = $slug . '-' . Str::random(5);
+            if ($slug === '' || ProductBrand::where('slug', $slug)->exists()) {
+                $slug = ltrim($slug . '-' . Str::lower(Str::random(5)), '-');
             }
     
             ProductBrand::create(
@@ -159,13 +163,15 @@ class Products extends Component
         }
         public function saveUnit(): void
         {
-            $data = $this->validate([
+            abort_unless(auth()->user()?->can('inventory.product_unit.create'), 403);
+            $this->unitName = Str::slug((string) $this->unitName);
+            $this->validate([
                 'unitName' => 'required|string|max:255|unique:product_units,name',
             ]);
     
             ProductUnit::create(
                 [
-                    'name' =>Str::slug($this->unitName),
+                    'name' => $this->unitName,
                 ]
             );
     

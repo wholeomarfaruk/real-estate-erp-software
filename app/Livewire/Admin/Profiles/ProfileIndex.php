@@ -128,15 +128,15 @@ class ProfileIndex extends Component
             })
             ->when($this->typeFilter !== '', fn ($q) => $q->whereHas('roles.type', fn ($t) => $t->where('slug', $this->typeFilter)))
             ->when($this->statusFilter !== '', fn ($q) => $q->where('status', $this->statusFilter))
-            ->when($this->loginFilter === 'yes', fn ($q) => $q->whereNotNull('user_id'))
-            ->when($this->loginFilter === 'no', fn ($q) => $q->whereNull('user_id'))
+            ->when($this->loginFilter === 'yes', fn ($q) => $q->whereHas('user'))
+            ->when($this->loginFilter === 'no', fn ($q) => $q->whereDoesntHave('user'))
             ->latest('id')
             ->paginate(12);
 
         $stats = [
             'total'    => MasterProfile::count(),
             'active'   => MasterProfile::where('status', 'active')->count(),
-            'login'    => MasterProfile::whereNotNull('user_id')->count(),
+            'login'    => MasterProfile::whereHas('user')->count(),
             'multi'    => MasterProfile::has('roles', '>', 1)->count(),
             'unlinked' => $this->unlinkedCount(),
         ];

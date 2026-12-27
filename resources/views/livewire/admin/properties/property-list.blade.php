@@ -80,7 +80,7 @@
                                         </td>
                                         <td class="px-5 py-4">{{ $property->total_floors ?? '-' }}</td>
                                         <td class="px-5 py-4">{{ $property->units->count() }}</td>
-                                        <td class="px-5 py-4">{{ $property->units->where('availability_status','available')->count() }}</td>
+                                        <td class="px-5 py-4">{{ $property->units->where('status','available')->count() }}</td>
                                         <td class="px-5 py-4">
                                             <span class="inline-block px-2 py-1 text-xs font-medium rounded-full bg-gray-100 text-gray-800">{{ ucfirst($property->status) }}</span>
                                         </td>
@@ -126,7 +126,7 @@
                     <div>
                         <p><strong>Floors:</strong> {{ $selectedProperty->floors->count() }}</p>
                         <p><strong>Units:</strong> {{ $selectedProperty->units->count() }}</p>
-                        <p><strong>Available:</strong> {{ $selectedProperty->units->where('availability_status','available')->count() }}</p>
+                        <p><strong>Available:</strong> {{ $selectedProperty->units->where('status','available')->count() }}</p>
                     </div>
                 </div>
                 <div class="mt-4 text-right">

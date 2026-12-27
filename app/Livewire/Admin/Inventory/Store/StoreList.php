@@ -5,7 +5,9 @@ namespace App\Livewire\Admin\Inventory\Store;
 use App\Enums\Inventory\StoreType;
 use App\Models\Store;
 use Illuminate\Contracts\View\View;
+use App\Services\Inventory\ProjectStoreService;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\QueryException;
 use Illuminate\Support\Facades\DB;
 use Livewire\Component;
 use Livewire\WithPagination;
@@ -54,6 +56,12 @@ class StoreList extends Component
             return;
         }
 
+        if ($store->status && $blocker = $store->closingBlocker()) {
+            $this->dispatch('toast', ['type' => 'error', 'message' => $blocker]);
+
+            return;
+        }
+
         DB::transaction(function () use ($store): void {
             $store->update([
                 'status' => ! $store->status,
@@ -61,6 +69,16 @@ class StoreList extends Component
         });
 
         $this->dispatch('toast', ['type' => 'success', 'message' => 'Store status updated successfully.']);
+    }
+
+    /** Give every project without a store its own project store. */
+    public function createProjectStores(ProjectStoreService $service): void
+    {
+        abort_unless(auth()->user()?->can('inventory.store.create'), 403, 'Unauthorized action.');
+
+        $count = $service->createMissing();
+
+        $this->dispatch('toast', ['type' => 'success', 'message' => $count.' project store(s) created.']);
     }
 
     public function deleteStore(int $id): void
@@ -75,9 +93,16 @@ class StoreList extends Component
             return;
         }
 
-        DB::transaction(function () use ($store): void {
-            $store->delete();
-        });
+        try {
+            DB::transaction(function () use ($store): void {
+                $store->delete();
+            });
+        } catch (QueryException) {
+            // Foreign keys protect stores that have any stock or purchase record.
+            $this->dispatch('toast', ['type' => 'error', 'message' => 'This store has stock or purchase records and cannot be deleted. Deactivate it instead.']);
+
+            return;
+        }
 
         $this->dispatch('toast', ['type' => 'success', 'message' => 'Store deleted successfully.']);
     }
@@ -108,6 +133,7 @@ class StoreList extends Component
         return view('livewire.admin.inventory.store.store-list', [
             'stores' => $stores,
             'types' => StoreType::cases(),
+            'projectsWithoutStore' => app(ProjectStoreService::class)->missing()->count(),
         ])->layout('layouts.admin.admin');
     }
 

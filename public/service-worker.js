@@ -18,9 +18,12 @@ self.addEventListener('push', function (event) {
         vibrate: payload.vibrate,
     };
 
-    event.waitUntil(
-        self.registration.showNotification(payload.title, options)
-    );
+    event.waitUntil(Promise.all([
+        self.registration.showNotification(payload.title, options),
+        // Open pages refresh their bell at once instead of at the next poll.
+        clients.matchAll({ type: 'window', includeUncontrolled: true }).then((windowClients) =>
+            windowClients.forEach((client) => client.postMessage({ type: 'notification-received' }))),
+    ]));
 });
 
 self.addEventListener('notificationclick', function (event) {

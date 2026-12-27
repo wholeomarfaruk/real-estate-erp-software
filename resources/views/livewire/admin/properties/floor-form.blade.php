@@ -41,37 +41,33 @@
 
                     <x-slot name="form">
                         <div class="col-span-6 sm:col-span-3">
-                            <x-label for="floor_number" value="Floor Number" />
-                            <x-input wire:model="floor_number" id="floor_number" type="number" class="mt-1 block w-full" placeholder="e.g. 1" />
-                            <x-input-error for="floor_number" class="mt-2" />
+                            <x-label for="label" value="Floor Name *" />
+                            <x-input wire:model="label" id="label" type="text" class="mt-1 block w-full" placeholder="e.g. Ground Floor" />
+                            <x-input-error for="label" class="mt-2" />
                         </div>
 
                         <div class="col-span-6 sm:col-span-3">
-                            <x-label for="floor_name" value="Floor Name *" />
-                            <x-input wire:model="floor_name" id="floor_name" type="text" class="mt-1 block w-full" placeholder="Enter floor name" />
-                            <x-input-error for="floor_name" class="mt-2" />
+                            <x-label for="code" value="Code" />
+                            <x-input wire:model="code" id="code" type="text" class="mt-1 block w-full" maxlength="10" placeholder="e.g. G" />
+                            <x-input-error for="code" class="mt-2" />
                         </div>
 
                         <div class="col-span-6 sm:col-span-3">
-                            <x-label for="floor_type" value="Floor Type" />
-                            <x-input wire:model="floor_type" id="floor_type" type="text" class="mt-1 block w-full" placeholder="e.g. residential" />
-                            <x-input-error for="floor_type" class="mt-2" />
+                            <x-label for="sort_order" value="Position" />
+                            <x-input wire:model="sort_order" id="sort_order" type="number" class="mt-1 block w-full" min="0" placeholder="Lowest shows first" />
+                            <x-input-error for="sort_order" class="mt-2" />
                         </div>
 
                         <div class="col-span-6 sm:col-span-3">
-                            <x-label for="status" value="Status *" />
-                            <select wire:model="status" id="status" class="mt-1 block w-full rounded-md border-gray-300 shadow-sm">
-                                <option value="planned">Planned</option>
-                                <option value="ongoing">Ongoing</option>
-                                <option value="completed">Completed</option>
-                            </select>
-                            <x-input-error for="status" class="mt-2" />
+                            <x-label for="floor_area" value="Floor Area (sqft)" />
+                            <x-input wire:model="floor_area" id="floor_area" type="number" class="mt-1 block w-full" step="0.01" min="0" />
+                            <x-input-error for="floor_area" class="mt-2" />
                         </div>
 
                         <div class="col-span-6">
-                            <x-label for="notes" value="Notes" />
-                            <textarea wire:model="notes" id="notes" rows="3" class="mt-1 block w-full rounded-md border-gray-300 shadow-sm"></textarea>
-                            <x-input-error for="notes" class="mt-2" />
+                            <x-label for="remarks" value="Remarks" />
+                            <textarea wire:model="remarks" id="remarks" rows="3" class="mt-1 block w-full rounded-md border-gray-300 shadow-sm"></textarea>
+                            <x-input-error for="remarks" class="mt-2" />
                         </div>
                     </x-slot>
 

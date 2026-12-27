@@ -163,7 +163,7 @@ class PurchaseReturnForm extends Component
 
         $storeType = Store::query()->whereKey($storeId)->value('type');
         if ($storeType !== StoreType::OFFICE->value) {
-            $this->dispatch('toast', ['type' => 'error', 'message' => 'Purchase return is allowed only for office stores.']);
+            $this->dispatch('toast', ['type' => 'error', 'message' => 'Purchase return is allowed only for central stores.']);
         }
 
         if (! $this->stock_receive_id) {
@@ -271,9 +271,12 @@ class PurchaseReturnForm extends Component
             ->with(['supplier:id,name', 'store:id,name,code'])
             ->latest('order_date')
             ->latest('id')
-            ->when($this->supplier_id, fn (Builder $builder): Builder => $builder->where('supplier_id', $this->supplier_id))
-            ->when($this->store_id, fn (Builder $builder): Builder => $builder->where('store_id', $this->store_id))
-            ->when($this->purchase_order_id, fn (Builder $builder): Builder => $builder->orWhereKey($this->purchase_order_id));
+            // Grouped, so the already chosen order stays listed without skipping the store limit below.
+            ->where(fn (Builder $group): Builder => $group
+                ->where(fn (Builder $builder): Builder => $builder
+                    ->when($this->supplier_id, fn (Builder $q): Builder => $q->where('supplier_id', $this->supplier_id))
+                    ->when($this->store_id, fn (Builder $q): Builder => $q->where('store_id', $this->store_id)))
+                ->when($this->purchase_order_id, fn (Builder $q): Builder => $q->orWhere('id', $this->purchase_order_id)));
 
         if (! $this->canViewAllStores()) {
             $storeIds = $this->getAccessibleStoreIds();
@@ -317,7 +320,7 @@ class PurchaseReturnForm extends Component
 
         $store = Store::query()->findOrFail((int) $validated['store_id']);
         if ($store->type !== StoreType::OFFICE) {
-            throw new \DomainException('Purchase return is allowed only for office stores.');
+            throw new \DomainException('Purchase return is allowed only for central stores.');
         }
 
         $stockReceive = $this->resolveSelectedStockReceive(
@@ -420,8 +423,8 @@ class PurchaseReturnForm extends Component
     protected function messages(): array
     {
         return [
-            'store_id.required' => 'Please select an office store.',
-            'store_id.exists' => 'Selected store is invalid or not an office store.',
+            'store_id.required' => 'Please select a central store.',
+            'store_id.exists' => 'Selected store is invalid or not a central store.',
             'stock_receive_id.required' => 'Please select a linked stock receive document.',
         ];
     }
@@ -657,7 +660,7 @@ class PurchaseReturnForm extends Component
                 $builder->where('status', StockReceiveStatus::POSTED->value);
 
                 if ($this->stock_receive_id) {
-                    $builder->orWhereKey($this->stock_receive_id);
+                    $builder->orWhere('id', $this->stock_receive_id);
                 }
             })
             ->when($this->supplier_id, fn (Builder $builder): Builder => $builder->where('supplier_id', $this->supplier_id))

@@ -16,6 +16,7 @@ class DatabaseSeeder extends Seeder
             UnitTypeSeeder::class,
             ChartOfAccountsSeeder::class,
             AccountingEventSeeder::class,
+            StockAdjustmentAccountingSeeder::class,
             NumberSequenceSeeder::class,
             ExpenseTypesSeeder::class,
             FeatureSeeder::class,

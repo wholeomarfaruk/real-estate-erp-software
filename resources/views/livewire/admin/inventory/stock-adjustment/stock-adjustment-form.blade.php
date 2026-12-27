@@ -1,4 +1,4 @@
-<div x-data x-init="$store.pageName = { name: '{{ $editMode ? 'Edit Stock Adjustment' : 'Create Stock Adjustment' }}', slug: 'stock-adjustments' }">
+<div x-data x-init="$store.pageName = { name: '{{ $editMode ? 'Edit Stock Adjustment' : 'Create Stock Adjustment' }}', slug: 'stock-adjustments' }" class="inv-page">
     <div class="flex flex-wrap justify-between gap-6">
         <h1 class="text-gray-500 text-lg font-bold" x-cloak x-text="$store.pageName?.name ?? ''"></h1>
 
@@ -70,13 +70,24 @@
                         <option value="out">Adjustment Out</option>
                     </select>
                     <x-input-error for="adjustment_type" class="mt-1" />
+                    @if (! $isAdjustmentOut)
+                        <label class="mt-2 flex items-center gap-2 text-sm text-gray-700">
+                            <input type="checkbox" wire:model="is_opening" @disabled($isLocked) class="rounded border-gray-300 text-indigo-600">
+                            Opening balance (stock already in hand)
+                        </label>
+                    @endif
                 </div>
 
                 <div>
                     <label for="reason" class="text-sm font-medium text-gray-700">Reason</label>
-                    <input id="reason" type="text" wire:model="reason" @disabled($isLocked)
+                    <input id="reason" type="text" list="adjustment-reasons" wire:model="reason" @disabled($isLocked)
                         class="mt-1 h-11 w-full rounded-lg border border-gray-300 px-3 text-sm text-gray-800 focus:border-indigo-500 focus:outline-none disabled:bg-gray-50 disabled:text-gray-500"
                         placeholder="Damaged / found / audit mismatch">
+                    <datalist id="adjustment-reasons">
+                        <option value="Damaged"></option>
+                        <option value="Found"></option>
+                        <option value="Audit mismatch"></option>
+                    </datalist>
                     <x-input-error for="reason" class="mt-1" />
                 </div>
 
@@ -111,7 +122,7 @@
 
             <div class="mt-3 overflow-hidden rounded-xl border border-gray-200">
                 <div class="max-w-full overflow-x-auto">
-                    <table class="min-w-full">
+                    <table class="inv-cards inv-cards-form min-w-full">
                         <thead>
                             <tr class="border-b border-gray-100 bg-gray-50">
                                 <th class="px-4 py-3 text-left text-xs font-medium text-gray-500">Product *</th>
@@ -131,7 +142,7 @@
                                     $isInsufficient = $isAdjustmentOut && !empty($item['product_id']) && $availableQty < $requiredQty;
                                 @endphp
                                 <tr>
-                                    <td class="px-4 py-3 min-w-[260px]">
+                                    <td data-label="Product *" class="px-4 py-3 min-w-[260px]">
                                         <select wire:model="items.{{ $index }}.product_id" @disabled($isLocked)
                                             class="h-10 w-full rounded-lg border border-gray-300 px-3 text-sm text-gray-800 focus:border-indigo-500 focus:outline-none disabled:bg-gray-50 disabled:text-gray-500">
                                             <option value="">Select product</option>
@@ -142,13 +153,13 @@
                                         <x-input-error for="items.{{ $index }}.product_id" class="mt-1" />
                                     </td>
 
-                                    <td class="px-4 py-3 min-w-[140px]">
+                                    <td data-label="Qty *" class="px-4 py-3 min-w-[140px]">
                                         <input type="number" min="0.001" step="0.001" wire:model.live="items.{{ $index }}.quantity" @disabled($isLocked)
                                             class="h-10 w-full rounded-lg border border-gray-300 px-3 text-sm text-gray-800 focus:border-indigo-500 focus:outline-none disabled:bg-gray-50 disabled:text-gray-500">
                                         <x-input-error for="items.{{ $index }}.quantity" class="mt-1" />
                                     </td>
 
-                                    <td class="px-4 py-3 min-w-[150px]">
+                                    <td data-label="Available" class="px-4 py-3 min-w-[150px]">
                                         <div class="{{ $isInsufficient ? 'text-red-600' : 'text-gray-700' }} text-sm">
                                             {{ number_format($availableQty, 3) }}
                                         </div>
@@ -157,7 +168,7 @@
                                         @endif
                                     </td>
 
-                                    <td class="px-4 py-3 min-w-[140px]">
+                                    <td data-label="Unit Price" class="px-4 py-3 min-w-[140px]">
                                         <input type="number" min="0" step="0.01" wire:model.live="items.{{ $index }}.unit_price"
                                             @disabled($isLocked || $isAdjustmentOut)
                                             class="h-10 w-full rounded-lg border border-gray-300 px-3 text-sm text-gray-800 focus:border-indigo-500 focus:outline-none disabled:bg-gray-50 disabled:text-gray-500">
@@ -167,20 +178,20 @@
                                         @endif
                                     </td>
 
-                                    <td class="px-4 py-3 min-w-[140px]">
+                                    <td data-label="Total" class="px-4 py-3 min-w-[140px]">
                                         <input type="number" min="0" step="0.01" wire:model.live="items.{{ $index }}.total_price"
                                             @disabled($isLocked || $isAdjustmentOut)
                                             class="h-10 w-full rounded-lg border border-gray-300 px-3 text-sm text-gray-800 focus:border-indigo-500 focus:outline-none disabled:bg-gray-50 disabled:text-gray-500">
                                         <x-input-error for="items.{{ $index }}.total_price" class="mt-1" />
                                     </td>
 
-                                    <td class="px-4 py-3 min-w-[220px]">
+                                    <td data-label="Remarks" class="px-4 py-3 min-w-[220px]">
                                         <input type="text" wire:model="items.{{ $index }}.remarks" @disabled($isLocked)
                                             class="h-10 w-full rounded-lg border border-gray-300 px-3 text-sm text-gray-800 focus:border-indigo-500 focus:outline-none disabled:bg-gray-50 disabled:text-gray-500">
                                         <x-input-error for="items.{{ $index }}.remarks" class="mt-1" />
                                     </td>
 
-                                    <td class="px-4 py-3 text-right">
+                                    <td data-label="Action" class="px-4 py-3 text-right">
                                         @if (! $isLocked)
                                             <button type="button" wire:click="removeItem({{ $index }})"
                                                 class="inline-flex items-center rounded-lg border border-red-200 px-3 py-2 text-xs font-medium text-red-600 hover:bg-red-50">
@@ -202,7 +213,7 @@
                 </div>
             </div>
 
-            <div class="mt-6 flex flex-wrap items-center justify-end gap-3">
+            <div class="inv-form-bar mt-6 flex flex-wrap items-center justify-end gap-3">
                 <a href="{{ route('admin.inventory.stock-adjustments.index') }}" class="inline-flex items-center rounded-lg border border-gray-300 bg-white px-4 py-2 text-sm font-medium text-gray-700 transition hover:bg-gray-50">
                     Cancel
                 </a>

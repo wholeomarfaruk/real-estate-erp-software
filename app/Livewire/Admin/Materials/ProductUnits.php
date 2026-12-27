@@ -38,8 +38,8 @@ class ProductUnits extends Component
 
     public function save(): void
     {
-   
-        $data['name'] =$this->name;
+        abort_unless(auth()->user()?->can('inventory.product_unit.' . ($this->editingId ? 'update' : 'create')), 403);
+        $data = $this->validate(['name' => ['required', 'string', 'max:255', \Illuminate\Validation\Rule::unique('product_units', 'name')->ignore($this->editingId)]]);
 
         ProductUnit::updateOrCreate(
             ['id' => $this->editingId],
@@ -53,12 +53,14 @@ class ProductUnits extends Component
 
     public function delete(int $id): void
     {
+        abort_unless(auth()->user()?->can('inventory.product_unit.delete'), 403);
         $unit = ProductUnit::find($id);
         if (!$unit) {
             return;
         }
 
-        if ($unit->products()->exists()) {
+        // Products store the unit by name; older rows may use the id.
+        if ($unit->products()->exists() || \App\Models\Product::where('unit', $unit->name)->exists()) {
                     $this->dispatch('toast', ['type' => 'error', 'message' => 'Unit has products and cannot be removed.']);
             return;
         }

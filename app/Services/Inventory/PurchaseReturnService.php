@@ -255,7 +255,7 @@ class PurchaseReturnService
         }
 
         if (! $purchaseReturn->store || $purchaseReturn->store->type !== StoreType::OFFICE) {
-            throw new \DomainException('Purchase return is allowed only for office stores.');
+            throw new \DomainException('Purchase return is allowed only for central stores.');
         }
 
         if ($purchaseReturn->items->isEmpty()) {

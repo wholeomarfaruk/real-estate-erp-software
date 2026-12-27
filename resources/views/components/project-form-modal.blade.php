@@ -125,7 +125,7 @@
                 <div>
                     <x-label for="{{ $prefix }}_status" value="Status *" />
                     <select wire:model="{{ $prefix }}_status" id="{{ $prefix }}_status"
-                        class="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500 dark:border-gray-700 dark:bg-gray-900 dark:text-white/90">
+                        class="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500">
                         <option value="">Select Status</option>
                         @foreach(\App\Enums\Project\Status::cases() as $s)
                             <option value="{{ $s->value }}">{{ $s->label() }}</option>
@@ -144,7 +144,7 @@
                                     wire:model="{{ $prefix }}_project_type"
                                     value="{{ $type->value }}"
                                     class="rounded border-gray-300 text-indigo-600 shadow-sm focus:ring-indigo-500" />
-                                <span class="text-sm text-gray-700 dark:text-gray-300">{{ $type->label() }}</span>
+                                <span class="text-sm text-gray-700">{{ $type->label() }}</span>
                             </label>
                         @endforeach
                     </div>
@@ -211,10 +211,10 @@
                 <div>
                     <x-label for="{{ $prefix }}_chief_engineer_id" value="Chief Engineer" />
                     <select wire:model="{{ $prefix }}_chief_engineer_id" id="{{ $prefix }}_chief_engineer_id"
-                        class="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500 dark:border-gray-700 dark:bg-gray-900 dark:text-white/90">
+                        class="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500">
                         <option value="">— None —</option>
                         @foreach($engineers as $eng)
-                            <option value="{{ $eng->id }}">{{ $eng->name }}</option>
+                            <option value="{{ $eng->id }}">{{ $eng->name }}{{ $eng->roles->isNotEmpty() ? ' ('.$eng->roles->pluck('name')->join(', ').')' : '' }}</option>
                         @endforeach
                     </select>
                     <x-input-error for="{{ $prefix }}_chief_engineer_id" class="mt-1" />
@@ -224,20 +224,41 @@
                 <div>
                     <x-label for="{{ $prefix }}_site_engineer_id" value="Site Engineer" />
                     <select wire:model="{{ $prefix }}_site_engineer_id" id="{{ $prefix }}_site_engineer_id"
-                        class="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500 dark:border-gray-700 dark:bg-gray-900 dark:text-white/90">
+                        class="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500">
                         <option value="">— None —</option>
                         @foreach($engineers as $eng)
-                            <option value="{{ $eng->id }}">{{ $eng->name }}</option>
+                            <option value="{{ $eng->id }}">{{ $eng->name }}{{ $eng->roles->isNotEmpty() ? ' ('.$eng->roles->pluck('name')->join(', ').')' : '' }}</option>
                         @endforeach
                     </select>
                     <x-input-error for="{{ $prefix }}_site_engineer_id" class="mt-1" />
                 </div>
 
+                {{-- More site engineers --}}
+                @php
+                    $chosen = array_map('intval', $isEdit ? $this->edit_engineer_ids : $this->create_engineer_ids);
+                    $siteEngineers = $engineers->filter(fn ($eng) => $eng->roles->contains('name', 'engineer') || in_array($eng->id, $chosen, true));
+                @endphp
+                @if($siteEngineers->isNotEmpty())
+                <fieldset class="sm:col-span-2">
+                    <legend class="block text-sm font-medium text-gray-700">More site engineers</legend>
+                    <p class="mt-0.5 text-xs text-gray-500">Everyone ticked here, and the site engineer above, can send stock requests for this project.</p>
+                    <div class="mt-2 grid max-h-48 grid-cols-1 gap-x-4 overflow-y-auto rounded-md border border-gray-300 px-3 py-1 sm:grid-cols-2">
+                        @foreach($siteEngineers as $eng)
+                            <label wire:key="{{ $prefix }}-engineer-{{ $eng->id }}" x-show="$wire.{{ $prefix }}_site_engineer_id != {{ $eng->id }}" class="flex min-h-11 items-center gap-3 text-sm text-gray-700">
+                                <input type="checkbox" wire:model="{{ $prefix }}_engineer_ids" value="{{ $eng->id }}" class="h-5! w-5! flex-none rounded border-gray-300 text-indigo-600">
+                                {{ $eng->name }}
+                            </label>
+                        @endforeach
+                    </div>
+                    <x-input-error for="{{ $prefix }}_engineer_ids.*" class="mt-1" />
+                </fieldset>
+                @endif
+
                 {{-- Description --}}
                 <div class="sm:col-span-2">
                     <x-label for="{{ $prefix }}_description" value="Description" />
                     <textarea wire:model="{{ $prefix }}_description" id="{{ $prefix }}_description" rows="3"
-                        class="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500 dark:border-gray-700 dark:bg-gray-900 dark:text-white/90"
+                        class="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500"
                         placeholder="Project description (optional)"></textarea>
                     <x-input-error for="{{ $prefix }}_description" class="mt-1" />
                 </div>

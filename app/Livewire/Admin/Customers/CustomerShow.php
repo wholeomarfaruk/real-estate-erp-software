@@ -140,6 +140,12 @@ class CustomerShow extends Component
             return;
         }
 
+        if ($this->customer->user_id && ! $this->customer->user) {
+            $this->dispatch('toast', ['type' => 'error', 'message' => 'This customer\'s user was deleted. Restore it from Master Profiles → Login Users first.']);
+
+            return;
+        }
+
         try {
             DB::transaction(function () use ($channel) {
                 $user = $this->customer->user_id ? $this->customer->user : $this->createUserForCustomer();

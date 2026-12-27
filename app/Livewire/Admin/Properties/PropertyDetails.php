@@ -51,8 +51,8 @@ class PropertyDetails extends Component
             'stats' => [
                 'floors' => $this->property->floors->count(),
                 'units' => $this->property->units->count(),
-                'available_units' => $this->property->units->where('availability_status', 'available')->count(),
-                'sold_units' => $this->property->units->where('availability_status', 'sold')->count(),
+                'available_units' => $this->property->units->where('status', 'available')->count(),
+                'sold_units' => $this->property->units->where('status', 'sold')->count(),
             ],
         ])->layout('layouts.admin.admin');
     }

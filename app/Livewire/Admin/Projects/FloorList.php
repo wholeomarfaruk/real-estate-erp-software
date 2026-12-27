@@ -21,7 +21,7 @@ class FloorList extends Component
             abort(403, 'Unauthorized action.');
         }
 
-        $this->projects = Project::orderBy('name')->get();
+        $this->projects = Project::visibleTo(auth()->user())->orderBy('name')->get();
     }
 
     public function render()
@@ -31,15 +31,16 @@ class FloorList extends Component
         }
 
         $floors = Floor::query()
+            ->when(auth()->user()->seesOnlyOwnProjects(), fn ($query) => $query->whereHas('project', fn ($q) => $q->visibleTo(auth()->user())))
             ->when($this->selectedProject, function ($query) {
                 $query->where('project_id', $this->selectedProject);
             })
             ->when($this->search, function ($query) {
-                $query->where('floor_name', 'like', '%' . $this->search . '%')
+                $query->where(fn ($w) => $w->where('floor_name', 'like', '%' . $this->search . '%')
                     ->orWhere('floor_type', 'like', '%' . $this->search . '%')
                     ->orWhereHas('project', function ($q) {
                         $q->where('name', 'like', '%' . $this->search . '%');
-                    });
+                    }));
             })
             ->with('project')
             ->orderBy('created_at', 'desc')

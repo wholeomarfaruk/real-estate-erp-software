@@ -343,11 +343,13 @@ class StockRequestService
             }
 
             if (! in_array($lockedTransfer->status, [
+                TransferStatus::DRAFT,
                 TransferStatus::REQUESTED,
                 TransferStatus::APPROVED,
+                TransferStatus::IN_TRANSIT,
                 TransferStatus::COMPLETED,
             ], true)) {
-                throw new \DomainException('Only requested, approved, or completed transfer can be linked.');
+                throw new \DomainException('Cancelled transfer cannot be linked.');
             }
 
             if ((int) $lockedTransfer->receiver_store_id !== (int) $lockedRequest->requester_store_id) {
@@ -392,6 +394,25 @@ class StockRequestService
 
             $this->recalculateFulfillmentStatus($stockRequest, $userId);
         }
+    }
+
+    /**
+     * Quantity already on linked transfers that are not finished yet.
+     *
+     * @return array<int, float>
+     */
+    public function openTransferQtyByProduct(int $stockRequestId): array
+    {
+        return DB::table('stock_request_transfer_links as links')
+            ->join('transfer_transactions as transfers', 'transfers.id', '=', 'links.transfer_transaction_id')
+            ->join('transfer_items as items', 'items.transfer_transaction_id', '=', 'transfers.id')
+            ->where('links.stock_request_id', $stockRequestId)
+            ->whereNotIn('transfers.status', [TransferStatus::COMPLETED->value, TransferStatus::CANCELLED->value])
+            ->groupBy('items.product_id')
+            ->selectRaw('items.product_id, SUM(items.quantity) as open_qty')
+            ->pluck('open_qty', 'items.product_id')
+            ->map(fn ($qty): float => round((float) $qty, 3))
+            ->all();
     }
 
     /**

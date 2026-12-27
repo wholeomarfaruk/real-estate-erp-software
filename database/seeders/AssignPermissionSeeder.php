@@ -410,6 +410,7 @@ class AssignPermissionSeeder extends Seeder
                 'inventory.stock.transfer.update',
                 'inventory.stock.transfer.request',
                 'inventory.stock.transfer.approve',
+                'inventory.stock.transfer.dispatch',
                 'inventory.stock.transfer.complete',
                 'inventory.stock.transfer.delete',
 

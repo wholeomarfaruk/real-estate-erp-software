@@ -74,6 +74,15 @@ class Supplier extends Model
         return $this->hasMany(PurchaseInvoice::class);
     }
 
+    /** The supplier whose master profile uses this login. */
+    public static function forLogin(?int $userId): ?self
+    {
+        return $userId ? static::query()->whereIn('id', MasterProfileRole::query()
+            ->where('linkable_type', static::class)
+            ->whereHas('profile', fn (Builder $q) => $q->where('user_id', $userId))
+            ->select('linkable_id'))->first() : null;
+    }
+
     public function creator(): BelongsTo
     {
         return $this->belongsTo(User::class, 'created_by');

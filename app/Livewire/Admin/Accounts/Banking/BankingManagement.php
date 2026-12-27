@@ -108,6 +108,7 @@ class BankingManagement extends Component
     // ─── Create ───────────────────────────────────────────────────────────────
     public function openCreateModal(): void
     {
+        abort_unless(auth()->user()?->can('accounts.payment.create'), 403);
         $this->resetCreateForm();
         $this->showCreateModal = true;
     }
@@ -120,6 +121,7 @@ class BankingManagement extends Component
 
     public function createRequest(): void
     {
+        abort_unless(auth()->user()?->can('accounts.payment.create'), 403);
         $this->validate([
             'source_type'             => ['required', 'in:' . implode(',', $this->manualSourceTypes())],
             'amount'                  => ['required', 'numeric', 'min:0.001'],
@@ -156,6 +158,7 @@ class BankingManagement extends Component
     // ─── Status transitions ───────────────────────────────────────────────────
     public function approve(int $id): void
     {
+        abort_unless(auth()->user()?->can('accounts.payment.edit'), 403);
         $this->transition($id, 'pending', 'approved', [
             'approved_by' => Auth::id(),
             'approved_at' => now(),
@@ -164,6 +167,7 @@ class BankingManagement extends Component
 
     public function markCompleted(int $id): void
     {
+        abort_unless(auth()->user()?->can('accounts.payment.edit'), 403);
         $request = BankingPaymentRequest::where('id', $id)->where('status', 'approved')->first();
         if (! $request) {
             $this->dispatch('toast', ['type' => 'error', 'message' => 'Cannot perform this action.']);
@@ -189,6 +193,7 @@ class BankingManagement extends Component
 
     public function openRejectModal(int $id): void
     {
+        abort_unless(auth()->user()?->can('accounts.payment.edit'), 403);
         $this->rejectingId      = $id;
         $this->rejection_reason = '';
         $this->showRejectModal  = true;
@@ -202,6 +207,7 @@ class BankingManagement extends Component
 
     public function confirmReject(): void
     {
+        abort_unless(auth()->user()?->can('accounts.payment.edit'), 403);
         $this->validate([
             'rejection_reason' => ['required', 'string', 'min:5', 'max:500'],
         ]);

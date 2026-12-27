@@ -13,10 +13,12 @@
                 <div class="bg-white rounded-lg shadow-sm border border-gray-200 overflow-hidden sticky top-4">
                     <div class="bg-gray-50 border-b border-gray-200 px-4 py-3 flex items-center justify-between">
                         <h2 class="font-semibold text-sm text-gray-900">Features</h2>
+                        @can('accounts.chart.edit')
                         <button type="button" wire:click="$toggle('showAddFeature')"
                             class="text-xs font-medium text-indigo-600 hover:text-indigo-800">
                             {{ $showAddFeature ? 'Cancel' : '+ Add' }}
                         </button>
+                        @endcan
                     </div>
 
                     {{-- Add Feature form --}}
@@ -48,6 +50,7 @@
                                     @endunless
                                 </button>
                                 @unless ($feature->is_locked)
+                                    @can('accounts.chart.edit')
                                     <button type="button" wire:click="toggleFeatureActive({{ $feature->id }})"
                                         title="{{ $feature->is_active ? 'Deactivate' : 'Activate' }}"
                                         class="px-2 text-gray-400 hover:text-gray-600 opacity-0 group-hover:opacity-100 transition">
@@ -57,12 +60,15 @@
                                             &#9211;
                                         @endif
                                     </button>
+                                    @endcan
+                                    @can('accounts.chart.edit')
                                     <button type="button" wire:click="deleteFeature({{ $feature->id }})"
                                         wire:confirm="Delete this feature and its account mappings?"
                                         title="Delete"
                                         class="pr-3 pl-1 text-gray-400 hover:text-red-600 opacity-0 group-hover:opacity-100 transition">
                                         &times;
                                     </button>
+                                    @endcan
                                 @endunless
                             </div>
                         @empty
@@ -99,10 +105,12 @@
                                         class="px-4 py-2 border border-gray-300 rounded-lg text-gray-700 hover:bg-gray-50 font-medium transition">
                                         Cancel
                                     </button>
+                                    @can('accounts.chart.edit')
                                     <button type="button" wire:click="saveAll"
                                         class="px-6 py-2 bg-indigo-600 text-white rounded-lg hover:bg-indigo-700 font-medium transition shadow-md">
                                         Save Changes
                                     </button>
+                                    @endcan
                                 </div>
                             @else
                                 <div class="text-center py-12">

@@ -1,3 +1,4 @@
+import "./inventory-mobile.js";
 import "./stock-request-picker.js";
 // AlpineJs ==================================================
 // import Alpine from 'alpinejs'
@@ -374,58 +375,85 @@ function urlBase64ToUint8Array(base64String) {
     return Uint8Array.from([...rawData].map((c) => c.charCodeAt(0)));
 }
 
-async function registerWebPush() {
-    if (!("serviceWorker" in navigator) || !("PushManager" in window)) {
-        return;
-    }
+// Browser notifications are a choice per browser. Turning them off here is remembered,
+// so the next page load does not switch them on again.
+const PUSH_OFF_KEY = "browser-push-off";
 
-    const vapidKey = document
-        .querySelector('meta[name="vapid-public-key"]')
-        ?.getAttribute("content");
-    if (!vapidKey) {
-        return;
-    }
+const pushOff = {
+    get: () => { try { return localStorage.getItem(PUSH_OFF_KEY) === "1"; } catch { return false; } },
+    set: (off) => { try { off ? localStorage.setItem(PUSH_OFF_KEY, "1") : localStorage.removeItem(PUSH_OFF_KEY); } catch { /* private window */ } },
+};
 
-    try {
-        const registration = await navigator.serviceWorker.register(
-            "/service-worker.js",
-        );
+const pushSupported = () =>
+    "serviceWorker" in navigator && "PushManager" in window && "Notification" in window &&
+    !!document.querySelector('meta[name="vapid-public-key"]')?.content;
 
-        let subscription =
-            await registration.pushManager.getSubscription();
-
-        if (!subscription) {
-            if (Notification.permission === "default") {
-                const permission = await Notification.requestPermission();
-                if (permission !== "granted") {
-                    return;
-                }
-            } else if (Notification.permission !== "granted") {
-                return;
-            }
-
-            subscription = await registration.pushManager.subscribe({
-                userVisibleOnly: true,
-                applicationServerKey: urlBase64ToUint8Array(vapidKey),
-            });
-        }
-
-        await fetch("/admin/push-subscriptions", {
-            method: "POST",
-            headers: {
-                "Content-Type": "application/json",
-                "X-CSRF-TOKEN": document.querySelector(
-                    'meta[name="csrf-token"]',
-                ).content,
-            },
-            body: JSON.stringify(subscription.toJSON()),
-        });
-    } catch (e) {
-        console.error("WebPush registration failed:", e);
-    }
+async function pushRequest(method, path = "", body = null) {
+    const response = await fetch(`/admin/push-subscriptions${path}`, {
+        method,
+        headers: {
+            "Content-Type": "application/json",
+            Accept: "application/json",
+            "X-CSRF-TOKEN": document.querySelector('meta[name="csrf-token"]').content,
+        },
+        body: body ? JSON.stringify(body) : null,
+    });
+    const data = await response.json().catch(() => ({}));
+    if (!response.ok) throw new Error(data.message || "The server did not accept the request.");
+    return data;
 }
 
+async function subscribePush() {
+    await navigator.serviceWorker.register("/service-worker.js");
+    const registration = await navigator.serviceWorker.ready;
+    const subscription =
+        (await registration.pushManager.getSubscription()) ??
+        (await registration.pushManager.subscribe({
+            userVisibleOnly: true,
+            applicationServerKey: urlBase64ToUint8Array(document.querySelector('meta[name="vapid-public-key"]').content),
+        }));
+    await pushRequest("POST", "", subscription.toJSON());
+}
+
+window.browserPush = {
+    /** unsupported | blocked | off | on */
+    async state() {
+        if (!pushSupported()) return "unsupported";
+        if (Notification.permission === "denied") return "blocked";
+        if (Notification.permission !== "granted" || pushOff.get()) return "off";
+        const registration = await navigator.serviceWorker.getRegistration("/service-worker.js");
+        return (await registration?.pushManager.getSubscription()) ? "on" : "off";
+    },
+    /** Must be called from a click: browsers show the permission question only then. */
+    async enable() {
+        if (!pushSupported() || (await Notification.requestPermission()) !== "granted") return this.state();
+        await subscribePush();
+        pushOff.set(false);
+        return this.state();
+    },
+    async disable() {
+        pushOff.set(true);
+        const registration = await navigator.serviceWorker.getRegistration("/service-worker.js");
+        const subscription = await registration?.pushManager.getSubscription();
+        if (subscription) {
+            const { endpoint } = subscription;
+            await subscription.unsubscribe();
+            await pushRequest("DELETE", "", { endpoint });
+        }
+        return this.state();
+    },
+    test: () => pushRequest("POST", "/test"),
+};
+
+window.registerWebPush = () => window.browserPush.enable().catch((e) => console.error("WebPush registration failed:", e));
+
 document.addEventListener("DOMContentLoaded", () => {
-    registerWebPush();
+    // Already allowed earlier: keep this browser linked to the person who is logged in now.
+    if (pushSupported() && Notification.permission === "granted" && !pushOff.get()) {
+        subscribePush().catch((e) => console.error("WebPush registration failed:", e));
+    }
+    navigator.serviceWorker?.addEventListener("message", (event) => {
+        if (event.data?.type === "notification-received") window.Livewire?.dispatch("notification-received");
+    });
 });
 // WebPush==================================================END

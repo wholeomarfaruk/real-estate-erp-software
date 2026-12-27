@@ -14,8 +14,8 @@ class PanelSeeder extends Seeder
     {
         $panels= [
             ['id' => 1, 'name' => 'Admin', 'slug' => 'admin'],
-            ['id' => 2, 'name' => 'Engineers', 'slug' => 'engineers'],
-            ['id' => 3, 'name' => 'suppliers', 'slug' => 'suppliers'],
+            ['id' => 2, 'name' => 'Engineer', 'slug' => 'engineers'],
+            ['id' => 3, 'name' => 'Vendor', 'slug' => 'suppliers'],
             ['id' => 6, 'name' => 'Managing Director', 'slug' => 'managingdirector'],
             ['id' => 7, 'name' => 'Chairman', 'slug' => 'chairman'],
         ];

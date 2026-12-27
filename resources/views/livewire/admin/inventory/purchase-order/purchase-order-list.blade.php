@@ -1,4 +1,4 @@
-<div x-data x-init="$store.pageName = { name: 'Purchase Orders', slug: 'purchase-orders' }">
+<div x-data x-init="$store.pageName = { name: 'Purchase Orders', slug: 'purchase-orders' }" class="inv-page">
     <div class="flex flex-wrap justify-between gap-6">
         <h1 class="text-gray-500 text-lg font-bold" x-cloak x-text="$store.pageName?.name ?? ''"></h1>
 
@@ -17,7 +17,7 @@
         </nav>
     </div>
 
-    <div class="mt-4 grid grid-cols-1 gap-4 md:grid-cols-4">
+    <div class="inv-kpis mt-4 grid grid-cols-1 gap-4 md:grid-cols-4">
         <div class="rounded-2xl border border-gray-200 bg-white px-5 py-4">
             <p class="text-xs text-gray-500">Total Orders</p>
             <p class="mt-2 text-2xl font-semibold text-gray-800">{{ number_format($totalOrders) }}</p>
@@ -37,9 +37,9 @@
     </div>
 
     <div class="mt-4 rounded-2xl border border-gray-200 bg-white">
-        <div class="px-5 py-4 sm:px-6 sm:py-5">
-            <div class="grid grid-cols-1 gap-3 md:grid-cols-7">
-                <div class="md:col-span-2">
+        <div class="inv-filter-box px-5 py-4 sm:px-6 sm:py-5" x-data="invFilters">
+            <div class="inv-filters grid grid-cols-1 gap-3 md:grid-cols-7" :class="open && 'is-open'">
+                <div class="inv-search md:col-span-2">
                     <label for="search" class="sr-only">Search</label>
                     <input
                         id="search"
@@ -49,6 +49,10 @@
                         class="h-11 w-full rounded-lg border border-gray-300 px-4 text-sm text-gray-800 focus:border-indigo-500 focus:outline-none"
                     >
                 </div>
+                <button type="button" class="inv-filter-toggle" @click="open = !open" :aria-expanded="open">
+                    <span x-text="open ? 'Hide filters' : 'Filters'">Filters</span>
+                    <b x-cloak x-show="used" x-text="used"></b>
+                </button>
 
                 <div>
                     <label for="statusFilter" class="sr-only">Status</label>
@@ -91,8 +95,8 @@
                 </div>
 
                 <div class="grid grid-cols-2 gap-2">
-                    <input type="date" wire:model.live="dateFrom" class="h-11 w-full rounded-lg border border-gray-300 px-3 text-xs text-gray-800 focus:border-indigo-500 focus:outline-none flatpickr-only-date">
-                    <input type="date" wire:model.live="dateTo" class="h-11 w-full rounded-lg border border-gray-300 px-3 text-xs text-gray-800 focus:border-indigo-500 focus:outline-none flatpickr-only-date">
+                    <input type="date" wire:model.live="dateFrom" placeholder="From date" class="h-11 w-full rounded-lg border border-gray-300 px-3 text-xs text-gray-800 focus:border-indigo-500 focus:outline-none flatpickr-only-date">
+                    <input type="date" wire:model.live="dateTo" placeholder="To date" class="h-11 w-full rounded-lg border border-gray-300 px-3 text-xs text-gray-800 focus:border-indigo-500 focus:outline-none flatpickr-only-date">
                 </div>
             </div>
 
@@ -111,7 +115,7 @@
         <div class="border-t border-gray-100 p-5 sm:p-6">
             <div class="overflow-hidden rounded-xl border border-gray-200 bg-white">
                 <div class="max-w-full overflow-x-auto min-h-[55vh]">
-                    <table class="min-w-full">
+                    <table class="inv-cards min-w-full">
                         <thead>
                             <tr class="border-b border-gray-100">
                                 <th class="px-5 py-3 text-left text-xs font-medium text-gray-500">PO</th>
@@ -139,37 +143,37 @@
                                         : 'bg-zinc-100 text-zinc-700';
                                 @endphp
                                 <tr>
-                                    <td class="px-5 py-4">
+                                    <td data-label="PO" class="px-5 py-4">
                                         <p class="text-sm font-medium text-gray-800">{{ $order->po_no }}</p>
                                         <p class="text-xs text-gray-500">{{ optional($order->order_date)->format('d M, Y') }}</p>
                                         <p class="text-xs text-gray-500">Items: {{ $order->items_count }}</p>
                                     </td>
 
-                                    <td class="px-5 py-4 text-sm text-gray-700">
+                                    <td data-label="Store / Supplier" class="px-5 py-4 text-sm text-gray-700">
                                         <p class="font-medium">{{ $order->store?->name ?? 'N/A' }}</p>
                                         <p class="text-xs text-gray-500">{{ $order->supplier?->name ?? 'No supplier selected' }}</p>
                                     </td>
 
-                                    <td class="px-5 py-4">
+                                    <td data-label="Mode" class="px-5 py-4">
                                         <span class="inline-flex rounded-full px-2.5 py-1 text-xs font-medium {{ $modeClass }}">
                                             {{ $order->purchase_mode?->label() ?? 'N/A' }}
                                         </span>
                                     </td>
 
-                                    <td class="px-5 py-4 text-sm text-gray-700">
+                                    <td data-label="Amounts" class="px-5 py-4 text-sm text-gray-700">
                                         <p>Request: {{ number_format((float) $order->fund_request_amount, 2) }}</p>
                                         <p class="text-xs text-gray-500">Engineer Approved: {{ number_format((float) $order->engineer_approved_amount, 2) }}</p>
                                         <p class="text-xs text-gray-500">Approved: {{ number_format((float) $order->approved_amount, 2) }}</p>
                                         <p class="text-xs text-gray-500">Actual: {{ number_format((float) $order->actual_purchase_amount, 2) }}</p>
                                     </td>
 
-                                    <td class="px-5 py-4">
+                                    <td data-label="Status" class="px-5 py-4">
                                         <span class="inline-flex rounded-full px-2.5 py-1 text-xs font-medium {{ $statusClass }}">
                                             {{ $order->status?->label() ?? 'N/A' }}
                                         </span>
                                     </td>
 
-                                    <td class="px-5 py-4">
+                                    <td data-label="Actions" class="px-5 py-4">
                                         <div class="relative flex justify-end" x-data="{ open: false }">
                                             <button type="button" @click="open = !open" class="inline-flex h-9 w-9 items-center justify-center rounded-md border border-zinc-200 bg-white text-zinc-600 shadow-sm transition hover:bg-zinc-50 hover:text-zinc-900 focus:outline-none focus:ring-2 focus:ring-indigo-500">
                                                 <span class="sr-only">Open actions</span>
@@ -180,7 +184,7 @@
 
                                             <div x-show="open" @click.away="open = false" style="display: none;" x-transition class="absolute right-0 z-40 mt-10 w-56 origin-top-right rounded-md border border-zinc-200 bg-white p-1 shadow-lg">
                                                 @can('inventory.purchase_order.view')
-                                                    <a href="{{ route('admin.inventory.purchase-orders.view', $order) }}" class="flex items-center rounded-lg px-3 py-2 text-sm text-zinc-700 transition hover:bg-zinc-100">
+                                                    <a data-inv-view href="{{ route('admin.inventory.purchase-orders.view', $order) }}" class="flex items-center rounded-lg px-3 py-2 text-sm text-zinc-700 transition hover:bg-zinc-100">
                                                         View
                                                     </a>
                                                     <a href="{{ route('admin.inventory.purchase-orders.print', $order) }}" target="_blank" class="flex items-center rounded-lg px-3 py-2 text-sm text-zinc-700 transition hover:bg-zinc-100">

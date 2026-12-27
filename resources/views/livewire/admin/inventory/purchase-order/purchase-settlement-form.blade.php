@@ -1,4 +1,4 @@
-<div x-data x-init="$store.pageName = { name: 'Purchase Settlement', slug: 'purchase-orders-settlement' }">
+<div x-data x-init="$store.pageName = { name: 'Purchase Settlement', slug: 'purchase-orders-settlement' }" class="inv-page">
     <div class="flex flex-wrap justify-between gap-6">
         <h1 class="text-gray-500 text-lg font-bold">Purchase Order Settlement</h1>
 
@@ -65,7 +65,7 @@
                     <x-input-error for="remarks" class="mt-1" />
                 </div>
 
-                <div class="md:col-span-2 flex flex-wrap items-center justify-end gap-3">
+                <div class="inv-form-bar md:col-span-2 flex flex-wrap items-center justify-end gap-3">
                     <a href="{{ route('admin.inventory.purchase-orders.view', $purchaseOrder) }}" class="inline-flex items-center rounded-lg border border-gray-300 bg-white px-4 py-2 text-sm font-medium text-gray-700 transition hover:bg-gray-50">
                         Cancel
                     </a>

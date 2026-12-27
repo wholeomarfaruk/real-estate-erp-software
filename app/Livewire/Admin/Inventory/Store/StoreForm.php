@@ -78,6 +78,24 @@ class StoreForm extends Component
 
         $validated['status'] = (bool) $validated['status'];
 
+        if ($this->editMode && $this->storeRecord) {
+            $store = $this->storeRecord;
+
+            // Past stock movements were recorded under this type and project.
+            if (($store->type?->value !== $validated['type'] || (int) $store->project_id !== (int) $validated['project_id'])
+                && $store->stockMovements()->exists()) {
+                $this->addError('type', 'This store already has stock movements, so its type and project cannot change. Create a new store instead.');
+
+                return;
+            }
+
+            if ($store->status && ! $validated['status'] && $blocker = $store->closingBlocker()) {
+                $this->addError('status', $blocker);
+
+                return;
+            }
+        }
+
         DB::transaction(function () use ($validated): void {
             if ($this->editMode && $this->storeRecord) {
                 $this->storeRecord->update($validated);

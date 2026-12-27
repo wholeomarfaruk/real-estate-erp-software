@@ -11,6 +11,7 @@ use App\Models\StockConsumption;
 use App\Models\StockMovement;
 use App\Models\StockReceive;
 use App\Models\Store;
+use App\Models\TransferItem;
 use App\Models\TransferTransaction;
 use Illuminate\Contracts\View\View;
 use Illuminate\Database\Eloquent\Builder;
@@ -105,6 +106,12 @@ class InventoryDashboard extends Component
             'totalProjectStores' => (clone $storesQuery)->where('type', StoreType::PROJECT->value)->count(),
             'totalStockQty' => (float) ($totals->total_qty ?? 0),
             'totalStockValue' => (float) ($totals->total_value ?? 0),
+            'inTransitValue' => (float) TransferItem::query()
+                ->whereHas('transferTransaction', fn (Builder $query): Builder => $query->inTransit()
+                    ->when($storeIds !== null, fn (Builder $transfer): Builder => $transfer->where(fn (Builder $route): Builder => $route
+                        ->whereIn('sender_store_id', $storeIds)
+                        ->orWhereIn('receiver_store_id', $storeIds))))
+                ->sum('total_price'),
             'lowStockItemsCount' => $lowStockCount,
             'outOfStockItemsCount' => $outOfStockCount,
         ];

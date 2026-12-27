@@ -26,7 +26,12 @@ public function storeAdmin(Request $request)
     // Get FilePond chunk info
     $chunkIndex = (int) $request->input('filepond', 0); // current chunk index
     $totalChunks = (int) $request->input('filepond-total-chunks', 1); // total chunks
-    $fileName = $request->input('filepond-file-name', $upload->getClientOriginalName());
+    $fileName = basename(str_replace('\\', '/', (string) $request->input('filepond-file-name', $upload->getClientOriginalName())));
+
+    // Uploads are publicly served, so nothing a server or browser would run may be stored.
+    if (preg_match('/\.(php\d*|phtml|phar|pht|phps|cgi|pl|py|rb|sh|bat|cmd|exe|com|msi|vbs|js|mjs|html?|xhtml|shtml|svgz?|aspx?|jsp|htaccess)(\.|$)/i', $fileName . '.' . $upload->getClientOriginalExtension())) {
+        return response()->json(['message' => 'This file type is not allowed.'], 422);
+    }
 
     // Temporary folder for chunks
     $tempDir = storage_path('app/public/uploads/tmp/' . md5($fileName));
@@ -91,6 +96,7 @@ public function storeAdmin(Request $request)
         $file = File::find($fileId);
 
         if ($file) {
+            abort_unless($file->isDeletableBy($request->user()), 403);
 
             $item = FileItem::where('file_id', $file->id)->first();
 

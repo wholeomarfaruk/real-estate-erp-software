@@ -2,9 +2,11 @@
 
 namespace App\Livewire\Admin\Projects;
 
+use Illuminate\Support\Facades\DB;
 use Livewire\Component;
 use App\Livewire\Traits\WithMediaPicker;
 use App\Models\Project;
+use App\Services\Inventory\ProjectStoreService;
 use App\Models\User;
 use Livewire\WithPagination;
 
@@ -35,6 +37,7 @@ class ProjectList extends Component
     public $edit_image;
     public $edit_chief_engineer_id;
     public $edit_site_engineer_id;
+    public array $edit_engineer_ids = [];
 
     // ── Create project modal ────────────────────────────
     public bool $createModal = false;
@@ -53,6 +56,7 @@ class ProjectList extends Component
     public $create_image;
     public $create_chief_engineer_id;
     public $create_site_engineer_id;
+    public array $create_engineer_ids = [];
 
     public function mount()
     {
@@ -68,20 +72,23 @@ class ProjectList extends Component
         }
 
         $projects = Project::query()
+            ->visibleTo(auth()->user())
             ->when($this->search, function ($query) {
-                $query->where('name', 'like', '%' . $this->search . '%')
+                $query->where(fn ($w) => $w->where('name', 'like', '%' . $this->search . '%')
                     ->orWhere('code', 'like', '%' . $this->search . '%')
                     ->orWhere('project_type', 'like', '%' . $this->search . '%')
-                    ->orWhere('location', 'like', '%' . $this->search . '%');
+                    ->orWhere('location', 'like', '%' . $this->search . '%'));
             })
             ->with('user')
             ->orderBy('created_at', 'desc')
             ->paginate(15);
 
-        $engineers = User::assignableEmployees([
+        $engineers = User::assignableToProject([
                 $this->edit_chief_engineer_id,
                 $this->edit_site_engineer_id,
+                ...$this->edit_engineer_ids,
             ])
+            ->with('roles:id,name')
             ->orderBy('name')
             ->get(['id', 'name']);
 
@@ -91,7 +98,7 @@ class ProjectList extends Component
 
     public function openViewModal($id)
     {
-        $this->selectedProject = Project::with(['user', 'floors', 'units'])->find($id);
+        $this->selectedProject = Project::visibleTo(auth()->user())->with(['user', 'floors', 'units'])->find($id);
         $this->viewModal = true;
     }
 
@@ -111,7 +118,7 @@ class ProjectList extends Component
             'create_land_area', 'create_building_area', 'create_start_date',
             'create_end_date', 'create_handover_date', 'create_budget',
             'create_description', 'create_image', 'create_chief_engineer_id',
-            'create_site_engineer_id',
+            'create_site_engineer_id', 'create_engineer_ids',
         ]);
         $this->create_status = 'upcoming';
     }
@@ -136,32 +143,39 @@ class ProjectList extends Component
             'create_description'     => 'nullable|string|max:2000',
             'create_chief_engineer_id' => 'nullable|exists:users,id',
             'create_site_engineer_id'  => 'nullable|exists:users,id',
+            'create_engineer_ids'      => 'array',
+            'create_engineer_ids.*'    => 'integer|exists:users,id',
         ]);
 
-        Project::create([
-            'name'              => $this->create_name,
-            'code'              => $this->create_code,
-            'project_type'      => $this->create_project_type,
-            'status'            => $this->create_status,
-            'location'          => $this->create_location,
-            'land_area'         => $this->create_land_area,
-            'building_area'     => $this->create_building_area,
-            'start_date'        => $this->create_start_date,
-            'end_date'          => $this->create_end_date,
-            'handover_date'     => $this->create_handover_date ?: null,
-            'budget'            => $this->create_budget,
-            'description'       => $this->create_description,
-            'image'             => $this->create_image,
-            'chief_engineer_id' => $this->create_chief_engineer_id ?: null,
-            'site_engineer_id'  => $this->create_site_engineer_id ?: null,
-            'created_by'        => auth()->id(),
-        ]);
+        DB::transaction(function (): void {
+            $project = Project::create([
+                'name'              => $this->create_name,
+                'code'              => $this->create_code,
+                'project_type'      => $this->create_project_type,
+                'status'            => $this->create_status,
+                'location'          => $this->create_location,
+                'land_area'         => $this->create_land_area,
+                'building_area'     => $this->create_building_area,
+                'start_date'        => $this->create_start_date,
+                'end_date'          => $this->create_end_date,
+                'handover_date'     => $this->create_handover_date ?: null,
+                'budget'            => $this->create_budget,
+                'description'       => $this->create_description,
+                'image'             => $this->create_image,
+                'chief_engineer_id' => $this->create_chief_engineer_id ?: null,
+                'site_engineer_id'  => $this->create_site_engineer_id ?: null,
+                'created_by'        => auth()->id(),
+            ]);
+
+            $project->syncEngineers($this->create_engineer_ids);
+            app(ProjectStoreService::class)->ensureFor($project);
+        });
 
         $this->createModal = false;
         $this->resetPage();
         // dispatch close signal so Alpine @wire:end closes the modal
         $this->dispatch('close-create-modal');
-        $this->dispatch('toast', ['type' => 'success', 'message' => 'Project created successfully.']);
+        $this->dispatch('toast', ['type' => 'success', 'message' => 'Project created with its own store.']);
     }
 
     // ── Edit modal ────────────────────────────────────────
@@ -189,6 +203,7 @@ class ProjectList extends Component
         $this->edit_image             = $p->image;
         $this->edit_chief_engineer_id = $p->chief_engineer_id;
         $this->edit_site_engineer_id  = $p->site_engineer_id;
+        $this->edit_engineer_ids      = $p->otherEngineerIds();
         $this->resetValidation();
 
         // Signal Alpine to hide skeleton and show the form
@@ -216,6 +231,8 @@ class ProjectList extends Component
             'edit_description'     => 'nullable|string|max:2000',
             'edit_chief_engineer_id' => 'nullable|exists:users,id',
             'edit_site_engineer_id'  => 'nullable|exists:users,id',
+            'edit_engineer_ids'      => 'array',
+            'edit_engineer_ids.*'    => 'integer|exists:users,id',
         ]);
 
         $project = Project::findOrFail($this->editProjectId);
@@ -237,6 +254,7 @@ class ProjectList extends Component
             'chief_engineer_id' => $this->edit_chief_engineer_id ?: null,
             'site_engineer_id'  => $this->edit_site_engineer_id ?: null,
         ]);
+        $project->syncEngineers($this->edit_engineer_ids);
 
         $this->editProjectId = null;
         $this->editModal = false;

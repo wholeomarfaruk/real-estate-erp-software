@@ -297,9 +297,18 @@ return [
 
     'projects' => [
         'name' => 'Projects Reports',
-        'description' => 'Properties, units and project-level inventory listings.',
+        'description' => 'Project progress, sales, collections, properties and units.',
         'icon' => '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 21h18M5 21V7l8-4v18M19 21V11l-6-4"/></svg>',
         'reports' => [
+            'sales-collection' => [
+                'title' => 'Project Sales & Collection',
+                'description' => 'Project status, flats sold, collections and dues for today or any dates.',
+                'service' => App\Services\Reports\Projects\SalesCollectionService::class,
+                'component' => App\Livewire\Admin\Reports\Projects\SalesCollection::class,
+                'view' => 'livewire.admin.reports.projects.sales-collection',
+                'permission' => 'reports.finance.company-overview.view',
+            ],
+
             'project-list' => [
                 'title' => 'Project List',
                 'description' => 'All projects with type, location, area, budget, progress and counts.',

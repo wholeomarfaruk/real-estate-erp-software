@@ -324,7 +324,14 @@ class PropertyShow extends Component
     public function deleteUnit(int $unitId): void
     {
         abort_unless(auth()->user()?->can('property.edit'), 403);
-        PropertyUnit::findOrFail($unitId)->delete();
+        $unit = PropertyUnit::where('property_id', $this->property->id)->findOrFail($unitId);
+
+        if ($unit->hasSales()) {
+            $this->dispatch('toast', ['type' => 'error', 'message' => 'This unit has a sale and cannot be deleted.']);
+            return;
+        }
+
+        $unit->delete();
         $this->loadProperty();
         $this->dispatch('toast', ['type' => 'success', 'message' => 'Unit deleted.']);
     }

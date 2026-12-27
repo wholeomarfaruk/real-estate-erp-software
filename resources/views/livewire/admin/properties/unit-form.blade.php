@@ -13,35 +13,41 @@
                     <x-slot name="form">
                         {{-- Floor --}}
                         <div class="col-span-6 sm:col-span-3">
-                            <x-label for="property_floor_id" value="Floor" />
+                            <x-label for="property_floor_id" value="Floor *" />
                             <select wire:model="property_floor_id" id="property_floor_id" class="mt-1 block w-full rounded-md border-gray-300 shadow-sm">
                                 <option value="">Select Floor</option>
                                 @foreach($floors as $f)
-                                    <option value="{{ $f->id }}">{{ $f->floor_name }}</option>
+                                    <option value="{{ $f->id }}">{{ $f->label }}</option>
                                 @endforeach
                             </select>
                             <x-input-error for="property_floor_id" class="mt-2" />
                         </div>
 
-                        {{-- Unit Number --}}
                         <div class="col-span-6 sm:col-span-3">
-                            <x-label for="unit_number" value="Unit Number *" />
-                            <x-input wire:model="unit_number" id="unit_number" type="text" class="mt-1 block w-full" placeholder="e.g. 101" />
-                            <x-input-error for="unit_number" class="mt-2" />
+                            <x-label for="code" value="Unit Code *" />
+                            <x-input wire:model="code" id="code" type="text" class="mt-1 block w-full" maxlength="30" placeholder="e.g. A1" />
+                            <x-input-error for="code" class="mt-2" />
                         </div>
 
-                        {{-- Unit Name --}}
                         <div class="col-span-6 sm:col-span-3">
-                            <x-label for="unit_name" value="Unit Name" />
-                            <x-input wire:model="unit_name" id="unit_name" type="text" class="mt-1 block w-full" placeholder="Optional" />
-                            <x-input-error for="unit_name" class="mt-2" />
+                            <x-label for="type" value="Type *" />
+                            <select wire:model="type" id="type" class="mt-1 block w-full rounded-md border-gray-300 shadow-sm">
+                                <option value="">Select Type</option>
+                                @foreach($types as $t)
+                                    <option value="{{ $t->slug }}">{{ $t->name }}</option>
+                                @endforeach
+                            </select>
+                            <x-input-error for="type" class="mt-2" />
                         </div>
 
-                        {{-- Unit Type --}}
                         <div class="col-span-6 sm:col-span-3">
-                            <x-label for="unit_type" value="Type" />
-                            <x-input wire:model="unit_type" id="unit_type" type="text" class="mt-1 block w-full" />
-                            <x-input-error for="unit_type" class="mt-2" />
+                            <x-label for="status" value="Status *" />
+                            <select wire:model="status" id="status" class="mt-1 block w-full rounded-md border-gray-300 shadow-sm">
+                                @foreach(['available', 'booked', 'sold', 'rented'] as $option)
+                                    <option value="{{ $option }}">{{ ucfirst($option) }}</option>
+                                @endforeach
+                            </select>
+                            <x-input-error for="status" class="mt-2" />
                         </div>
 
                         {{-- Purpose --}}
@@ -69,25 +75,40 @@
                             </div>
                         </div>
 
-                        {{-- Size --}}
                         <div class="col-span-6 sm:col-span-3">
-                            <x-label for="size_sqft" value="Size (sqft)" />
-                            <x-input wire:model="size_sqft" id="size_sqft" type="number" step="0.01" class="mt-1 block w-full" />
-                            <x-input-error for="size_sqft" class="mt-2" />
+                            <x-label for="area" value="Size (sqft)" />
+                            <x-input wire:model="area" id="area" type="number" class="mt-1 block w-full" step="0.01" min="0" />
+                            <x-input-error for="area" class="mt-2" />
                         </div>
 
-                        {{-- Sell Price (always visible) --}}
                         <div class="col-span-6 sm:col-span-3">
-                            <x-label for="sell_price" value="Sell Price" />
-                            <x-input wire:model="sell_price" id="sell_price" type="number" step="0.01" class="mt-1 block w-full" />
-                            <x-input-error for="sell_price" class="mt-2" />
+                            <x-label for="price" value="Price (৳)" />
+                            <x-input wire:model="price" id="price" type="number" class="mt-1 block w-full" step="0.01" min="0" />
+                            <x-input-error for="price" class="mt-2" />
                         </div>
 
-                        {{-- Rent Amount (always visible) --}}
                         <div class="col-span-6 sm:col-span-3">
-                            <x-label for="rent_amount" value="Rent Amount" />
-                            <x-input wire:model="rent_amount" id="rent_amount" type="number" step="0.01" class="mt-1 block w-full" />
-                            <x-input-error for="rent_amount" class="mt-2" />
+                            <x-label for="rate_per_sqft" value="Rate per sqft (৳)" />
+                            <x-input wire:model="rate_per_sqft" id="rate_per_sqft" type="number" class="mt-1 block w-full" step="0.01" min="0" />
+                            <x-input-error for="rate_per_sqft" class="mt-2" />
+                        </div>
+
+                        <div class="col-span-6 sm:col-span-3">
+                            <x-label for="service_charge" value="Service Charge (৳)" />
+                            <x-input wire:model="service_charge" id="service_charge" type="number" class="mt-1 block w-full" step="0.01" min="0" />
+                            <x-input-error for="service_charge" class="mt-2" />
+                        </div>
+
+                        <div class="col-span-6 sm:col-span-3">
+                            <x-label for="utility_charge" value="Utility Charge (৳)" />
+                            <x-input wire:model="utility_charge" id="utility_charge" type="number" class="mt-1 block w-full" step="0.01" min="0" />
+                            <x-input-error for="utility_charge" class="mt-2" />
+                        </div>
+
+                        <div class="col-span-6 sm:col-span-3">
+                            <x-label for="facing" value="Facing" />
+                            <x-input wire:model="facing" id="facing" type="text" class="mt-1 block w-full" placeholder="e.g. South" />
+                            <x-input-error for="facing" class="mt-2" />
                         </div>
 
                         {{-- Notes --}}

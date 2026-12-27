@@ -1,4 +1,4 @@
-<div x-data x-init="$store.pageName = { name: '{{ $editMode ? 'Edit Store' : 'Create Store' }}', slug: 'stores' }">
+<div x-data x-init="$store.pageName = { name: '{{ $editMode ? 'Edit Store' : 'Create Store' }}', slug: 'stores' }" class="inv-page">
     <div class="flex flex-wrap justify-between gap-6">
         <h1 class="text-gray-500 text-lg font-bold" x-cloak x-text="$store.pageName?.name ?? ''"></h1>
 
@@ -67,7 +67,7 @@
 
                 <div class="col-span-6 sm:col-span-3" x-data="{ selectedType: @entangle('type').live }" x-show="selectedType === '{{ \App\Enums\Inventory\StoreType::OFFICE->value }}'" x-cloak>
                     <x-label value="Project" />
-                    <p class="mt-2 rounded-md bg-gray-50 px-3 py-2 text-sm text-gray-500">Office stores are not linked to any project.</p>
+                    <p class="mt-2 rounded-md bg-gray-50 px-3 py-2 text-sm text-gray-500">Central stores are not linked to any project.</p>
                 </div>
 
                 <div class="col-span-6 sm:col-span-3">

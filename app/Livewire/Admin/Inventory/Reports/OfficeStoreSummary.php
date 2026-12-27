@@ -7,9 +7,9 @@ use Illuminate\Database\Eloquent\Builder;
 
 class OfficeStoreSummary extends BaseBalanceReport
 {
-    protected string $pageTitle = 'Office Store Summary';
+    protected string $pageTitle = 'Central Store Summary';
 
-    protected string $pageDescription = 'Stock summary limited to office stores.';
+    protected string $pageDescription = 'Stock summary limited to central stores.';
 
     protected function applyReportSpecificFilters(Builder $query): Builder
     {

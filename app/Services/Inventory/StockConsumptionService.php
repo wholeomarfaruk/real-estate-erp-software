@@ -141,7 +141,7 @@ class StockConsumptionService
             }
 
             foreach ($locked->items as $item) {
-                $this->stockService->increaseBalance(
+                $balance = $this->stockService->increaseBalance(
                     storeId: (int) $locked->store_id,
                     productId: (int) $item->product_id,
                     quantity: (float) $item->quantity,
@@ -158,7 +158,7 @@ class StockConsumptionService
                     'quantity' => (float) $item->quantity,
                     'unit_price' => (float) $item->unit_price,
                     'total_price' => (float) $item->total_price,
-                    'balance_after' => 0,
+                    'balance_after' => (float) $balance->quantity,
                     'reference_type' => StockConsumption::class,
                     'reference_id' => (int) $locked->id,
                     'reference_no' => $locked->consumption_no,

@@ -92,6 +92,13 @@ class PropertyUnit extends Model
         return (float) ($this->area ?: $this->size_sqft ?? 0);
     }
 
+    /** Sales keep pointing at their unit, so a unit with any sale must stay. */
+    public function hasSales(): bool
+    {
+        return PropertySaleUnit::where('property_unit_id', $this->id)->exists()
+            || PropertySale::where('property_unit_id', $this->id)->exists();
+    }
+
     public function property(): BelongsTo
     {
         return $this->belongsTo(Property::class);

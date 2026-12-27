@@ -24,10 +24,10 @@
                         @foreach($property->floors as $floor)
                             <li class="flex items-center justify-between">
                                 <div>
-                                    <div class="text-sm font-medium">{{ $floor->floor_name }}</div>
+                                    <div class="text-sm font-medium">{{ $floor->label }}</div>
                                     <div class="text-xs text-gray-500">Units: {{ $floor->units->count() }}</div>
                                 </div>
-                                <div class="text-sm">Available: {{ $floor->units->where('availability_status','available')->count() }}</div>
+                                <div class="text-sm">Available: {{ $floor->units->where('status','available')->count() }}</div>
                             </li>
                         @endforeach
                     </ul>

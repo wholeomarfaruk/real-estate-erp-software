@@ -10,8 +10,8 @@ enum StoreType: string
     public function label(): string
     {
         return match ($this) {
-            self::OFFICE => 'Office',
-            self::PROJECT => 'Project',
+            self::OFFICE => 'Central Store (Head Office)',
+            self::PROJECT => 'Project Store',
         };
     }
 }

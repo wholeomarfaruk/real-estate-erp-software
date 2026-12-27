@@ -190,12 +190,39 @@
                         @endif
                         @if (auth()->user()->can('profile.login.manage') && $canManageUser)
                             <div class="flex flex-wrap gap-2 pt-1">
+                                <button type="button" wire:click="openEditLoginModal"
+                                    class="inline-flex h-8 items-center rounded-lg border border-gray-200 px-3 text-xs font-medium text-gray-600 hover:bg-gray-50">Edit login</button>
                                 <button type="button" wire:click="resetLoginPassword" wire:confirm="Generate a new password for {{ $user->email }}?"
                                     class="inline-flex h-8 items-center rounded-lg border border-gray-200 px-3 text-xs font-medium text-gray-600 hover:bg-gray-50">Reset password</button>
                                 <button type="button" wire:click="unlinkLogin" wire:confirm="Unlink this login from the profile? The user account stays active."
                                     class="inline-flex h-8 items-center rounded-lg border border-gray-200 px-3 text-xs font-medium text-gray-600 hover:border-red-200 hover:bg-red-50 hover:text-red-600">Unlink</button>
+                                @if ($canDeleteUser)
+                                    <button type="button" wire:click="deleteLogin" wire:confirm="Delete {{ $user->email }}? They can no longer sign in. The profile is kept and you can restore the user later."
+                                        class="inline-flex h-8 items-center rounded-lg border border-gray-200 px-3 text-xs font-medium text-gray-600 hover:border-red-200 hover:bg-red-50 hover:text-red-600">Delete user</button>
+                                @endif
                             </div>
                         @endif
+                    </div>
+                @elseif ($trashedUser)
+                    <div class="space-y-3 px-5 py-4 text-sm">
+                        <div class="rounded-lg border border-red-200 bg-red-50 px-3 py-2">
+                            <p class="font-medium text-red-700">User deleted</p>
+                            <p class="text-xs text-red-600">{{ $trashedUser->email }} · {{ $trashedUser->deleted_at->format('d M Y') }}</p>
+                        </div>
+                        <div class="flex flex-wrap gap-2">
+                            @if ($canRestoreUser)
+                                <button type="button" wire:click="restoreLogin"
+                                    class="inline-flex h-8 items-center rounded-lg bg-indigo-600 px-3 text-xs font-semibold text-white hover:bg-indigo-700">Restore user</button>
+                            @endif
+                            @can('profile.login.manage')
+                                <button type="button" wire:click="unlinkLogin" wire:confirm="Unlink the deleted user so this profile can get a different login?"
+                                    class="inline-flex h-8 items-center rounded-lg border border-gray-200 px-3 text-xs font-medium text-gray-600 hover:bg-gray-50">Unlink</button>
+                                @if ($canDestroyUser)
+                                    <button type="button" wire:click="forceDeleteLogin" wire:confirm="Permanently delete {{ $trashedUser->email }}? This cannot be undone."
+                                        class="inline-flex h-8 items-center rounded-lg border border-gray-200 px-3 text-xs font-medium text-gray-600 hover:border-red-200 hover:bg-red-50 hover:text-red-600">Delete permanently</button>
+                                @endif
+                            @endcan
+                        </div>
                     </div>
                 @else
                     <div class="px-5 py-6 text-center">
@@ -588,6 +615,10 @@
                         <label class="{{ $lbl }}">Email (username) <span class="text-red-500">*</span></label>
                         <input type="email" wire:model="login_email" class="{{ $in }}" placeholder="name@example.com">
                         @error('login_email') <p class="mt-1 text-xs text-red-600">{{ $message }}</p> @enderror
+                        @if ($trashedMatch)
+                            <button type="button" wire:click="restoreMatchedLogin" wire:confirm="Restore {{ $trashedMatch->email }} with its previous password, role and panels, and use it for this profile?"
+                                class="mt-2 inline-flex h-8 items-center rounded-lg border border-indigo-200 bg-indigo-50 px-3 text-xs font-semibold text-indigo-700 hover:bg-indigo-100">Restore deleted user "{{ $trashedMatch->name }}"</button>
+                        @endif
                     </div>
                     <div>
                         <label class="{{ $lbl }}">Password <span class="text-red-500">*</span></label>
@@ -601,7 +632,7 @@
                     <div class="grid gap-3 sm:grid-cols-2">
                         <div>
                             <label class="{{ $lbl }}">Role</label>
-                            <select wire:model="login_role" class="{{ $in }}">
+                            <select wire:model.live="login_role" class="{{ $in }}">
                                 <option value="">No role</option>
                                 @foreach ($spatieRoles as $r)
                                     <option value="{{ $r }}">{{ ucfirst($r) }}</option>
@@ -645,6 +676,44 @@
                     <button type="submit" wire:loading.attr="disabled" wire:target="saveLogin" class="h-10 rounded-lg bg-indigo-600 px-5 text-sm font-semibold text-white hover:bg-indigo-700 disabled:opacity-60">
                         {{ $login_mode === 'create' ? 'Create login' : 'Link user' }}
                     </button>
+                </div>
+            </form>
+        </div>
+    </div>
+@endif
+
+{{-- ── Edit login modal ────────────────────────────────────────── --}}
+@if ($showEditLoginModal)
+    <div class="fixed inset-0 z-50 overflow-y-auto bg-gray-900/50 p-4" wire:click.self="$set('showEditLoginModal', false)" x-on:keydown.escape.window="$wire.set('showEditLoginModal', false)">
+        <div class="mx-auto my-6 w-full max-w-md overflow-hidden rounded-2xl bg-white shadow-2xl">
+            <div class="flex items-center justify-between border-b border-gray-100 px-6 py-4">
+                <h3 class="text-lg font-semibold text-gray-900">Edit Login</h3>
+                <button type="button" wire:click="$set('showEditLoginModal', false)" class="rounded-lg p-1.5 text-gray-400 hover:bg-gray-100">{!! $icon('x', 'h-5 w-5') !!}</button>
+            </div>
+            <form wire:submit="updateLogin" class="space-y-4 px-6 py-5">
+                <div>
+                    <label class="{{ $lbl }}">Email (username) <span class="text-red-500">*</span></label>
+                    <input type="email" wire:model="login_email" class="{{ $in }}">
+                    @error('login_email') <p class="mt-1 text-xs text-red-600">{{ $message }}</p> @enderror
+                </div>
+                <div>
+                    <label class="{{ $lbl }}">New password</label>
+                    <input type="text" wire:model="login_password" class="{{ $in }} font-mono" placeholder="Leave blank to keep the current one" autocomplete="off">
+                    @error('login_password') <p class="mt-1 text-xs text-red-600">{{ $message }}</p> @enderror
+                </div>
+                <div>
+                    <label class="{{ $lbl }}">Panels</label>
+                    <div class="max-h-28 space-y-1 overflow-y-auto rounded-lg border border-gray-300 px-3 py-2">
+                        @foreach ($panels as $panel)
+                            <label class="flex items-center gap-2 text-sm text-gray-700">
+                                <input type="checkbox" value="{{ $panel->id }}" wire:model="login_panels" class="h-4! w-4! rounded border-gray-300 p-0! text-indigo-600"> {{ $panel->name }}
+                            </label>
+                        @endforeach
+                    </div>
+                </div>
+                <div class="flex justify-end gap-2 border-t border-gray-100 pt-4">
+                    <button type="button" wire:click="$set('showEditLoginModal', false)" class="h-10 rounded-lg border border-gray-300 px-4 text-sm font-medium text-gray-600 hover:bg-gray-50">Cancel</button>
+                    <button type="submit" wire:loading.attr="disabled" wire:target="updateLogin" class="h-10 rounded-lg bg-indigo-600 px-5 text-sm font-semibold text-white hover:bg-indigo-700 disabled:opacity-60">Save</button>
                 </div>
             </form>
         </div>

@@ -88,6 +88,7 @@ public function selectImage($id)
         $file = File::find($id);
 
         if ($file) {
+            abort_unless($file->isDeletableBy(auth()->user()), 403);
 
             $item = FileItem::where('file_id', $file->id)->first();
 

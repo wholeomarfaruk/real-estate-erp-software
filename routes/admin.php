@@ -17,6 +17,8 @@ use Illuminate\Support\Facades\Route;
 Route::get('/dashboard', \App\Livewire\Admin\Dashboard\Dashboard::class)->name('dashboard');
 
 Route::post('/push-subscriptions', [PushSubscriptionController::class, 'store'])->name('push-subscriptions.store');
+Route::delete('/push-subscriptions', [PushSubscriptionController::class, 'destroy'])->name('push-subscriptions.destroy');
+Route::post('/push-subscriptions/test', [PushSubscriptionController::class, 'test'])->middleware('throttle:5,1')->name('push-subscriptions.test');
 
 // CRM - Customers
 Route::get('/crm/customers', App\Livewire\Admin\Customers\CustomerList::class)->name('crm.customers.index');
@@ -32,16 +34,13 @@ Route::get('/crm/lead-sources', App\Livewire\Admin\Crm\LeadSource\LeadSourceList
 // CRM - Tasks
 Route::get('/crm/tasks', App\Livewire\Admin\Crm\Task\CrmTaskList::class)->name('crm.tasks.index');
 
-// user managements
-Route::get('/users', App\Livewire\Admin\Users\Users::class)->name('users');
-
 // Profile and Settings
 Route::get('/profile', App\Livewire\Admin\Profile\Profile::class)->name('profile');
 Route::get('/settings', App\Livewire\Admin\Settings\Settings::class)->name('settings');
-Route::get('/settings/sms-gateway', App\Livewire\Admin\Settings\SmsGatewayList::class)->name('settings.sms-gateway');
-Route::get('/settings/smtp', App\Livewire\Admin\Settings\SmtpConfig::class)->name('settings.smtp');
-Route::get('/settings/notifications', App\Livewire\Admin\Settings\NotificationSettings::class)->name('settings.notifications');
-Route::get('/settings/queue', App\Livewire\Admin\Settings\QueueSettings::class)->name('settings.queue');
+Route::get('/settings/sms-gateway', App\Livewire\Admin\Settings\SmsGatewayList::class)->middleware('can:settings.sms_gateway.view')->name('settings.sms-gateway');
+Route::get('/settings/smtp', App\Livewire\Admin\Settings\SmtpConfig::class)->middleware('can:settings.smtp.view')->name('settings.smtp');
+Route::get('/settings/notifications', App\Livewire\Admin\Settings\NotificationSettings::class)->middleware('can:settings.notifications.view')->name('settings.notifications');
+Route::get('/settings/queue', App\Livewire\Admin\Settings\QueueSettings::class)->middleware('can:settings.queue.view')->name('settings.queue');
 
 // permissions
 Route::get('/permissions/roles', App\Livewire\Admin\Permissions\RoleList::class)->name('roles.list');
@@ -150,6 +149,9 @@ Route::prefix('profiles')->name('profiles.')->group(function (): void {
     Route::get('/types', App\Livewire\Admin\Profiles\ProfileTypeManager::class)
         ->middleware('can:profile.type.manage')
         ->name('types');
+    Route::get('/users', App\Livewire\Admin\Profiles\ProfileUsers::class)
+        ->middleware('can:profile.login.manage')
+        ->name('users');
     Route::get('/{profile}', App\Livewire\Admin\Profiles\ProfileShow::class)
         ->middleware('can:profile.view')
         ->name('show');
@@ -431,16 +433,10 @@ Route::get('/inventory/reports/out-of-stock', App\Livewire\Admin\Inventory\Repor
 Route::get('/inventory/reports/store-stock-value', App\Livewire\Admin\Inventory\Reports\StoreStockValueSummary::class)->name('inventory.reports.store-stock-value');
 
 // uploads
-Route::get('/uploads', App\Livewire\Admin\File\Uploads::class)->name('uploads');
+Route::get('/uploads', App\Livewire\Admin\File\Uploads::class)->middleware('can:module.uploads.access')->name('uploads');
 Route::post('/upload', [FileUploadController::class, 'storeAdmin']);
 Route::delete('/upload/revert', [FileUploadController::class, 'revertAdmin']);
 
-// Ui Components
-Route::get('/ui/layouts', App\Livewire\Admin\Ui\Layouts\Layouts::class)->name('ui.layouts');
-
-
-//Site engineers
-Route::get('/site-engineers', App\Livewire\Admin\SiteEngineer\Engineer::class)->name('engineers');
 
 // ─── Real Estate ──────────────────────────────────────────────────────────────
 Route::get('/properties', App\Livewire\Admin\Properties\PropertyCatalog::class)->name('properties.index');
@@ -461,11 +457,14 @@ Route::post('/properties/{property}/floors/reorder', function (\App\Models\Prope
             ->update(['sort_order' => $i + 1]);
     }
     return response()->json(['ok' => true]);
-})->name('properties.floors.reorder');
+})->middleware('can:property.edit')->name('properties.floors.reorder');
 
 Route::post('/properties/{property}/units/reorder', function (\App\Models\Property $property, \Illuminate\Http\Request $request) {
     $floors = $request->input('floors', []);
     foreach ($floors as $floorId => $unitIds) {
+        if (! $property->floors()->whereKey($floorId)->exists()) {
+            continue;
+        }
         foreach ($unitIds as $i => $unitId) {
             \App\Models\PropertyUnit::where('id', $unitId)
                 ->where('property_id', $property->id)
@@ -473,7 +472,7 @@ Route::post('/properties/{property}/units/reorder', function (\App\Models\Proper
         }
     }
     return response()->json(['ok' => true]);
-})->name('properties.units.reorder');
+})->middleware('can:property.edit')->name('properties.units.reorder');
 
 // Marketing module
 Route::prefix('marketing')->name('marketing.')->group(function (): void {
@@ -805,6 +804,15 @@ Route::prefix('reports/sales')->name('reports.sales.')->group(function () {
 
 // Projects Reports
 Route::prefix('reports/projects')->name('reports.projects.')->group(function () {
+    Route::get('/sales-collection', App\Livewire\Admin\Reports\Projects\SalesCollection::class)
+        ->middleware('can:reports.finance.company-overview.view')
+        ->name('sales-collection');
+
+    Route::get('/sales-collection/{format}', App\Http\Controllers\Admin\Reports\SalesCollectionExportController::class)
+        ->middleware(['can:reports.finance.company-overview.view', 'can:reports.finance.export'])
+        ->whereIn('format', ['print', 'pdf', 'excel'])
+        ->name('sales-collection.export');
+
     Route::get('/project-list',
         App\Livewire\Admin\Reports\Projects\ProjectList::class)
         ->middleware('can:reports.projects.project-list.view')

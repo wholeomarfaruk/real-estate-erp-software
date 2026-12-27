@@ -212,6 +212,7 @@ class BankList extends Component
 
     public function openDepositModal(?int $bankAccountId = null, string $mode = 'deposit'): void
     {
+        abort_unless(auth()->user()?->can('accounts.payment.create'), 403);
         $this->resetValidation();
         $this->deposit_mode                 = in_array($mode, self::DEPOSIT_MODES, true) ? $mode : 'deposit';
         $this->deposit_bank_account_id      = $bankAccountId;
@@ -302,6 +303,7 @@ class BankList extends Component
 
     public function createDeposit(): void
     {
+        abort_unless(auth()->user()?->can('accounts.payment.create'), 403);
         $mode = in_array($this->deposit_mode, self::DEPOSIT_MODES, true) ? $this->deposit_mode : 'deposit';
         $needsBank = $mode !== 'adjustment';
 
@@ -384,12 +386,14 @@ class BankList extends Component
     // ─── Form modal ───────────────────────────────────────────────────────────
     public function openCreateModal(): void
     {
+        abort_unless(auth()->user()?->can('accounts.chart.edit'), 403);
         $this->resetForm();
         $this->showFormModal = true;
     }
 
     public function openEditModal(int $id): void
     {
+        abort_unless(auth()->user()?->can('accounts.chart.edit'), 403);
         $account = BankAccount::query()->find($id);
         if (! $account) {
             $this->dispatch('toast', ['type' => 'error', 'message' => 'Account not found.']);
@@ -423,6 +427,7 @@ class BankList extends Component
 
     public function save(): void
     {
+        abort_unless(auth()->user()?->can('accounts.chart.edit'), 403);
         $validated = $this->validate($this->rules(), $this->messages());
 
         BankAccount::query()->updateOrCreate(
@@ -437,6 +442,7 @@ class BankList extends Component
 
     public function toggleStatus(int $id): void
     {
+        abort_unless(auth()->user()?->can('accounts.chart.edit'), 403);
         $account = BankAccount::query()->find($id);
         if (! $account) {
             $this->dispatch('toast', ['type' => 'error', 'message' => 'Account not found.']);
@@ -452,6 +458,7 @@ class BankList extends Component
 
     public function deleteAccount(int $id): void
     {
+        abort_unless(auth()->user()?->can('accounts.chart.delete'), 403);
         $account = BankAccount::query()->find($id);
         if ($account) {
             $account->delete();

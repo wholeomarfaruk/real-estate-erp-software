@@ -148,6 +148,7 @@ class StockReceiveForm extends Component
 
         $this->receive_no = app(StockReceiveService::class)->generateReceiveNo();
         $this->receive_date = now()->toDateString();
+        $this->store_id = $this->onlyStoreId(StoreType::OFFICE);
         $this->items[] = $this->blankItem();
     }
 
@@ -476,8 +477,8 @@ class StockReceiveForm extends Component
     {
         return [
             'store_receiver_no.unique' => 'Store receive no already exists.', // @phpstan-ignore-line store_receiver_no
-            'store_id.required' => 'Please select an office store.',
-            'store_id.exists' => 'Selected store is invalid or not an office store.',
+            'store_id.required' => 'Please select a central store.',
+            'store_id.exists' => 'Selected store is invalid or not a central store.',
             'items.*.id.required' => 'Invalid stock receive item selected.',
             'items.*.product_id.required' => 'Please select a product for each row.',
         ];

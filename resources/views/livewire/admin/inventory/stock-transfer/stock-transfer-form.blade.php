@@ -1,4 +1,4 @@
-<div x-data x-init="$store.pageName = { name: '{{ $editMode ? 'Edit Stock Transfer' : 'Create Stock Transfer' }}', slug: 'stock-transfers' }">
+<div x-data x-init="$store.pageName = { name: '{{ $editMode ? 'Edit Stock Transfer' : 'Create Stock Transfer' }}', slug: 'stock-transfers' }" class="inv-page">
     <div class="flex flex-wrap justify-between gap-6">
         <h1 class="text-gray-500 text-lg font-bold" x-cloak x-text="$store.pageName?.name ?? ''"></h1>
 
@@ -53,8 +53,12 @@
                     <select id="sender_store_id" wire:model.live="sender_store_id" @disabled($isLocked)
                         class="mt-1 h-11 w-full rounded-lg border border-gray-300 px-3 text-sm text-gray-800 focus:border-indigo-500 focus:outline-none disabled:bg-gray-50 disabled:text-gray-500">
                         <option value="">Select sender store</option>
-                        @foreach ($stores as $store)
-                            <option value="{{ $store->id }}">{{ $store->name }} ({{ $store->code }})</option>
+                        @foreach ($stores->groupBy(fn ($store) => $store->type?->label()) as $typeLabel => $group)
+                            <optgroup label="{{ $typeLabel }}">
+                                @foreach ($group as $store)
+                                    <option value="{{ $store->id }}">{{ $store->name }} ({{ $store->code }})</option>
+                                @endforeach
+                            </optgroup>
                         @endforeach
                     </select>
                     <x-input-error for="sender_store_id" class="mt-1" />
@@ -65,8 +69,12 @@
                     <select id="receiver_store_id" wire:model="receiver_store_id" @disabled($isLocked)
                         class="mt-1 h-11 w-full rounded-lg border border-gray-300 px-3 text-sm text-gray-800 focus:border-indigo-500 focus:outline-none disabled:bg-gray-50 disabled:text-gray-500">
                         <option value="">Select receiver store</option>
-                        @foreach ($stores as $store)
-                            <option value="{{ $store->id }}">{{ $store->name }} ({{ $store->code }})</option>
+                        @foreach ($stores->groupBy(fn ($store) => $store->type?->label()) as $typeLabel => $group)
+                            <optgroup label="{{ $typeLabel }}">
+                                @foreach ($group as $store)
+                                    <option value="{{ $store->id }}">{{ $store->name }} ({{ $store->code }})</option>
+                                @endforeach
+                            </optgroup>
                         @endforeach
                     </select>
                     <x-input-error for="receiver_store_id" class="mt-1" />
@@ -76,6 +84,7 @@
                     <label for="remarks" class="text-sm font-medium text-gray-700">Remarks</label>
                     <input id="remarks" type="text" wire:model="remarks" @disabled($isLocked)
                         class="mt-1 h-11 w-full rounded-lg border border-gray-300 px-3 text-sm text-gray-800 focus:border-indigo-500 focus:outline-none disabled:bg-gray-50 disabled:text-gray-500">
+                    <p class="mt-1 text-xs text-gray-500">A reason is required unless goods go from a central store to a project store.</p>
                     <x-input-error for="remarks" class="mt-1" />
                 </div>
             </div>
@@ -94,7 +103,7 @@
 
             <div class="mt-3 overflow-hidden rounded-xl border border-gray-200">
                 <div class="max-w-full overflow-x-auto">
-                    <table class="min-w-full">
+                    <table class="inv-cards inv-cards-form min-w-full">
                         <thead>
                             <tr class="border-b border-gray-100 bg-gray-50">
                                 <th class="px-4 py-3 text-left text-xs font-medium text-gray-500">Product *</th>
@@ -113,7 +122,7 @@
                                     $isInsufficient = !empty($item['product_id']) && $availableQty < $requiredQty;
                                 @endphp
                                 <tr>
-                                    <td class="px-4 py-3 min-w-[260px]">
+                                    <td data-label="Product *" class="px-4 py-3 min-w-[260px]">
                                         <select wire:model="items.{{ $index }}.product_id" @disabled($isLocked)
                                             class="h-10 w-full rounded-lg border border-gray-300 px-3 text-sm text-gray-800 focus:border-indigo-500 focus:outline-none disabled:bg-gray-50 disabled:text-gray-500">
                                             <option value="">Select product</option>
@@ -124,13 +133,13 @@
                                         <x-input-error for="items.{{ $index }}.product_id" class="mt-1" />
                                     </td>
 
-                                    <td class="px-4 py-3 min-w-[140px]">
+                                    <td data-label="Quantity *" class="px-4 py-3 min-w-[140px]">
                                         <input type="number" min="0.001" step="0.001" wire:model.live="items.{{ $index }}.quantity" @disabled($isLocked)
                                             class="h-10 w-full rounded-lg border border-gray-300 px-3 text-sm text-gray-800 focus:border-indigo-500 focus:outline-none disabled:bg-gray-50 disabled:text-gray-500">
                                         <x-input-error for="items.{{ $index }}.quantity" class="mt-1" />
                                     </td>
 
-                                    <td class="px-4 py-3 min-w-[160px]">
+                                    <td data-label="Available" class="px-4 py-3 min-w-[160px]">
                                         <div class="{{ $isInsufficient ? 'text-red-600' : 'text-gray-700' }} text-sm">
                                             {{ number_format($availableQty, 3) }}
                                         </div>
@@ -139,7 +148,7 @@
                                         @endif
                                     </td>
 
-                                    <td class="px-4 py-3 min-w-[160px]">
+                                    <td data-label="Transfer Value" class="px-4 py-3 min-w-[160px]">
                                         @if ((float) ($item['unit_price'] ?? 0) > 0)
                                             <p class="text-sm text-gray-700">Rate: {{ number_format((float) $item['unit_price'], 2) }}</p>
                                             <p class="text-xs text-gray-500">Total: {{ number_format((float) $item['total_price'], 2) }}</p>
@@ -148,13 +157,13 @@
                                         @endif
                                     </td>
 
-                                    <td class="px-4 py-3 min-w-[220px]">
+                                    <td data-label="Remarks" class="px-4 py-3 min-w-[220px]">
                                         <input type="text" wire:model="items.{{ $index }}.remarks" @disabled($isLocked)
                                             class="h-10 w-full rounded-lg border border-gray-300 px-3 text-sm text-gray-800 focus:border-indigo-500 focus:outline-none disabled:bg-gray-50 disabled:text-gray-500">
                                         <x-input-error for="items.{{ $index }}.remarks" class="mt-1" />
                                     </td>
 
-                                    <td class="px-4 py-3 text-right">
+                                    <td data-label="Action" class="px-4 py-3 text-right">
                                         @if (! $isLocked)
                                             <button type="button" wire:click="removeItem({{ $index }})"
                                                 class="inline-flex items-center rounded-lg border border-red-200 px-3 py-2 text-xs font-medium text-red-600 hover:bg-red-50">
@@ -169,7 +178,7 @@
                 </div>
             </div>
 
-            <div class="mt-6 flex flex-wrap items-center justify-end gap-3">
+            <div class="inv-form-bar mt-6 flex flex-wrap items-center justify-end gap-3">
                 <a href="{{ route('admin.inventory.stock-transfers.index') }}" class="inline-flex items-center rounded-lg border border-gray-300 bg-white px-4 py-2 text-sm font-medium text-gray-700 transition hover:bg-gray-50">
                     Cancel
                 </a>

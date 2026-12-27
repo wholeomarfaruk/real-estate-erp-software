@@ -1,4 +1,4 @@
-<div x-data x-init="$store.pageName = { name: 'Purchase Invoice', slug: 'purchase-invoices' }">
+<div x-data x-init="$store.pageName = { name: 'Purchase Invoice', slug: 'purchase-invoices' }" class="inv-page">
 
     {{-- Breadcrumb --}}
     <div class="flex flex-wrap items-center justify-between gap-4">
@@ -68,7 +68,7 @@
                     @endif
                 </div>
                 <div class="overflow-x-auto">
-                    <table class="min-w-full">
+                    <table class="inv-cards min-w-full">
                         <thead>
                             <tr class="border-b border-gray-100">
                                 <th class="px-5 py-3 text-left text-xs font-medium text-gray-500">Product</th>
@@ -81,16 +81,16 @@
                         <tbody class="divide-y divide-gray-100">
                             @foreach ($items as $index => $item)
                                 <tr>
-                                    <td class="px-5 py-3 text-sm text-gray-800">
+                                    <td data-label="Product" class="px-5 py-3 text-sm text-gray-800">
                                         {{ $item['product_name'] }}
                                         @if ($item['product_unit'])
                                             <span class="text-xs text-gray-400">({{ $item['product_unit'] }})</span>
                                         @endif
                                     </td>
-                                    <td class="px-5 py-3 text-right text-sm text-gray-700">
+                                    <td data-label="Qty" class="px-5 py-3 text-right text-sm text-gray-700">
                                         {{ number_format($item['qty'], 3) }}
                                     </td>
-                                    <td class="px-5 py-3 text-right">
+                                    <td data-label="Unit Price" class="px-5 py-3 text-right">
                                         @if ($isEditable)
                                             <input type="number" step="0.001" min="0"
                                                 wire:model.lazy="items.{{ $index }}.unit_price"
@@ -99,7 +99,7 @@
                                             <span class="text-sm text-gray-700">{{ number_format($item['unit_price'], 3) }}</span>
                                         @endif
                                     </td>
-                                    <td class="px-5 py-3 text-right">
+                                    <td data-label="Item Disc." class="px-5 py-3 text-right">
                                         @if ($isEditable)
                                             <input type="number" step="0.001" min="0"
                                                 wire:model.lazy="items.{{ $index }}.discount_amount"
@@ -108,7 +108,7 @@
                                             <span class="text-sm text-gray-700">{{ number_format($item['discount_amount'], 3) }}</span>
                                         @endif
                                     </td>
-                                    <td class="px-5 py-3 text-right text-sm font-medium text-gray-800">
+                                    <td data-label="Total" class="px-5 py-3 text-right text-sm font-medium text-gray-800">
                                         {{ number_format($item['total_amount'], 3) }}
                                     </td>
                                 </tr>

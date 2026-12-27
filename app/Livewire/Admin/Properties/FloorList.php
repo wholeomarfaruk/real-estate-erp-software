@@ -23,6 +23,11 @@ class FloorList extends Component
         $this->property = $property;
     }
 
+    public function updatedSearch(): void
+    {
+        $this->resetPage();
+    }
+
     public function render()
     {
         if (!auth()->user()->can('property.view')) {
@@ -32,10 +37,12 @@ class FloorList extends Component
         $floors = PropertyFloor::query()
             ->where('property_id', $this->property->id)
             ->when($this->search, function ($query) {
-                $query->where('floor_name', 'like', '%' . $this->search . '%')
-                    ->orWhere('floor_type', 'like', '%' . $this->search . '%');
+                $query->where(fn ($q) => $q->where('label', 'like', '%' . $this->search . '%')
+                    ->orWhere('code', 'like', '%' . $this->search . '%'));
             })
-            ->orderBy('floor_number')
+            ->with('units')
+            ->orderBy('sort_order')
+            ->orderBy('id')
             ->paginate(15);
 
         return view('livewire.admin.properties.floor-list', compact('floors'))
@@ -48,9 +55,9 @@ class FloorList extends Component
             abort(403, 'Unauthorized action.');
         }
 
-        $floor = PropertyFloor::find($id);
+        $floor = PropertyFloor::where('property_id', $this->property->id)->find($id);
         if (!$floor) {
-            session()->flash('error', 'Floor not found.');
+            $this->dispatch('toast', ['type' => 'error', 'message' => 'Floor not found.']);
             return;
         }
 

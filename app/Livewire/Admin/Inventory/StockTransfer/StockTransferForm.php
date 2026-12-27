@@ -2,17 +2,20 @@
 
 namespace App\Livewire\Admin\Inventory\StockTransfer;
 
+use App\Enums\Inventory\StoreType;
 use App\Enums\Inventory\TransferStatus;
 use App\Livewire\Admin\Inventory\Concerns\InteractsWithInventoryAccess;
 use App\Models\Product;
 use App\Models\StockRequest;
 use App\Models\Store;
 use App\Models\TransferTransaction;
+use App\Services\Inventory\StockRequestService;
 use App\Services\Inventory\StockService;
 use App\Services\Inventory\StockTransferService;
 use Illuminate\Contracts\View\View;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\Rule;
+use Livewire\Attributes\Locked;
 use Livewire\Component;
 
 class StockTransferForm extends Component
@@ -23,6 +26,8 @@ class StockTransferForm extends Component
 
     public ?int $transferId = null;
 
+    /** Stock request this transfer fulfils. */
+    #[Locked]
     public ?int $stock_request_id = null;
 
     public bool $editMode = false;
@@ -54,6 +59,7 @@ class StockTransferForm extends Component
             $this->editMode = true;
             $this->transferRecord = $transferTransaction->load('items');
             $this->transferId = $transferTransaction->id;
+            $this->stock_request_id = $transferTransaction->stockRequestLink?->stock_request_id;
             $this->transfer_no = $transferTransaction->transfer_no;
             $this->sender_store_id = $transferTransaction->sender_store_id;
             $this->receiver_store_id = $transferTransaction->receiver_store_id;
@@ -87,6 +93,7 @@ class StockTransferForm extends Component
 
         $this->transfer_no = app(StockTransferService::class)->generateTransferNo();
         $this->transfer_date = now()->toDateString();
+        $this->sender_store_id = $this->onlyStoreId(StoreType::OFFICE);
         $this->items[] = $this->blankItem();
 
         $this->prefillFromStockRequest();
@@ -207,6 +214,11 @@ class StockTransferForm extends Component
 
         $this->ensureStoreAccessible((int) $validated['sender_store_id']);
 
+        if (blank($validated['remarks']) && ! $this->isCentralToProject()) {
+            $this->addError('remarks', 'Write a reason: this transfer is not from a central store to a project store.');
+            throw new \DomainException('Write a reason in Remarks for this transfer.');
+        }
+
         $this->validateStockAvailability(
             senderStoreId: (int) $validated['sender_store_id'],
             items: $validated['items']
@@ -233,9 +245,6 @@ class StockTransferForm extends Component
                 $record->items()->delete();
             } else {
                 $record = TransferTransaction::query()->create($header);
-                $this->transferRecord = $record;
-                $this->transferId = $record->id;
-                $this->editMode = true;
             }
 
             foreach ($validated['items'] as $item) {
@@ -249,12 +258,29 @@ class StockTransferForm extends Component
                 ]);
             }
 
+            if ($this->stock_request_id) {
+                app(StockRequestService::class)->linkTransfer(StockRequest::query()->findOrFail($this->stock_request_id), $record, (int) auth()->id());
+            }
+
             return $record->refresh();
         });
+
+        $this->transferRecord = $transfer;
+        $this->transferId = $transfer->id;
+        $this->editMode = true;
 
         $this->dispatch('toast', ['type' => 'success', 'message' => 'Transfer saved successfully.']);
 
         return $transfer;
+    }
+
+    /** The normal route. Returns and project-to-project moves are allowed, but need a reason. */
+    protected function isCentralToProject(): bool
+    {
+        $types = Store::query()->whereIn('id', [$this->sender_store_id, $this->receiver_store_id])->get(['id', 'type'])->pluck('type', 'id');
+
+        return $types->get($this->sender_store_id) === StoreType::OFFICE
+            && $types->get($this->receiver_store_id) === StoreType::PROJECT;
     }
 
     protected function rules(): array
@@ -375,10 +401,16 @@ class StockTransferForm extends Component
         $this->receiver_store_id = (int) $stockRequest->requester_store_id;
         $this->remarks = trim(($this->remarks ? $this->remarks.' ' : '').'Prefilled from stock request '.$stockRequest->request_no.'.');
 
+        $openQty = app(StockRequestService::class)->openTransferQtyByProduct((int) $stockRequest->id);
         $prefilledItems = [];
         foreach ($stockRequest->items as $item) {
             $targetQty = (float) ($item->approved_quantity ?? $item->quantity);
             $remainingQty = round(max(0, $targetQty - (float) $item->fulfilled_quantity), 3);
+
+            // Leave out what is already on another unfinished transfer.
+            $onTheWay = min($remainingQty, $openQty[(int) $item->product_id] ?? 0);
+            $openQty[(int) $item->product_id] = ($openQty[(int) $item->product_id] ?? 0) - $onTheWay;
+            $remainingQty = round($remainingQty - $onTheWay, 3);
 
             if ($remainingQty <= 0) {
                 continue;
@@ -396,6 +428,8 @@ class StockTransferForm extends Component
 
         if ($prefilledItems !== []) {
             $this->items = $prefilledItems;
+        } else {
+            $this->dispatch('toast', ['type' => 'error', 'message' => 'Everything on this stock request is already sent or on an open transfer.']);
         }
     }
 }

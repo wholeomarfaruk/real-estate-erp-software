@@ -66,6 +66,7 @@ class ProductCategories extends Component
 
     public function save(): void
     {
+        abort_unless(auth()->user()?->can('inventory.product_category.' . ($this->editingId ? 'update' : 'create')), 403);
         $data = $this->validate();
         $data['slug'] = $this->uniqueSlug($this->name, $this->editingId);
 
@@ -81,6 +82,7 @@ class ProductCategories extends Component
 
     public function delete(int $id): void
     {
+        abort_unless(auth()->user()?->can('inventory.product_category.delete'), 403);
         $category = ProductCategory::find($id);
         if (!$category) {
             return;

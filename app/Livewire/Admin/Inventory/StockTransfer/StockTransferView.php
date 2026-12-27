@@ -15,6 +15,9 @@ class StockTransferView extends Component
 
     public TransferTransaction $transferTransaction;
 
+    /** @var array<int, float|string>  item id => quantity that arrived */
+    public array $receivedQty = [];
+
     public function mount(TransferTransaction $transferTransaction): void
     {
         $this->authorizePermission('inventory.stock.transfer.view');
@@ -24,11 +27,14 @@ class StockTransferView extends Component
             'receiverStore:id,name,code,type',
             'requester:id,name',
             'approver:id,name',
+            'dispatcher:id,name',
+            'stockRequests:id,request_no',
             'receiver:id,name',
             'items.product:id,name,sku',
         ]);
 
         $this->ensureTransferAccessible($this->transferTransaction);
+        $this->fillReceivedQty();
     }
 
     public function requestTransfer(): void
@@ -69,20 +75,39 @@ class StockTransferView extends Component
         }
     }
 
-    public function completeTransfer(): void
+    public function dispatchTransfer(): void
     {
-        $this->authorizePermission('inventory.stock.transfer.complete');
+        $this->authorizePermission('inventory.stock.transfer.dispatch');
 
         if ($this->transferTransaction->status !== TransferStatus::APPROVED) {
-            $this->dispatch('toast', ['type' => 'error', 'message' => 'Only approved transfer can be completed.']);
+            $this->dispatch('toast', ['type' => 'error', 'message' => 'Only approved transfer can be dispatched.']);
 
             return;
         }
 
         try {
-            app(StockTransferService::class)->completeTransfer($this->transferTransaction, (int) auth()->id());
+            app(StockTransferService::class)->dispatchTransfer($this->transferTransaction, (int) auth()->id());
             $this->reloadTransfer();
-            $this->dispatch('toast', ['type' => 'success', 'message' => 'Transfer completed successfully.']);
+            $this->dispatch('toast', ['type' => 'success', 'message' => 'Goods dispatched. They are now in transit.']);
+        } catch (\Throwable $throwable) {
+            $this->dispatch('toast', ['type' => 'error', 'message' => $throwable->getMessage()]);
+        }
+    }
+
+    public function completeTransfer(): void
+    {
+        $this->authorizePermission('inventory.stock.transfer.complete');
+
+        if ($this->transferTransaction->status !== TransferStatus::IN_TRANSIT) {
+            $this->dispatch('toast', ['type' => 'error', 'message' => 'Only dispatched transfer can be received.']);
+
+            return;
+        }
+
+        try {
+            app(StockTransferService::class)->completeTransfer($this->transferTransaction, (int) auth()->id(), $this->receivedQty);
+            $this->reloadTransfer();
+            $this->dispatch('toast', ['type' => 'success', 'message' => 'Goods received successfully.']);
         } catch (\Throwable $throwable) {
             $this->dispatch('toast', ['type' => 'error', 'message' => $throwable->getMessage()]);
         }
@@ -92,7 +117,7 @@ class StockTransferView extends Component
     {
         $this->authorizePermission('inventory.stock.transfer.update');
 
-        if (! in_array($this->transferTransaction->status, [TransferStatus::DRAFT, TransferStatus::REQUESTED, TransferStatus::APPROVED], true)) {
+        if (! in_array($this->transferTransaction->status, [TransferStatus::DRAFT, TransferStatus::REQUESTED, TransferStatus::APPROVED, TransferStatus::IN_TRANSIT], true)) {
             $this->dispatch('toast', ['type' => 'error', 'message' => 'This transfer cannot be cancelled.']);
 
             return;
@@ -124,9 +149,17 @@ class StockTransferView extends Component
             'receiverStore:id,name,code,type',
             'requester:id,name',
             'approver:id,name',
+            'dispatcher:id,name',
+            'stockRequests:id,request_no',
             'receiver:id,name',
             'items.product:id,name,sku',
         ]);
+        $this->fillReceivedQty();
+    }
+
+    protected function fillReceivedQty(): void
+    {
+        $this->receivedQty = $this->transferTransaction->items->mapWithKeys(fn ($item): array => [$item->id => (float) $item->quantity])->all();
     }
 
     protected function ensureTransferAccessible(TransferTransaction $transfer): void

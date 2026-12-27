@@ -25,7 +25,6 @@ class PurchaseOrderView extends Component
     public array $chairmanItemApprovals = [];
     public $linkedRequestItemIndex = null;
     public $linkedRequestDetails = null;
-    public $quantityDetails = null;
     public function mount(PurchaseOrder $purchaseOrder): void
     {
         $this->authorizePermission('inventory.purchase_order.view');
@@ -55,7 +54,7 @@ class PurchaseOrderView extends Component
 
     public function updatedEngineerItemApprovals($value, string $name): void
     {
-        if (!str_ends_with($name, '.approved_total_price')) {
+        if (str_ends_with($name, '.approved_total_price')) {
             return;
         }
 
@@ -68,7 +67,7 @@ class PurchaseOrderView extends Component
 
     public function updatedChairmanItemApprovals($value, string $name): void
     {
-        if (!str_ends_with($name, '.approved_total_price')) {
+        if (str_ends_with($name, '.approved_total_price')) {
             return;
         }
 
@@ -97,19 +96,24 @@ class PurchaseOrderView extends Component
     {
         $this->authorizePermission('inventory.purchase_order.approvals.update');
 
-     
+        try {
+            $wasApproved = $this->purchaseOrder->fresh()->status !== PurchaseOrderStatus::PENDING_CHAIRMAN;
+            $saved = app(PurchaseOrderService::class)->saveApprovalItems($this->purchaseOrder, $this->chairmanItemApprovals);
+        } catch (\DomainException $exception) {
+            $this->dispatch('toast', ['type' => 'error', 'message' => $exception->getMessage()]);
 
-        app(PurchaseOrderService::class)->updateItemApprovals($this->purchaseOrder, $this->chairmanItemApprovals, 'approval');
-        app(PurchaseOrderService::class)->updateStatus($this->purchaseOrder, PurchaseOrderStatus::PENDING_CHAIRMAN);
+            return;
+        }
 
         $this->reloadPurchaseOrder();
-        $this->dispatch('toast', ['type' => 'success', 'message' => 'Approval Items saved.']);
+        $this->dispatch('toast', ['type' => 'success', 'message' => match (true) {
+            ! $saved => 'Nothing changed. No new approval is needed.',
+            $wasApproved => 'Changes saved. The order went back to the chairman for approval.',
+            default => 'Approval Items saved.',
+        }]);
     }
 
-    public function closeQuantityModal(): void
-    {
-        $this->quantityDetails = null;
-    }
+
     public function submitOrder(): void
     {
         $this->authorizePermission('inventory.purchase_order.submit');
@@ -220,7 +224,7 @@ class PurchaseOrderView extends Component
         }
     }
 
-    public function chairmanReject(string $remarks = null): void
+    public function chairmanReject(?string $remarks = null): void
     {
         $this->authorizePermission('inventory.purchase_order.chairman_approve');
 
@@ -304,6 +308,10 @@ class PurchaseOrderView extends Component
 
     public function render(): View
     {
+        $orderService = app(PurchaseOrderService::class);
+        $canChangeApprovals = $orderService->canChangeApprovalItems($this->purchaseOrder);
+        $approvalsChanged = $canChangeApprovals && $orderService->approvalItemsChanged($this->purchaseOrder, $this->chairmanItemApprovals);
+
         $itemIds = $this->purchaseOrder->items->pluck('id')->all();
 
         $receivedByItem = StockReceiveItem::query()
@@ -339,6 +347,8 @@ class PurchaseOrderView extends Component
 
         return view('livewire.admin.inventory.purchase-order.purchase-order-view', [
             'itemSummaries' => $itemSummaries,
+            'canChangeApprovals' => $canChangeApprovals,
+            'approvalsChanged' => $approvalsChanged,
             'estimatedTotal' => round($estimatedTotal, 2),
             'approvedTotal' => round($approvedTotal, 2),
             'fundReleasedTotal' => round($fundReleasedTotal, 2),

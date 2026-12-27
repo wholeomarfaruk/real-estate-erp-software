@@ -7,6 +7,7 @@
             <p class="text-sm text-gray-500">Review and approve outgoing payment requests.</p>
         </div>
         <div class="flex items-center gap-2">
+            @can('accounts.payment.create')
             <button type="button" wire:click="openCreateModal"
                 class="inline-flex items-center gap-1.5 rounded-lg bg-gray-900 px-3.5 py-2 text-sm font-medium text-white transition hover:bg-gray-800">
                 <svg class="h-3.5 w-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
@@ -14,6 +15,7 @@
                 </svg>
                 New Request
             </button>
+            @endcan
         </div>
     </div>
 
@@ -148,23 +150,31 @@
                             <td class="px-4 py-3 text-right" onclick="event.stopPropagation()">
                                 <div class="flex items-center justify-end gap-1">
                                     @if($req->status === 'pending')
+                                        @can('accounts.payment.edit')
                                         <button type="button" wire:click.stop="approve({{ $req->id }})"
                                             class="inline-flex items-center gap-1 rounded-md border border-blue-200 bg-blue-50 px-2 py-1 text-[10px] font-semibold text-blue-700 hover:bg-blue-100 transition">
                                             Approve
                                         </button>
+                                        @endcan
+                                        @can('accounts.payment.edit')
                                         <button type="button" wire:click.stop="openRejectModal({{ $req->id }})"
                                             class="inline-flex items-center gap-1 rounded-md border border-rose-200 bg-rose-50 px-2 py-1 text-[10px] font-semibold text-rose-700 hover:bg-rose-100 transition">
                                             Reject
                                         </button>
+                                        @endcan
                                     @elseif($req->status === 'approved')
+                                        @can('accounts.payment.edit')
                                         <button type="button" wire:click.stop="markCompleted({{ $req->id }})"
                                             class="inline-flex items-center gap-1 rounded-md border border-emerald-200 bg-emerald-50 px-2 py-1 text-[10px] font-semibold text-emerald-700 hover:bg-emerald-100 transition">
                                             Complete
                                         </button>
+                                        @endcan
+                                        @can('accounts.payment.edit')
                                         <button type="button" wire:click.stop="openRejectModal({{ $req->id }})"
                                             class="inline-flex items-center gap-1 rounded-md border border-rose-200 bg-rose-50 px-2 py-1 text-[10px] font-semibold text-rose-700 hover:bg-rose-100 transition">
                                             Reject
                                         </button>
+                                        @endcan
                                     @endif
                                     <button type="button" wire:click.stop="openDrawer({{ $req->id }})"
                                         class="flex h-6 w-6 items-center justify-center rounded-md border border-gray-200 text-gray-400 hover:border-gray-400 hover:text-gray-700 transition">
@@ -457,20 +467,26 @@
                 @if(in_array($r->status, ['pending', 'approved']))
                     <div class="flex flex-wrap gap-2 border-t border-gray-100 pt-4">
                         @if($r->status === 'pending')
+                            @can('accounts.payment.edit')
                             <button type="button" wire:click="approve({{ $r->id }})"
                                 class="flex-1 rounded-lg bg-blue-600 px-4 py-2.5 text-sm font-semibold text-white hover:bg-blue-700 transition">
                                 Approve
                             </button>
+                            @endcan
                         @elseif($r->status === 'approved')
+                            @can('accounts.payment.edit')
                             <button type="button" wire:click="markCompleted({{ $r->id }})"
                                 class="flex-1 rounded-lg bg-emerald-600 px-4 py-2.5 text-sm font-semibold text-white hover:bg-emerald-700 transition">
                                 Mark Completed
                             </button>
+                            @endcan
                         @endif
+                        @can('accounts.payment.edit')
                         <button type="button" wire:click="openRejectModal({{ $r->id }})"
                             class="rounded-lg border border-rose-200 bg-white px-4 py-2.5 text-sm font-semibold text-rose-600 hover:bg-rose-50 transition">
                             Reject
                         </button>
+                        @endcan
                     </div>
                 @endif
             </div>

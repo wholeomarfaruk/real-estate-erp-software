@@ -34,7 +34,7 @@ class StockRequestView extends Component
 
     public function mount(StockRequest $stockRequest): void
     {
-        $this->authorizePermission('inventory.stock_request.view');
+        abort_unless(auth()->user()?->canAny(['inventory.site_engineer.stock_request.view', 'inventory.stock_request.view']), 403, 'Unauthorized action.');
 
         $this->stockRequest = $stockRequest;
         $this->reloadStockRequest();
@@ -42,7 +42,7 @@ class StockRequestView extends Component
 
     public function submitRequest(): void
     {
-        $this->authorizePermission('inventory.stock_request.submit');
+        abort_unless(auth()->user()?->canAny(['inventory.site_engineer.stock_request.submit', 'inventory.stock_request.submit']), 403, 'Unauthorized action.');
 
         if ($this->stockRequest->status !== StockRequestStatus::DRAFT) {
             $this->dispatch('toast', ['type' => 'error', 'message' => 'Only draft stock request can be submitted.']);
@@ -215,6 +215,7 @@ class StockRequestView extends Component
             ->whereIn('status', [
                 TransferStatus::REQUESTED->value,
                 TransferStatus::APPROVED->value,
+                TransferStatus::IN_TRANSIT->value,
                 TransferStatus::COMPLETED->value,
             ])
             ->where('receiver_store_id', (int) $this->stockRequest->requester_store_id)

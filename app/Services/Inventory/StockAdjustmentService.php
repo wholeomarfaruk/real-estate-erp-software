@@ -2,18 +2,23 @@
 
 namespace App\Services\Inventory;
 
+use App\Accounting\PostingContext;
+use App\Enums\Accounts\EntryMethod;
 use App\Enums\Inventory\StockAdjustmentStatus;
 use App\Enums\Inventory\StockAdjustmentType;
 use App\Enums\Inventory\StockMovementDirection;
 use App\Enums\Inventory\StockMovementType;
 use App\Models\StockAdjustment;
+use App\Models\Transaction;
+use App\Services\Accounts\PostingEngine;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
 
 class StockAdjustmentService
 {
     public function __construct(
-        protected StockService $stockService
+        protected StockService $stockService,
+        protected PostingEngine $postingEngine,
     ) {}
 
     public function generateAdjustmentNo(): string
@@ -58,6 +63,13 @@ class StockAdjustmentService
 
                 if ($lockedAdjustment->adjustment_type === StockAdjustmentType::IN) {
                     $unitRate = round((float) $item->unit_price, 2);
+
+                    if ($unitRate <= 0) {
+                        throw new \DomainException(
+                            ($item->product?->name ?? 'Selected product').' needs a unit price. Without it the stock value would be zero.'
+                        );
+                    }
+
                     $totalPrice = round($quantity * $unitRate, 2);
 
                     $balance = $this->stockService->increaseBalance(
@@ -135,12 +147,40 @@ class StockAdjustmentService
 
             $lockedAdjustment->update([
                 'status' => StockAdjustmentStatus::POSTED->value,
+                'transaction_id' => $this->postToLedger($lockedAdjustment, $actorId)?->id,
                 'posted_by' => $actorId,
                 'posted_at' => now(),
             ]);
 
             return $lockedAdjustment->refresh();
         });
+    }
+
+    /** Inventory in the ledger moves by the same value as the stock. */
+    protected function postToLedger(StockAdjustment $adjustment, int $actorId): ?Transaction
+    {
+        $value = round((float) $adjustment->items->sum(fn ($item): float => (float) $item->total_price), 2);
+
+        if ($value <= 0) {
+            return null; // stock without value: nothing to account for
+        }
+
+        $event = match (true) {
+            $adjustment->adjustment_type === StockAdjustmentType::OUT => 'inventory.adjustment_out',
+            $adjustment->is_opening => 'inventory.opening_stock',
+            default => 'inventory.adjustment_in',
+        };
+
+        return $this->postingEngine->record($event, new PostingContext(
+            amount: $value,
+            datetime: $adjustment->adjustment_date->format('Y-m-d').' 00:00:00',
+            referenceType: StockAdjustment::class,
+            referenceId: (int) $adjustment->id,
+            referenceNo: $adjustment->adjustment_no,
+            method: EntryMethod::JOURNAL->value,
+            notes: ($adjustment->reason ?: 'Stock Adjustment').' #'.$adjustment->adjustment_no.' - '.$adjustment->store?->name,
+            actorId: $actorId,
+        ));
     }
 
     public function cancelAdjustment(StockAdjustment $stockAdjustment, ?int $userId = null): StockAdjustment

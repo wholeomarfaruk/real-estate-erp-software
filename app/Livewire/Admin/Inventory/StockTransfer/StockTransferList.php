@@ -111,9 +111,9 @@ class StockTransferList extends Component
         }
     }
 
-    public function completeTransfer(int $transferId): void
+    public function dispatchTransfer(int $transferId): void
     {
-        $this->authorizePermission('inventory.stock.transfer.complete');
+        $this->authorizePermission('inventory.stock.transfer.dispatch');
 
         $transfer = TransferTransaction::query()->find($transferId);
 
@@ -126,8 +126,8 @@ class StockTransferList extends Component
         $this->ensureTransferAccessible($transfer);
 
         try {
-            app(StockTransferService::class)->completeTransfer($transfer, (int) auth()->id());
-            $this->dispatch('toast', ['type' => 'success', 'message' => 'Transfer completed successfully.']);
+            app(StockTransferService::class)->dispatchTransfer($transfer, (int) auth()->id());
+            $this->dispatch('toast', ['type' => 'success', 'message' => 'Goods dispatched. They are now in transit.']);
         } catch (\Throwable $throwable) {
             $this->dispatch('toast', ['type' => 'error', 'message' => $throwable->getMessage()]);
         }
@@ -227,6 +227,7 @@ class StockTransferList extends Component
         $totalTransfers = (clone $statsQuery)->count();
         $draftTransfers = (clone $statsQuery)->where('status', TransferStatus::DRAFT->value)->count();
         $approvedTransfers = (clone $statsQuery)->where('status', TransferStatus::APPROVED->value)->count();
+        $inTransitTransfers = (clone $statsQuery)->inTransit()->count();
         $completedTransfers = (clone $statsQuery)->where('status', TransferStatus::COMPLETED->value)->count();
 
         $storesQuery = Store::query()->active()->orderBy('name');
@@ -242,6 +243,7 @@ class StockTransferList extends Component
             'totalTransfers' => $totalTransfers,
             'draftTransfers' => $draftTransfers,
             'approvedTransfers' => $approvedTransfers,
+            'inTransitTransfers' => $inTransitTransfers,
             'completedTransfers' => $completedTransfers,
         ])->layout('layouts.admin.admin');
     }

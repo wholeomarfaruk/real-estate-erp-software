@@ -1,5 +1,5 @@
 <div x-data x-init="$store.pageName = { name: '{{ $editMode ? 'Edit Stock Request' : 'Create Stock Request' }}', slug: 'stock-requests' }"
-    class="pb-24 sm:pb-0">
+    class="inv-page">
     <div class="flex flex-wrap items-center justify-between gap-3">
         <h1 class="text-gray-500 text-base sm:text-lg font-bold" x-cloak x-text="$store.pageName?.name ?? ''"></h1>
 
@@ -225,8 +225,8 @@
                                 <x-input-error for="items.{{ $index }}.quantity" class="mt-1" />
                             </div>
 
-                            {{-- Approved / Fulfilled (read only) --}}
-                            <div class="col-span-1 md:col-span-2">
+                            {{-- Approved / Fulfilled (read only); nothing to show yet on a new request --}}
+                            <div class="{{ $editMode ? '' : 'hidden md:block' }} col-span-1 md:col-span-2">
                                 <label class="text-xs font-medium text-gray-600 md:hidden">Approved / Fulfilled</label>
                                 <div class="mt-1 md:mt-0 flex h-11 items-center rounded-lg border border-gray-200 bg-gray-50 px-3 text-sm text-gray-600">
                                     {{ $item['approved_quantity'] !== null ? rtrim(rtrim(number_format((float) $item['approved_quantity'], 3, '.', ''), '0'), '.') : '—' }}
@@ -267,8 +267,8 @@
         </div>
 
         {{-- ── Actions (sticky bottom bar on phones) ───────── --}}
-        <div class="fixed inset-x-0 bottom-0 z-20 border-t border-gray-200 bg-white/95 py-3 pl-3 pr-20 backdrop-blur sm:static sm:border-0 sm:bg-transparent sm:p-0 sm:backdrop-blur-none">
-            <div class="flex items-center justify-end gap-2 sm:gap-3">
+        <div>
+            <div class="inv-form-bar flex items-center justify-end gap-2 sm:gap-3">
                 <a href="{{ route('admin.inventory.site_engineer.stock-requests.index') }}"
                     class="inline-flex h-11 items-center justify-center rounded-lg border border-gray-300 bg-white px-4 text-sm font-medium text-gray-700 transition hover:bg-gray-50">
                     Cancel

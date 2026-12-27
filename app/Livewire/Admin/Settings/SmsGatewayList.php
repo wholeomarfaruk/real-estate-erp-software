@@ -32,8 +32,14 @@ class SmsGatewayList extends Component
     public string $fReveSubmitUrl = '';
     public string $fReveStatusUrl = '';
 
+    private function requirePermission(string $action): void
+    {
+        abort_unless(auth()->user()?->can('settings.sms_gateway.' . $action), 403);
+    }
+
     public function openCreate(): void
     {
+        $this->requirePermission('create');
         $this->editingId = null;
         $this->resetFormFields();
         $this->drawerOpen = true;
@@ -41,6 +47,7 @@ class SmsGatewayList extends Component
 
     public function openEdit(int $id): void
     {
+        $this->requirePermission('edit');
         $gateway = SmsGateway::find($id);
         if (!$gateway) return;
 
@@ -75,6 +82,7 @@ class SmsGatewayList extends Component
 
     public function save(): void
     {
+        $this->requirePermission($this->editingId ? 'edit' : 'create');
         $this->validate([
             'fName'     => 'required|string|max:255',
             'fProvider' => 'required|string|max:100',
@@ -130,12 +138,14 @@ class SmsGatewayList extends Component
 
     public function delete(int $id): void
     {
+        $this->requirePermission('delete');
         SmsGateway::find($id)?->delete();
         $this->dispatch('toast', ['type' => 'success', 'message' => 'SMS Gateway deleted.']);
     }
 
     public function setActive(int $id): void
     {
+        $this->requirePermission('edit');
         SmsGateway::where('is_active', true)->update(['is_active' => false]);
         SmsGateway::find($id)?->update(['is_active' => true, 'updated_by' => auth()->id()]);
         $this->dispatch('toast', ['type' => 'success', 'message' => 'SMS Gateway activated.']);

@@ -239,6 +239,7 @@ class StockRequestView extends Component
             ->whereIn('status', [
                 TransferStatus::REQUESTED->value,
                 TransferStatus::APPROVED->value,
+                TransferStatus::IN_TRANSIT->value,
                 TransferStatus::COMPLETED->value,
             ])
             ->where('receiver_store_id', (int) $this->stockRequest->requester_store_id)

@@ -11,13 +11,6 @@ class PropertyFloor extends Model
     protected $table = 'property_floors';
 
     protected $fillable = [
-        // legacy
-        'floor_name',
-        'floor_number',
-        'floor_type',
-        'status',
-        'notes',
-        // new
         'property_id',
         'code',
         'label',

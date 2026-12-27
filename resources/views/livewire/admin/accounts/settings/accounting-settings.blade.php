@@ -161,8 +161,10 @@
                     <div class="flex justify-end gap-2 border-t border-gray-100 px-5 py-3">
                         <button type="button" wire:click="cancelEdit"
                             class="rounded-lg border border-gray-300 bg-white px-4 py-2 text-sm font-medium text-gray-700 transition hover:bg-gray-50">Cancel</button>
+                        @can('accounts.chart.edit')
                         <button type="button" wire:click="save"
                             class="rounded-lg bg-gray-900 px-4 py-2 text-sm font-medium text-white transition hover:bg-gray-800">Save Rule</button>
+                        @endcan
                     </div>
                 @else
                     <div class="grid place-items-center px-6 py-20 text-center text-gray-400">

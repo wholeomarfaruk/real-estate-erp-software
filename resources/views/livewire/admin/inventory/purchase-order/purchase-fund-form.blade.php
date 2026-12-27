@@ -1,4 +1,4 @@
-<div x-data x-init="$store.pageName = { name: 'Fund Release', slug: 'purchase-orders-fund' }">
+<div x-data x-init="$store.pageName = { name: 'Fund Release', slug: 'purchase-orders-fund' }" class="inv-page">
 
     {{-- Breadcrumb --}}
     <div class="flex flex-wrap items-center justify-between gap-4">
@@ -257,7 +257,7 @@
         <h3 class="text-base font-semibold text-gray-800">Fund Release History</h3>
         <div class="mt-4 overflow-hidden rounded-xl border border-gray-200">
             <div class="overflow-x-auto">
-                <table class="min-w-full">
+                <table class="inv-cards min-w-full">
                     <thead>
                         <tr class="border-b border-gray-100 bg-gray-50">
                             <th class="px-4 py-3 text-left text-xs font-medium text-gray-500">Status</th>
@@ -304,15 +304,15 @@
                                 };
                             @endphp
                             <tr class="hover:bg-gray-50">
-                                <td class="px-4 py-3">
+                                <td data-label="Status" class="px-4 py-3">
                                     <span class="inline-flex items-center rounded-full px-2.5 py-0.5 text-[10px] font-semibold uppercase tracking-wide {{ $statusClass }}">
                                         {{ ucfirst($fund->status ?? 'completed') }}
                                     </span>
                                 </td>
-                                <td class="px-4 py-3 text-sm text-gray-700">
+                                <td data-label="Date" class="px-4 py-3 text-sm text-gray-700">
                                     {{ $fund->release_date?->format('d M Y') ?? '—' }}
                                 </td>
-                                <td class="px-4 py-3">
+                                <td data-label="Paid To" class="px-4 py-3">
                                     <span class="inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-medium
                                         {{ $isEmployee ? 'bg-purple-100 text-purple-700' : 'bg-blue-100 text-blue-700' }}">
                                         {{ $isEmployee ? 'Via employee' : 'Supplier (direct)' }}
@@ -321,16 +321,16 @@
                                         <span class="mt-0.5 block font-mono text-[10px] text-gray-400">Ref: {{ $fund->reference_no }}</span>
                                     @endif
                                 </td>
-                                <td class="px-4 py-3 text-sm text-gray-700">
+                                <td data-label="Source Account" class="px-4 py-3 text-sm text-gray-700">
                                     {{ $sourceName ?? '—' }}
                                 </td>
-                                <td class="px-4 py-3 text-sm text-gray-700">{{ $methodLabel }}</td>
-                                <td class="px-4 py-3 text-right text-sm font-semibold text-gray-800">
+                                <td data-label="Method" class="px-4 py-3 text-sm text-gray-700">{{ $methodLabel }}</td>
+                                <td data-label="Amount" class="px-4 py-3 text-right text-sm font-semibold text-gray-800">
                                     {{ number_format((float) $fund->amount, 2) }}
                                 </td>
-                                <td class="px-4 py-3 text-sm text-gray-700">{{ $fund->releaser?->name ?? '—' }}</td>
-                                <td class="px-4 py-3 text-sm text-gray-700">{{ $fund->receiver?->name ?? '—' }}</td>
-                                <td class="px-4 py-3 text-sm text-gray-500">{{ $fund->remarks ?: '—' }}</td>
+                                <td data-label="Released By" class="px-4 py-3 text-sm text-gray-700">{{ $fund->releaser?->name ?? '—' }}</td>
+                                <td data-label="Received By" class="px-4 py-3 text-sm text-gray-700">{{ $fund->receiver?->name ?? '—' }}</td>
+                                <td data-label="Remarks" class="px-4 py-3 text-sm text-gray-500">{{ $fund->remarks ?: '—' }}</td>
                             </tr>
                         @empty
                             <tr>

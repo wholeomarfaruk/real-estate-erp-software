@@ -1,0 +1,197 @@
+/* ───────────────────────────────────────────────────────────────
+   Inventory pages on phones (site engineer, chief engineer, store manager).
+   Nothing here applies from 768px up, so desktop and tablet keep the table layout.
+
+   Hooks used in the Blade files:
+   .inv-page        root of every inventory page
+   .inv-kpis        summary numbers, one swipeable row
+   .inv-filters     filter fields, folded behind a "Filters" button (Alpine: invFilters)
+   .inv-cards       table whose rows become cards; each td carries data-label
+   .inv-cards-form  same, for editable item rows
+   .inv-actions     action card of a detail page, becomes a bottom bar
+   .inv-main        the button(s) that stay visible in that bar
+   .inv-form-bar    Cancel / Save row of a form, becomes a bottom bar
+   .inv-first       section to show right after the summary
+   ─────────────────────────────────────────────────────────────── */
+
+.inv-only-phone { display: none; }
+
+@media (max-width: 767.98px) {
+    .inv-only-phone { display: block; }
+
+    .inv-page { display: flex; flex-direction: column; min-width: 0; }
+    .inv-page > * { min-width: 0; }
+    .inv-page:has(.inv-actions, .inv-form-bar) { padding-bottom: 88px; }
+
+    /* 16px stops iPhones zooming into the field */
+    .inv-page input:not([type="checkbox"]):not([type="radio"]),
+    .inv-page select,
+    .inv-page textarea { font-size: 16px; min-height: 44px; }
+
+    /* Page title is already in the top bar; the breadcrumb becomes one back link */
+    .inv-page > :first-child { order: -5; justify-content: flex-start; }
+    .inv-page > :first-child :is(h1, h1 + p) { display: none; }
+    .inv-page nav:has(> ol) { display: block; }
+    .inv-page nav > ol > li { display: none; }
+    .inv-page nav > ol > li:has(> a):not(:has(~ li > a)) { display: block; }
+    .inv-page nav > ol > li > a { font-size: 14px; padding: 4px 0; }
+    .inv-page nav > ol > li > a::before { content: "‹"; margin-right: 6px; font-size: 20px; line-height: 1; }
+    .inv-page nav > ol > li > a svg { display: none; }
+
+    /* Summary numbers */
+    .inv-page .inv-kpis {
+        display: flex; gap: 8px; margin-top: 8px; padding-bottom: 2px;
+        overflow-x: auto; scrollbar-width: none; scroll-snap-type: x proximity;
+    }
+    .inv-page .inv-kpis::-webkit-scrollbar { display: none; }
+    .inv-page .inv-kpis > div { flex: 1 0 auto; min-width: 104px; padding: 8px 12px; border-radius: 12px; scroll-snap-align: start; }
+    .inv-page .inv-kpis > div p { white-space: nowrap; }
+    .inv-page .inv-kpis > div p + p { margin-top: 2px; font-size: 18px; line-height: 24px; }
+
+    /* Label/value blocks sit two to a row */
+    .inv-page .grid.grid-cols-1:not(.inv-kpis):has(> div > p.text-xs:first-child) {
+        grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px;
+    }
+    .inv-page .grid.grid-cols-1:has(> div > p.text-xs:first-child) > div { overflow-wrap: anywhere; }
+
+    .inv-page .rounded-2xl.p-5 { padding: 14px; }
+
+    /* Number and date share a row at the top of a form */
+    .inv-page form .grid.grid-cols-1:has(> div > input[id$="_date"]) { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+    .inv-page form .grid.grid-cols-1:has(> div > input[id$="_date"]) > div { grid-column: 1 / -1; min-width: 0; }
+    .inv-page form .grid.grid-cols-1 > div:has(> input[id$="_no"]:first-of-type):nth-child(-n + 2),
+    .inv-page form .grid.grid-cols-1 > div:has(> input[id$="_date"]):nth-child(-n + 2) { grid-column: auto; }
+
+    .inv-page form input[id$="_date"] { margin-top: 4px; }
+    .inv-page form input[type="checkbox"] { flex: 0 0 auto; width: 20px; height: 20px; }
+
+    /* Filters */
+    .inv-page .inv-filter-box { display: flex; flex-direction: column; gap: 10px; padding: 12px; }
+    .inv-page .inv-filter-box > :not(.inv-filters) { order: -1; margin-top: 0; }
+    .inv-page .inv-filter-box > :not(.inv-filters) > a { width: 100%; min-height: 46px; justify-content: center; }
+    .inv-page .inv-filters { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+    .inv-page .inv-filters > * { grid-column: 1 / -1; }
+    .inv-page .inv-filters > .inv-search { grid-column: 1; }
+    .inv-page .inv-filters:has(> .inv-search) { grid-template-columns: minmax(0, 1fr) auto; }
+    .inv-page .inv-filters:has(> .inv-search) > .inv-filter-toggle { grid-column: 2; }
+    .inv-page .inv-filters:not(.is-open) > :not(.inv-search):not(.inv-filter-toggle) { display: none; }
+    .inv-page .inv-filter-toggle {
+        display: inline-flex; align-items: center; justify-content: center; gap: 6px; height: 44px; padding: 0 14px;
+        border: 1px solid var(--color-gray-300); border-radius: 8px; background: #fff;
+        font-size: 14px; font-weight: 500; color: var(--color-gray-700);
+    }
+    .inv-page .inv-filter-toggle b {
+        min-width: 18px; height: 18px; border-radius: 9px; background: var(--color-indigo-600); color: #fff;
+        font-size: 11px; line-height: 18px; text-align: center;
+    }
+
+    /* Tables become cards */
+    .inv-page div:has(> .inv-cards) { overflow: visible; min-height: 0; }
+    .inv-page div:has(> div > .inv-cards) { overflow: visible; border: 0; background: transparent; }
+    .inv-page div:has(> div > div > .inv-cards).border-t { padding: 10px; }
+    .inv-cards, .inv-cards > tbody, .inv-cards > tfoot { display: block; width: 100%; }
+    .inv-cards > thead { display: none; }
+    .inv-cards > tbody { counter-reset: inv-row; }
+    .inv-cards > tbody > tr {
+        position: relative; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px 12px;
+        margin-bottom: 10px; padding: 12px; border: 1px solid var(--color-gray-200); border-radius: 12px; background: #fff;
+    }
+    .inv-cards > tbody > tr > td { display: block; min-width: 0; padding: 0; text-align: left; overflow-wrap: anywhere; }
+    .inv-cards > tbody > tr > td[data-label]::before,
+    .inv-cards > tfoot > tr > td[data-label]::before {
+        content: attr(data-label); display: block; margin-bottom: 2px;
+        font-size: 11px; line-height: 16px; font-weight: 500; color: var(--color-gray-500);
+    }
+    .inv-cards > tbody > tr > td:first-child { grid-column: 1 / -1; font-size: 15px; font-weight: 600; }
+    .inv-cards > tbody > tr > td:first-child::before { display: none; }
+    .inv-cards > tbody > tr > td[colspan] { grid-column: 1 / -1; padding: 20px 0; text-align: center; font-weight: 400; }
+    .inv-cards > tbody > tr > td.inv-wide { grid-column: 1 / -1; }
+    .inv-cards > tbody > tr > td input:not([type="checkbox"]) { width: 100%; }
+
+    .inv-cards .inv-triple { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+
+    /* Status right under the record number */
+    .inv-cards:not(.inv-cards-form) > tbody > tr:has(> td[data-label="Actions"]) > td { order: 3; }
+    .inv-cards > tbody > tr:has(> td[data-label="Actions"]) > td:first-child { order: 0; }
+    .inv-cards > tbody > tr:has(> td[data-label="Actions"]) > td[data-label="Status"] { order: 1; }
+    .inv-cards > tbody > tr:has(> td[data-label="Actions"]) > td[data-label="Priority"] { order: 2; }
+    .inv-cards > tbody > tr:has([data-inv-view])::after { order: 4; }
+
+    /* Row menu sits in the corner of the card */
+    .inv-cards > tbody > tr:has(> td[data-label="Actions"]) > td:first-child { padding-right: 48px; }
+    .inv-cards > tbody > tr > td[data-label="Actions"] { position: absolute; top: 8px; right: 8px; }
+    .inv-cards > tbody > tr > td[data-label="Actions"]::before { display: none; }
+    .inv-cards > tbody > tr > td[data-label="Actions"] button.h-9 { width: 42px; height: 42px; }
+    .inv-cards > tbody > tr > td[data-label="Actions"] .absolute a,
+    .inv-cards > tbody > tr > td[data-label="Actions"] .absolute button { min-height: 44px; font-size: 15px; }
+
+    /* Whole card opens the record */
+    .inv-cards > tbody > tr:has([data-inv-view]) { cursor: pointer; }
+    .inv-cards > tbody > tr:has([data-inv-view]):active { background: var(--color-gray-50); }
+    .inv-cards > tbody > tr:has([data-inv-view])::after {
+        content: "View details ›"; grid-column: 1 / -1; padding-top: 8px; border-top: 1px solid var(--color-gray-100);
+        font-size: 13px; font-weight: 600; color: var(--color-indigo-600);
+    }
+
+    /* Editable item rows */
+    .inv-cards-form > tbody > tr { counter-increment: inv-row; padding-top: 48px; background: var(--color-gray-50); }
+    .inv-cards-form > tbody > tr:has(> td[colspan]) { padding-top: 12px; }
+    .inv-cards-form > tbody > tr:not(:has(> td[colspan]))::before {
+        content: "Item " counter(inv-row); position: absolute; top: 14px; left: 12px;
+        font-size: 13px; font-weight: 600; color: var(--color-gray-600);
+    }
+    .inv-cards-form > tbody > tr > td:first-child { font-weight: 400; }
+    .inv-cards-form > tbody > tr > td:first-child::before { display: block; }
+    .inv-cards-form > tbody > tr > td[data-label="Action"] { position: absolute; top: 6px; right: 8px; }
+    .inv-cards-form > tbody > tr > td[data-label="Action"]::before { display: none; }
+    .inv-cards-form > tbody > tr > td[data-label^="Remarks"] { grid-column: 1 / -1; }
+
+    /* Totals */
+    .inv-cards > tfoot > tr { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 10px 12px; }
+    .inv-cards > tfoot > tr > td { display: block; padding: 0; }
+    .inv-cards > tfoot > tr > td:empty { display: none; }
+
+    /* Bottom bars */
+    .inv-page .inv-form-bar,
+    .inv-page .inv-actions {
+        position: fixed; inset: auto 0 0 0; z-index: 25; margin: 0; border: 0; border-top: 1px solid var(--color-gray-200);
+        border-radius: 0; background: #fff; padding: 10px 12px calc(10px + env(safe-area-inset-bottom));
+        box-shadow: 0 -4px 16px rgb(0 0 0 / .06);
+    }
+    .inv-page .inv-form-bar { display: flex; flex-wrap: nowrap; gap: 8px; }
+    .inv-page .inv-form-bar > * { flex: 1 1 0; justify-content: center; min-height: 46px; padding: 0 8px; text-align: center; }
+    .inv-page .inv-form-bar > a:first-child { flex: 0 0 auto; padding: 0 14px; }
+
+    .inv-page .inv-actions { display: flex; gap: 8px; }
+    .inv-page .inv-actions > h3,
+    .inv-page .inv-actions > p { display: none; }
+    .inv-page .inv-actions > .inv-more {
+        display: inline-flex; flex: 0 0 auto; align-items: center; justify-content: center; min-height: 46px; padding: 0 16px;
+        border: 1px solid var(--color-gray-300); border-radius: 8px; background: #fff; font-size: 14px; font-weight: 500; color: var(--color-gray-700);
+    }
+    .inv-page .inv-actions > .inv-list { display: flex; flex: 1 1 0; gap: 8px; margin: 0; }
+    .inv-page .inv-actions > .inv-list > * { flex: 1 1 0; min-height: 46px; margin: 0; padding: 0 10px; }
+    .inv-page .inv-actions:not(.is-open) > .inv-list > :not(.inv-main) { display: none; }
+    .inv-page .inv-actions:not(.is-open):not(:has(.inv-main)) > .inv-list { display: none; }
+    .inv-page .inv-actions:not(:has(.inv-main)) > .inv-more { flex: 1 1 0; }
+
+    /* All actions open */
+    .inv-page .inv-actions.is-open { flex-direction: column-reverse; max-height: 80vh; overflow-y: auto; border-radius: 16px 16px 0 0; box-shadow: 0 0 0 100vmax rgb(0 0 0 / .45); z-index: 45; }
+    .inv-page .inv-actions.is-open > .inv-list { flex-direction: column; }
+    .inv-page .inv-actions.is-open > .inv-list > * { flex: 0 0 auto; }
+    .inv-page .inv-actions.is-open > .inv-more { flex: 0 0 auto; }
+
+    .inv-page > .inv-first { order: -3; }
+    .inv-page > .inv-summary { order: -4; }
+
+    /* Dialogs open from the bottom and scroll inside */
+    .inv-page .fixed.inset-0.flex { align-items: flex-end; padding: 0; }
+    .inv-page .fixed.inset-0 > [class*="max-w-"] { max-height: 88vh; overflow-y: auto; border-radius: 16px 16px 0 0; }
+
+    /* Keep the notification button clear of the bottom bar */
+    body:has(.inv-form-bar, .inv-actions) .app-bell { bottom: 84px; }
+}
+
+@media (min-width: 768px) {
+    .inv-filter-toggle, .inv-more { display: none; }
+}

@@ -19,9 +19,11 @@ class StockAdjustment extends Model
         'adjustment_date',
         'store_id',
         'adjustment_type',
+        'is_opening',
         'reason',
         'remarks',
         'status',
+        'transaction_id',
         'created_by',
         'posted_by',
         'posted_at',
@@ -30,6 +32,7 @@ class StockAdjustment extends Model
     protected $casts = [
         'adjustment_date' => 'date',
         'adjustment_type' => StockAdjustmentType::class,
+        'is_opening' => 'boolean',
         'status' => StockAdjustmentStatus::class,
         'posted_at' => 'datetime',
     ];
@@ -37,6 +40,11 @@ class StockAdjustment extends Model
     public function store(): BelongsTo
     {
         return $this->belongsTo(Store::class);
+    }
+
+    public function transaction(): BelongsTo
+    {
+        return $this->belongsTo(Transaction::class);
     }
 
     public function creator(): BelongsTo

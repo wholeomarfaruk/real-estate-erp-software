@@ -93,7 +93,7 @@ class PurchaseOrderDocumentController extends Controller
         return [
             'requester:id,name',
             'store:id,name,code,address',
-            'supplier:id,code,name,company_name,phone,email,address',
+            'supplier:id,code,name,contact_person,phone,email,address',
             'engineerApprover:id,name',
             'chairmanApprover:id,name',
             'accountsApprover:id,name',

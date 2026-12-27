@@ -4,6 +4,7 @@ namespace App\Livewire\Admin\Inventory\PurchaseOrder;
 
 use App\Enums\Inventory\PurchaseMode;
 use App\Enums\Inventory\PurchaseOrderStatus;
+use App\Enums\Inventory\StoreType;
 use App\Livewire\Admin\Inventory\Concerns\InteractsWithInventoryAccess;
 use App\Models\Product;
 use App\Models\PurchaseOrder;
@@ -116,6 +117,7 @@ class PurchaseOrderForm extends Component
         $this->order_date = now()->toDateString();
         $this->purchase_mode = PurchaseMode::CASH->value;
         $this->fund_request_amount = 0;
+        $this->store_id = $this->onlyStoreId(StoreType::OFFICE);
         $this->items[] = $this->blankItem();
 
         $copyPurchaseOrderId = (int) request()->integer('copy');

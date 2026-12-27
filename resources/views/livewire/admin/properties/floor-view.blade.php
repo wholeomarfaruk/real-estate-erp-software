@@ -5,24 +5,24 @@
 
     <div class="mt-4 bg-white rounded-lg p-4">
         <div class="mb-4">
-            <h2 class="text-lg font-semibold">{{ $floor->floor_name }}</h2>
+            <h2 class="text-lg font-semibold">{{ $floor->label }}</h2>
             <p class="text-sm text-gray-600">Property: {{ $property->name }}</p>
         </div>
 
         <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
             <div>
-                <p class="text-sm text-gray-500">Number</p>
-                <p class="text-theme-sm">{{ $floor->floor_number }}</p>
+                <p class="text-sm text-gray-500">Code</p>
+                <p class="text-theme-sm">{{ $floor->code ?: '—' }}</p>
             </div>
 
             <div>
-                <p class="text-sm text-gray-500">Type</p>
-                <p class="text-theme-sm">{{ $floor->floor_type }}</p>
+                <p class="text-sm text-gray-500">Area (sqft)</p>
+                <p class="text-theme-sm">{{ $floor->floor_area ? number_format((float) $floor->floor_area) : '—' }}</p>
             </div>
 
             <div>
-                <p class="text-sm text-gray-500">Status</p>
-                <p class="text-theme-sm">{{ ucfirst($floor->status) }}</p>
+                <p class="text-sm text-gray-500">Remarks</p>
+                <p class="text-theme-sm">{{ $floor->remarks ?: '—' }}</p>
             </div>
         </div>
 

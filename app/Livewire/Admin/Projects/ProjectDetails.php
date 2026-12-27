@@ -36,6 +36,7 @@ class ProjectDetails extends Component
     public $edit_image;
     public $edit_chief_engineer_id;
     public $edit_site_engineer_id;
+    public array $edit_engineer_ids = [];
 
     // ── Construction Progress modal ─────────────────────
     public bool $progressModal = false;
@@ -44,7 +45,7 @@ class ProjectDetails extends Component
 
     public function mount(Project $project)
     {
-        if (!auth()->user()->can('project.view')) {
+        if (!auth()->user()->can('project.view') || !$project->isVisibleTo(auth()->user())) {
             abort(403, 'Unauthorized action.');
         }
 
@@ -202,6 +203,7 @@ class ProjectDetails extends Component
         $this->edit_image             = $p->image;
         $this->edit_chief_engineer_id = $p->chief_engineer_id;
         $this->edit_site_engineer_id  = $p->site_engineer_id;
+        $this->edit_engineer_ids      = $p->otherEngineerIds();
 
         $this->editModal = true;
         // Alpine already opened the modal; signal it to hide the skeleton
@@ -235,6 +237,8 @@ class ProjectDetails extends Component
             'edit_description'     => 'nullable|string|max:2000',
             'edit_chief_engineer_id' => 'nullable|exists:users,id',
             'edit_site_engineer_id'  => 'nullable|exists:users,id',
+            'edit_engineer_ids'      => 'array',
+            'edit_engineer_ids.*'    => 'integer|exists:users,id',
         ]);
 
         $this->project->update([
@@ -255,6 +259,7 @@ class ProjectDetails extends Component
             'chief_engineer_id' => $this->edit_chief_engineer_id ?: null,
             'site_engineer_id'  => $this->edit_site_engineer_id ?: null,
         ]);
+        $this->project->syncEngineers($this->edit_engineer_ids);
 
         $this->project->refresh()->load([
             'floors', 'units', 'timelinePhases.tasks',
@@ -291,10 +296,12 @@ class ProjectDetails extends Component
         $remaining  = $budget - $totalSpent;
         $daysLeft   = $this->project->daysToHandover();
 
-        $engineers = User::assignableEmployees([
+        $engineers = User::assignableToProject([
                 $this->edit_chief_engineer_id,
                 $this->edit_site_engineer_id,
+                ...$this->edit_engineer_ids,
             ])
+            ->with('roles:id,name')
             ->orderBy('name')
             ->get(['id', 'name']);
         $showEditButton = true;

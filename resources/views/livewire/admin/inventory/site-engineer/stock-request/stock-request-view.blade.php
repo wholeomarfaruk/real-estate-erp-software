@@ -1,4 +1,4 @@
-<div x-data x-init="$store.pageName = { name: 'Stock Request Details', slug: 'stock-request-view' }">
+<div x-data x-init="$store.pageName = { name: 'Stock Request Details', slug: 'stock-request-view' }" class="inv-page">
     <div class="flex flex-wrap justify-between gap-6">
         <h1 class="text-gray-500 text-lg font-bold">Stock Request Details</h1>
 
@@ -13,7 +13,7 @@
                     </a>
                 </li>
                 <li>
-                    <a class="inline-flex items-center gap-1.5 text-sm text-gray-500" href="{{ route('admin.inventory.stock-requests.index') }}">
+                    <a class="inline-flex items-center gap-1.5 text-sm text-gray-500" href="{{ route('admin.inventory.site_engineer.stock-requests.index') }}">
                         Stock Request
                         <svg class="stroke-current" width="17" height="16" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor">
                             <path stroke-linecap="round" stroke-linejoin="round" d="m5.25 4.5 7.5 7.5-7.5 7.5m6-15 7.5 7.5-7.5 7.5" />
@@ -25,7 +25,7 @@
         </nav>
     </div>
 
-    <div class="mt-4 grid grid-cols-1 gap-4 xl:grid-cols-3">
+    <div class="inv-summary mt-4 grid grid-cols-1 gap-4 xl:grid-cols-3">
         <div class="rounded-2xl border border-gray-200 bg-white p-5 sm:p-6 xl:col-span-2">
             <div class="flex items-start justify-between gap-4">
                 <div>
@@ -107,22 +107,23 @@
             @endif
         </div>
 
-        <div class="rounded-2xl border border-gray-200 bg-white p-5 sm:p-6">
+        <div class="inv-actions rounded-2xl border border-gray-200 bg-white p-5 sm:p-6" x-data="{ more: false }" :class="more && 'is-open'" @click.outside="more = false">
             <h3 class="text-base font-semibold text-gray-800">Actions</h3>
             <p class="mt-1 text-xs text-gray-500">Request itself does not move stock. Transfers fulfill it.</p>
+            <button type="button" class="inv-more" @click="more = !more" x-text="more ? 'Close' : 'More options'">More options</button>
 
-            <div class="mt-4 space-y-2">
-                <a href="{{ route('admin.inventory.stock-requests.index') }}" class="inline-flex w-full items-center justify-center rounded-lg border border-gray-300 bg-white px-4 py-2 text-sm font-medium text-gray-700 transition hover:bg-gray-50">
+            <div class="inv-list mt-4 space-y-2">
+                <a href="{{ route('admin.inventory.site_engineer.stock-requests.index') }}" class="inline-flex w-full items-center justify-center rounded-lg border border-gray-300 bg-white px-4 py-2 text-sm font-medium text-gray-700 transition hover:bg-gray-50">
                     Back to List
                 </a>
 
-                @can('inventory.stock_request.update')
+                @canany(['inventory.site_engineer.stock_request.update', 'inventory.stock_request.update'])
                     @if ($stockRequest->status?->value === 'draft')
-                        <a href="{{ route('admin.inventory.stock-requests.edit', $stockRequest) }}" class="inline-flex w-full items-center justify-center rounded-lg border border-gray-300 bg-white px-4 py-2 text-sm font-medium text-gray-700 transition hover:bg-gray-50">
+                        <a href="{{ route('admin.inventory.site_engineer.stock-requests.edit', $stockRequest) }}" class="inline-flex w-full items-center justify-center rounded-lg border border-gray-300 bg-white px-4 py-2 text-sm font-medium text-gray-700 transition hover:bg-gray-50">
                             Edit Draft
                         </a>
                     @endif
-                @endcan
+                @endcanany
 
                 @can('inventory.site_engineer.stock_request.submit')
                     @if ($stockRequest->status?->value === 'draft')
@@ -133,7 +134,7 @@
                                 text: 'This will move the request to pending approval.',
                                 confirmText: 'Yes, submit'
                             })"
-                            class="inline-flex w-full items-center justify-center rounded-lg bg-indigo-600 px-4 py-2 text-sm font-medium text-white transition hover:bg-indigo-700">
+                            class="inv-main inline-flex w-full items-center justify-center rounded-lg bg-indigo-600 px-4 py-2 text-sm font-medium text-white transition hover:bg-indigo-700">
                             Submit Request
                         </button>
                     @endif
@@ -188,13 +189,13 @@
     </div>
 
     @if ($stockRequest->status?->value === 'pending' && (auth()->user()?->can('inventory.site_engineer.stock_request.approve') || auth()->user()?->can('inventory.site_engineer.stock_request.reject')))
-        <div class="mt-4 rounded-2xl border border-gray-200 bg-white p-5 sm:p-6">
+        <div class="inv-first mt-4 rounded-2xl border border-gray-200 bg-white p-5 sm:p-6">
             <h3 class="text-base font-semibold text-gray-800">Approval Section</h3>
             <p class="mt-1 text-xs text-gray-500">You can adjust approved quantities before approving.</p>
 
             <div class="mt-4 overflow-hidden rounded-xl border border-gray-200">
                 <div class="max-w-full overflow-x-auto">
-                    <table class="min-w-full">
+                    <table class="inv-cards min-w-full">
                         <thead>
                             <tr class="border-b border-gray-100 bg-gray-50">
                                 <th class="px-4 py-3 text-left text-xs font-medium text-gray-500">Product</th>
@@ -205,14 +206,14 @@
                         <tbody class="divide-y divide-gray-100">
                             @foreach ($stockRequest->items as $item)
                                 <tr>
-                                    <td class="px-4 py-3 text-sm text-gray-700 min-w-[220px]">
+                                    <td data-label="Product" class="px-4 py-3 text-sm text-gray-700 min-w-[220px]">
                                         @include('livewire.admin.inventory.stock-request.partials.item-product', [
                                             'item' => $item,
                                             'canLink' => in_array($stockRequest->status?->value, ['draft', 'pending'], true) && auth()->user()->can('inventory.site_engineer.stock_request.approve'),
                                         ])
                                     </td>
-                                    <td class="px-4 py-3 text-sm text-gray-700">{{ number_format((float) $item->quantity, 3) }}</td>
-                                    <td class="px-4 py-3 min-w-[160px]">
+                                    <td data-label="Requested Qty" class="px-4 py-3 text-sm text-gray-700">{{ number_format((float) $item->quantity, 3) }}</td>
+                                    <td data-label="Approved Qty" class="px-4 py-3 min-w-[160px]">
                                         @can('inventory.site_engineer.stock_request.approve')
                                             <input type="number" min="0" step="0.001" wire:model="approvalQuantities.{{ $item->id }}"
                                                 class="h-10 w-full rounded-lg border border-gray-300 px-3 text-sm text-gray-800 focus:border-indigo-500 focus:outline-none">
@@ -252,7 +253,7 @@
     <div class="mt-4 rounded-2xl border border-gray-200 bg-white p-5 sm:p-6">
         <h3 class="text-base font-semibold text-gray-800">Linked Transfers</h3>
 
-        @if (in_array($stockRequest->status?->value, ['approved', 'partially_fulfilled'], true) && auth()->user()?->can('inventory.site_engineer.stock_request.update'))
+        @if (in_array($stockRequest->status?->value, ['approved', 'partially_fulfilled'], true) && auth()->user()?->can('inventory.stock_request.update'))
             <div class="mt-4 grid grid-cols-1 gap-3 md:grid-cols-3">
                 <div class="md:col-span-2">
                     <label for="transfer_transaction_id" class="text-sm font-medium text-gray-700">Link Transfer</label>
@@ -277,7 +278,7 @@
 
         <div class="mt-4 overflow-hidden rounded-xl border border-gray-200">
             <div class="max-w-full overflow-x-auto">
-                <table class="min-w-full">
+                <table class="inv-cards min-w-full">
                     <thead>
                         <tr class="border-b border-gray-100 bg-gray-50">
                             <th class="px-5 py-3 text-left text-xs font-medium text-gray-500">Transfer No</th>
@@ -299,19 +300,19 @@
                                 };
                             @endphp
                             <tr>
-                                <td class="px-5 py-4 text-sm font-medium text-gray-800">{{ $transfer->transfer_no }}</td>
-                                <td class="px-5 py-4 text-sm text-gray-700">{{ optional($transfer->transfer_date)->format('d M, Y') }}</td>
-                                <td class="px-5 py-4 text-sm text-gray-700">
+                                <td data-label="Transfer No" class="px-5 py-4 text-sm font-medium text-gray-800">{{ $transfer->transfer_no }}</td>
+                                <td data-label="Transfer Date" class="px-5 py-4 text-sm text-gray-700">{{ optional($transfer->transfer_date)->format('d M, Y') }}</td>
+                                <td data-label="Route" class="px-5 py-4 text-sm text-gray-700">
                                     {{ $transfer->senderStore?->name ?? 'N/A' }}
                                     <span class="text-xs text-gray-500">to</span>
                                     {{ $transfer->receiverStore?->name ?? 'N/A' }}
                                 </td>
-                                <td class="px-5 py-4">
+                                <td data-label="Status" class="px-5 py-4">
                                     <span class="inline-flex rounded-full px-2.5 py-1 text-xs font-medium {{ $transferStatusClass }}">
                                         {{ $transfer->status?->label() ?? 'N/A' }}
                                     </span>
                                 </td>
-                                <td class="px-5 py-4">
+                                <td data-label="Action" class="px-5 py-4">
                                     <a href="{{ route('admin.inventory.stock-transfers.view', $transfer) }}" class="text-sm font-medium text-indigo-600 hover:text-indigo-700">
                                         View Transfer
                                     </a>
@@ -328,11 +329,11 @@
         </div>
     </div>
 
-    <div class="mt-4 rounded-2xl border border-gray-200 bg-white p-5 sm:p-6">
+    <div class="inv-first mt-4 rounded-2xl border border-gray-200 bg-white p-5 sm:p-6">
         <h3 class="text-base font-semibold text-gray-800">Items</h3>
         <div class="mt-4 overflow-hidden rounded-xl border border-gray-200">
             <div class="max-w-full overflow-x-auto">
-                <table class="min-w-full">
+                <table class="inv-cards min-w-full">
                     <thead>
                         <tr class="border-b border-gray-100 bg-gray-50">
                             <th class="px-5 py-3 text-left text-xs font-medium text-gray-500">Product</th>
@@ -350,14 +351,14 @@
                                 $remaining = max(0, round($target - (float) $item->fulfilled_quantity, 3));
                             @endphp
                             <tr>
-                                <td class="px-5 py-4 text-sm">
+                                <td data-label="Product" class="px-5 py-4 text-sm">
                                     @include('livewire.admin.inventory.stock-request.partials.item-product', ['item' => $item, 'canLink' => false])
                                 </td>
-                                <td class="px-5 py-4 text-sm text-gray-700">{{ number_format((float) $item->quantity, 3) }}</td>
-                                <td class="px-5 py-4 text-sm text-gray-700">{{ number_format((float) ($item->approved_quantity ?? $item->quantity), 3) }}</td>
-                                <td class="px-5 py-4 text-sm text-gray-700">{{ number_format((float) $item->fulfilled_quantity, 3) }}</td>
-                                <td class="px-5 py-4 text-sm {{ $remaining > 0 ? 'text-indigo-700' : 'text-emerald-700' }}">{{ number_format($remaining, 3) }}</td>
-                                <td class="px-5 py-4 text-sm text-gray-700">{{ $item->remarks ?: 'N/A' }}</td>
+                                <td data-label="Requested Qty" class="px-5 py-4 text-sm text-gray-700">{{ number_format((float) $item->quantity, 3) }}</td>
+                                <td data-label="Approved Qty" class="px-5 py-4 text-sm text-gray-700">{{ number_format((float) ($item->approved_quantity ?? $item->quantity), 3) }}</td>
+                                <td data-label="Fulfilled Qty" class="px-5 py-4 text-sm text-gray-700">{{ number_format((float) $item->fulfilled_quantity, 3) }}</td>
+                                <td data-label="Remaining Qty" class="px-5 py-4 text-sm {{ $remaining > 0 ? 'text-indigo-700' : 'text-emerald-700' }}">{{ number_format($remaining, 3) }}</td>
+                                <td data-label="Remarks" class="px-5 py-4 text-sm text-gray-700">{{ $item->remarks ?: 'N/A' }}</td>
                             </tr>
                         @empty
                             <tr>

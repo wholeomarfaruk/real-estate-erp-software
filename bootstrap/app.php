@@ -17,6 +17,12 @@ return Application::configure(basePath: dirname(__DIR__))
                 ->name('admin.')
                 ->group(base_path('routes/admin.php'));
 
+            // 2. Vendor Panel: a supplier's own orders, bills and payments
+            Route::middleware(['web', 'auth', 'panel:vendor'])
+                ->prefix('vendor')
+                ->name('vendor.')
+                ->group(base_path('routes/vendor.php'));
+
         }
     )
     ->withMiddleware(function (Middleware $middleware): void {

@@ -1,4 +1,4 @@
-<div x-data x-init="$store.pageName = { name: '{{ $editMode ? 'Edit Stock Consumption' : 'Create Stock Consumption' }}', slug: 'stock-consumptions' }">
+<div x-data x-init="$store.pageName = { name: '{{ $editMode ? 'Edit Stock Consumption' : 'Create Stock Consumption' }}', slug: 'stock-consumptions' }" class="inv-page">
     <div class="flex flex-wrap justify-between gap-6">
         <h1 class="text-gray-500 text-lg font-bold" x-cloak x-text="$store.pageName?.name ?? ''"></h1>
 
@@ -102,7 +102,7 @@
 
             <div class="mt-4 overflow-hidden rounded-xl border border-gray-200">
                 <div class="max-w-full overflow-x-auto">
-                    <table class="min-w-full">
+                    <table class="inv-cards inv-cards-form min-w-full">
                         <thead>
                             <tr class="border-b border-gray-100 bg-gray-50">
                                 <th class="px-4 py-3 text-left text-xs font-medium text-gray-500">Product *</th>
@@ -116,7 +116,7 @@
                         <tbody class="divide-y divide-gray-100">
                             @foreach ($items as $index => $item)
                                 <tr>
-                                    <td class="px-4 py-3 min-w-[280px]">
+                                    <td data-label="Product *" class="px-4 py-3 min-w-[280px]">
                                         <select wire:model="items.{{ $index }}.product_id" class="h-10 w-full rounded-lg border border-gray-300 px-3 text-sm text-gray-800 focus:border-indigo-500 focus:outline-none">
                                             <option value="">Select product</option>
                                             @foreach ($products as $product)
@@ -126,27 +126,27 @@
                                         <x-input-error for="items.{{ $index }}.product_id" class="mt-1" />
                                     </td>
 
-                                    <td class="px-4 py-3 min-w-[130px]">
+                                    <td data-label="Qty *" class="px-4 py-3 min-w-[130px]">
                                         <input type="number" min="0.001" step="0.001" wire:model.live="items.{{ $index }}.quantity" class="h-10 w-full rounded-lg border border-gray-300 px-3 text-sm text-gray-800 focus:border-indigo-500 focus:outline-none">
                                         <x-input-error for="items.{{ $index }}.quantity" class="mt-1" />
                                     </td>
 
-                                    <td class="px-4 py-3 min-w-[130px]">
+                                    <td data-label="Rate" class="px-4 py-3 min-w-[130px]">
                                         <input type="number" min="0" step="0.01" wire:model.live="items.{{ $index }}.unit_price" class="h-10 w-full rounded-lg border border-gray-300 px-3 text-sm text-gray-800 focus:border-indigo-500 focus:outline-none">
                                         <x-input-error for="items.{{ $index }}.unit_price" class="mt-1" />
                                     </td>
 
-                                    <td class="px-4 py-3 min-w-[130px]">
+                                    <td data-label="Total" class="px-4 py-3 min-w-[130px]">
                                         <input type="number" min="0" step="0.01" wire:model.live="items.{{ $index }}.total_price" class="h-10 w-full rounded-lg border border-gray-300 px-3 text-sm text-gray-800 focus:border-indigo-500 focus:outline-none">
                                         <x-input-error for="items.{{ $index }}.total_price" class="mt-1" />
                                     </td>
 
-                                    <td class="px-4 py-3 min-w-[220px]">
+                                    <td data-label="Remarks" class="px-4 py-3 min-w-[220px]">
                                         <input type="text" wire:model="items.{{ $index }}.remarks" class="h-10 w-full rounded-lg border border-gray-300 px-3 text-sm text-gray-800 focus:border-indigo-500 focus:outline-none" placeholder="Optional note">
                                         <x-input-error for="items.{{ $index }}.remarks" class="mt-1" />
                                     </td>
 
-                                    <td class="px-4 py-3 text-right">
+                                    <td data-label="Action" class="px-4 py-3 text-right">
                                         <button type="button" wire:click="removeItem({{ $index }})" class="inline-flex items-center rounded-lg border border-red-200 px-3 py-2 text-xs font-medium text-red-600 hover:bg-red-50">
                                             Remove
                                         </button>
@@ -159,7 +159,7 @@
             </div>
         </div>
 
-        <div class="flex flex-wrap items-center justify-end gap-3">
+        <div class="inv-form-bar flex flex-wrap items-center justify-end gap-3">
             <a href="{{ route('admin.inventory.stock-consumptions.index') }}" class="inline-flex items-center rounded-lg border border-gray-300 bg-white px-4 py-2 text-sm font-medium text-gray-700 transition hover:bg-gray-50">
                 Cancel
             </a>

@@ -54,7 +54,7 @@ class StockReceiveService
             }
 
             if (! $lockedReceive->store || $lockedReceive->store->type !== StoreType::OFFICE) {
-                throw new \DomainException('Stock receive is allowed only for office stores.');
+                throw new \DomainException('Stock receive is allowed only for central stores.');
             }
 
             if ($lockedReceive->items->isEmpty()) {

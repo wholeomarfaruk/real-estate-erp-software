@@ -24,12 +24,17 @@ class UnitList extends Component
         }
 
         $this->property = $property;
-        $this->floors = PropertyFloor::where('property_id', $this->property->id)->orderBy('floor_number')->get();
+        $this->floors = PropertyFloor::where('property_id', $this->property->id)->orderBy('sort_order')->orderBy('id')->get();
     }
 
     public function updatedSelectedFloor()
     {
-        // noop, Livewire will re-render
+        $this->resetPage();
+    }
+
+    public function updatedSearch(): void
+    {
+        $this->resetPage();
     }
 
     public function render()
@@ -44,10 +49,11 @@ class UnitList extends Component
                 $query->where('property_floor_id', $this->selectedFloor);
             })
             ->when($this->search, function ($query) {
-                $query->where('unit_number', 'like', '%' . $this->search . '%')
-                    ->orWhere('unit_name', 'like', '%' . $this->search . '%')
-                    ->orWhere('unit_type', 'like', '%' . $this->search . '%');
+                $query->where(fn ($q) => $q->where('code', 'like', '%' . $this->search . '%')
+                    ->orWhere('unit_number', 'like', '%' . $this->search . '%')
+                    ->orWhere('type', 'like', '%' . $this->search . '%'));
             })
+            ->with('floor')
             ->orderBy('created_at', 'desc')
             ->paginate(15);
 
@@ -61,9 +67,14 @@ class UnitList extends Component
             abort(403, 'Unauthorized action.');
         }
 
-        $unit = PropertyUnit::find($id);
+        $unit = PropertyUnit::where('property_id', $this->property->id)->find($id);
         if (!$unit) {
-            session()->flash('error', 'Unit not found.');
+            $this->dispatch('toast', ['type' => 'error', 'message' => 'Unit not found.']);
+            return;
+        }
+
+        if ($unit->hasSales()) {
+            $this->dispatch('toast', ['type' => 'error', 'message' => 'This unit has a sale and cannot be deleted.']);
             return;
         }
 

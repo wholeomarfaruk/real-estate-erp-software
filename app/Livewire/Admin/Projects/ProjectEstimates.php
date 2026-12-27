@@ -46,7 +46,7 @@ class ProjectEstimates extends Component
 
     public function mount(Project $project)
     {
-        if (!auth()->user()->can('project.view')) {
+        if (!auth()->user()->can('project.view') || !$project->isVisibleTo(auth()->user())) {
             abort(403);
         }
         $this->project = $project;

@@ -18,7 +18,7 @@
 
         {{-- Date Selector --}}
         <div class="bg-paper border border-rule rounded-xl p-5 mb-6">
-            <div class="flex items-center gap-4 justify-between">
+            <div class="flex flex-wrap items-center gap-4 justify-between">
                 <div class="flex items-center gap-3">
                     <button wire:click="previousDay()"
                             class="inline-flex items-center justify-center w-10 h-10 rounded hover:bg-ink-5 text-ink-2 hover:text-accent transition">
@@ -27,7 +27,7 @@
                         </svg>
                     </button>
 
-                    <div class="w-48">
+                    <div class="w-40 sm:w-48">
                         <label class="block text-xs font-semibold uppercase tracking-wide text-ink-3 mb-2">Select Date</label>
                         <input type="date" wire:model.live="selectedDate" class="input w-full">
                     </div>

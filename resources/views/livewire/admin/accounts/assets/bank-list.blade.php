@@ -7,6 +7,7 @@
             <p class="text-sm text-gray-500">Company bank, cash, MFS and wallet accounts — balances and ledger links.</p>
         </div>
         <div class="flex items-center gap-2">
+            @can('accounts.payment.create')
             <button type="button" wire:click="openDepositModal"
                 class="inline-flex items-center gap-1.5 rounded-lg border border-emerald-300 bg-emerald-50 px-3.5 py-2 text-sm font-medium text-emerald-700 transition hover:bg-emerald-100">
                 <svg class="h-3.5 w-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"
@@ -16,6 +17,7 @@
                 </svg>
                 Fund Entry
             </button>
+            @endcan
             @can('accounts.chart.edit')
                 <button type="button" wire:click="openCreateModal"
                     class="inline-flex items-center gap-1.5 rounded-lg bg-gray-900 px-3.5 py-2 text-sm font-medium text-white transition hover:bg-gray-800">

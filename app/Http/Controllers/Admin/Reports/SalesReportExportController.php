@@ -15,6 +15,12 @@ class SalesReportExportController extends Controller
 
 
 
+    /** The report's Print button; same clean page as the standalone print. */
+    public function print(string $report, Request $request): View
+    {
+        return $this->printStandalone($report, $request);
+    }
+
     public function printStandalone(string $report, Request $request): View
     {
         $this->authorizePermission('reports.sales.export');

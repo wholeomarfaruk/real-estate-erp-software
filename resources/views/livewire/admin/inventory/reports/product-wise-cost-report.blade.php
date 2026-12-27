@@ -1,4 +1,4 @@
-<div x-data x-init="$store.pageName = { name: 'Product Wise Cost', slug: 'inventory-product-wise-cost' }">
+<div x-data x-init="$store.pageName = { name: 'Product Wise Cost', slug: 'inventory-product-wise-cost' }" class="inv-page">
     <div class="flex flex-wrap items-start justify-between gap-4">
         <div>
             <p class="text-sm font-medium uppercase tracking-[0.2em] text-gray-500">{{ $companyName }}</p>
@@ -50,7 +50,7 @@
 
     <div class="mt-4 rounded-2xl border border-gray-200 bg-white">
         <div class="overflow-x-auto">
-            <table class="min-w-full border-collapse">
+            <table class="inv-cards min-w-full border-collapse">
                 <thead>
                     <tr class="bg-gray-50">
                         <th class="border-b border-gray-200 px-4 py-3 text-left text-xs font-medium text-gray-500">Product Name</th>
@@ -63,16 +63,16 @@
                 <tbody class="divide-y divide-gray-100">
                     @forelse ($rows as $row)
                         <tr>
-                            <td class="px-4 py-3 text-sm font-medium text-gray-800">
+                            <td data-label="Product Name" class="px-4 py-3 text-sm font-medium text-gray-800">
                                 {{ $row->product_name }}
                                 @if ($row->product_sku)
                                     <p class="text-xs text-gray-500">{{ $row->product_sku }}</p>
                                 @endif
                             </td>
-                            <td class="px-4 py-3 text-right text-sm text-gray-700">{{ number_format((float) $row->total_quantity, 3) }}</td>
-                            <td class="px-4 py-3 text-right text-sm text-gray-700">{{ number_format((float) $row->total_cost, 2) }}</td>
-                            <td class="px-4 py-3 text-right text-sm text-gray-700">{{ number_format((float) $row->average_cost, 2) }}</td>
-                            <td class="px-4 py-3">
+                            <td data-label="Total Quantity" class="px-4 py-3 text-right text-sm text-gray-700">{{ number_format((float) $row->total_quantity, 3) }}</td>
+                            <td data-label="Total Cost" class="px-4 py-3 text-right text-sm text-gray-700">{{ number_format((float) $row->total_cost, 2) }}</td>
+                            <td data-label="Average Cost" class="px-4 py-3 text-right text-sm text-gray-700">{{ number_format((float) $row->average_cost, 2) }}</td>
+                            <td data-label="Actions" class="px-4 py-3">
                                 <div class="relative flex justify-end" x-data="{ open: false }">
                                     <button type="button" @click="open = !open" class="inline-flex h-9 w-9 items-center justify-center rounded-md border border-zinc-200 bg-white text-zinc-600 shadow-sm transition hover:bg-zinc-50 hover:text-zinc-900 focus:outline-none focus:ring-2 focus:ring-indigo-500">
                                         <span class="sr-only">Open actions</span>
@@ -128,7 +128,7 @@
             </div>
 
             <div class="mt-4 overflow-x-auto rounded-xl border border-gray-200">
-                <table class="min-w-full border-collapse">
+                <table class="inv-cards min-w-full border-collapse">
                     <thead>
                         <tr class="bg-gray-50">
                             <th class="border-b border-gray-200 px-4 py-3 text-left text-xs font-medium text-gray-500">Date</th>
@@ -142,12 +142,12 @@
                     <tbody class="divide-y divide-gray-100">
                         @forelse ($detailRows as $detail)
                             <tr>
-                                <td class="px-4 py-3 text-sm text-gray-700">{{ $detail->entry_date ? \Illuminate\Support\Carbon::parse($detail->entry_date)->format('d M, Y') : 'N/A' }}</td>
-                                <td class="px-4 py-3 text-sm text-gray-700">{{ $detail->reference_type_label }}</td>
-                                <td class="px-4 py-3 text-sm text-gray-700">{{ $detail->reference_no }}</td>
-                                <td class="px-4 py-3 text-right text-sm text-gray-700">{{ number_format((float) $detail->quantity, 3) }}</td>
-                                <td class="px-4 py-3 text-right text-sm text-gray-700">{{ number_format((float) $detail->rate, 2) }}</td>
-                                <td class="px-4 py-3 text-right text-sm text-gray-700">{{ number_format((float) $detail->amount, 2) }}</td>
+                                <td data-label="Date" class="px-4 py-3 text-sm text-gray-700">{{ $detail->entry_date ? \Illuminate\Support\Carbon::parse($detail->entry_date)->format('d M, Y') : 'N/A' }}</td>
+                                <td data-label="Reference Type" class="px-4 py-3 text-sm text-gray-700">{{ $detail->reference_type_label }}</td>
+                                <td data-label="Reference No / ID" class="px-4 py-3 text-sm text-gray-700">{{ $detail->reference_no }}</td>
+                                <td data-label="Quantity" class="px-4 py-3 text-right text-sm text-gray-700">{{ number_format((float) $detail->quantity, 3) }}</td>
+                                <td data-label="Rate" class="px-4 py-3 text-right text-sm text-gray-700">{{ number_format((float) $detail->rate, 2) }}</td>
+                                <td data-label="Amount" class="px-4 py-3 text-right text-sm text-gray-700">{{ number_format((float) $detail->amount, 2) }}</td>
                             </tr>
                         @empty
                             <tr>

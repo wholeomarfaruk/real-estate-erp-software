@@ -1,4 +1,4 @@
-<div x-data x-init="$store.pageName = { name: 'Purchase Order Details', slug: 'purchase-order-view' }">
+<div x-data x-init="$store.pageName = { name: 'Purchase Order Details', slug: 'purchase-order-view' }" class="inv-page">
     <div class="flex flex-wrap justify-between gap-6">
         <h1 class="text-gray-500 text-lg font-bold">Purchase Order Details</h1>
 
@@ -46,7 +46,7 @@
                 : 'bg-zinc-100 text-zinc-700';
     @endphp
 
-    <div class="mt-4 grid grid-cols-1 gap-4 xl:grid-cols-4">
+    <div class="inv-summary mt-4 grid grid-cols-1 gap-4 xl:grid-cols-4">
         <div class="rounded-2xl border border-gray-200 bg-white p-5 sm:p-6 xl:col-span-3">
             <div class="flex items-start justify-between gap-4">
                 <div>
@@ -113,12 +113,13 @@
             @endif
         </div>
 
-        <div class="rounded-2xl border border-gray-200 bg-white p-5 sm:p-6">
+        <div class="inv-actions rounded-2xl border border-gray-200 bg-white p-5 sm:p-6" x-data="{ more: false }" :class="more && 'is-open'" @click.outside="more = false">
             <h3 class="text-base font-semibold text-gray-800">Actions</h3>
             <p class="mt-1 text-xs text-gray-500">Approval, fund and settlement actions are available by role and
                 status.</p>
+            <button type="button" class="inv-more" @click="more = !more" x-text="more ? 'Close' : 'More options'">More options</button>
 
-            <div class="mt-4 space-y-2">
+            <div class="inv-list mt-4 space-y-2">
                 <a href="{{ route('admin.inventory.purchase-orders.index') }}"
                     class="inline-flex w-full items-center justify-center rounded-lg border border-gray-300 bg-white px-4 py-2 text-sm font-medium text-gray-700 transition hover:bg-gray-50">
                     Back to List
@@ -152,7 +153,7 @@
                                 text: 'This will move PO to engineer approval stage.',
                                 confirmText: 'Yes, submit'
                             })"
-                            class="inline-flex w-full items-center justify-center rounded-lg bg-indigo-600 px-4 py-2 text-sm font-medium text-white transition hover:bg-indigo-700">
+                            class="inv-main inline-flex w-full items-center justify-center rounded-lg bg-indigo-600 px-4 py-2 text-sm font-medium text-white transition hover:bg-indigo-700">
                             Submit
                         </button>
                     @endif
@@ -167,7 +168,7 @@
                                 text: 'This will move PO to chairman approval stage.',
                                 confirmText: 'Yes, approve'
                             })"
-                            class="inline-flex w-full items-center justify-center rounded-lg bg-blue-600 px-4 py-2 text-sm font-medium text-white transition hover:bg-blue-700">
+                            class="inv-main inline-flex w-full items-center justify-center rounded-lg bg-blue-600 px-4 py-2 text-sm font-medium text-white transition hover:bg-blue-700">
                             Engineer Approve
                         </button>
                     @endif
@@ -194,8 +195,23 @@
                                     $wire.chairmanApprove(result.value || null);
                                 });
                             "
-                            class="inline-flex w-full items-center justify-center rounded-lg bg-cyan-600 px-4 py-2 text-sm font-medium text-white transition hover:bg-cyan-700">
+                            class="inv-main inline-flex w-full items-center justify-center rounded-lg bg-cyan-600 px-4 py-2 text-sm font-medium text-white transition hover:bg-cyan-700">
                             Chairman Approve
+                        </button>
+
+                        <button type="button"
+                            @click="Swal.fire({
+                                title: 'Reject this order?',
+                                text: @js($purchaseOrder->po_no),
+                                input: 'textarea',
+                                inputPlaceholder: 'Note (optional)',
+                                showCancelButton: true,
+                                confirmButtonText: 'Reject',
+                                confirmButtonColor: '#dc2626',
+                                reverseButtons: true,
+                            }).then((result) => result.isConfirmed && $wire.chairmanReject(result.value || null))"
+                            class="inv-main inline-flex w-full items-center justify-center rounded-lg bg-red-600 px-4 py-2 text-sm font-medium text-white transition hover:bg-red-700">
+                            Reject
                         </button>
                     @endif
                 @endcan
@@ -209,7 +225,7 @@
                                 text: 'PO will become approved and ready for purchase workflow.',
                                 confirmText: 'Yes, approve'
                             })"
-                            class="inline-flex w-full items-center justify-center rounded-lg bg-emerald-600 px-4 py-2 text-sm font-medium text-white transition hover:bg-emerald-700">
+                            class="inv-main inline-flex w-full items-center justify-center rounded-lg bg-emerald-600 px-4 py-2 text-sm font-medium text-white transition hover:bg-emerald-700">
                             Accounts Approve
                         </button>
                     @endif
@@ -242,7 +258,7 @@
                                 text: 'PO will be closed and moved to completed status.',
                                 confirmText: 'Yes, complete'
                             })"
-                            class="inline-flex w-full items-center justify-center rounded-lg bg-emerald-700 px-4 py-2 text-sm font-medium text-white transition hover:bg-emerald-800">
+                            class="inv-main inline-flex w-full items-center justify-center rounded-lg bg-emerald-700 px-4 py-2 text-sm font-medium text-white transition hover:bg-emerald-800">
                             Complete PO
                         </button>
                     @endif
@@ -329,11 +345,11 @@
         </div>
     </div>
 
-    <div class="mt-4 rounded-2xl border border-gray-200 bg-white p-5 sm:p-6">
+    <div class="inv-first mt-4 rounded-2xl border border-gray-200 bg-white p-5 sm:p-6">
         <h3 class="text-base font-semibold text-gray-800">PO Items and Receive Progress</h3>
         <div class="mt-4 overflow-hidden rounded-xl border border-gray-200">
             <div class="max-w-full overflow-x-auto">
-                <table class="min-w-full">
+                <table class="inv-cards min-w-full">
                     <thead>
                         <tr class="border-b border-gray-100 bg-gray-50">
                             <th class="px-5 py-3 text-left text-xs font-medium text-gray-500">Product</th>
@@ -353,7 +369,7 @@
                                 $item = $summary['item'];
                             @endphp
                             <tr>
-                                <td class="px-5 py-4">
+                                <td data-label="Product" class="px-5 py-4">
 
                                     <div class="flex items-center gap-2">
                                         <div class="flex-1">
@@ -373,7 +389,7 @@
                                         </button>
                                     </div>
                                 </td>
-                                <td class="px-5 py-4">
+                                <td data-label="Supplier" class="px-5 py-4">
                                     <p class="text-sm font-medium text-gray-800">
                                         {{ $item->supplier?->name ?? ($purchaseOrder->supplier?->name ?? 'N/A') }}</p>
                                     <p class="text-xs text-gray-500">
@@ -382,17 +398,17 @@
                                         {{ $item->supplier?->phone ?? ($purchaseOrder->supplier?->phone ?? 'No phone') }}
                                     </p>
                                 </td>
-                                <td class="px-5 py-4 text-sm text-gray-700">
+                                <td data-label="Estimated" class="px-5 py-4 text-sm text-gray-700">
                                     {{ number_format((float) $item->quantity, 3) }} x
                                     {{ number_format((float) $item->estimated_unit_price, 2) }}
                                     <p class="text-xs text-gray-500">
                                         {{ number_format((float) $item->estimated_total_price, 2) }}</p>
                                 </td>
 
-                                <td class="px-5 py-4 text-xs text-gray-700">
+                                <td data-label="Engineer Approval (Qty / Unit / Total)" class="inv-wide px-5 py-4 text-xs text-gray-700">
                                     @can('inventory.purchase_order.engineer_approve')
                                         @if ($purchaseOrder->status?->value === 'pending_engineer')
-                                            <div class="grid grid-cols-1 gap-1">
+                                            <div class="inv-triple grid grid-cols-1 gap-1">
                                                 <input type="number" step="0.001" min="0"
                                                     wire:model.live.debounce.300ms="engineerItemApprovals.{{ $item->id }}.approved_quantity"
                                                     class="w-24 rounded border-gray-300 px-2 py-1 text-xs"
@@ -420,11 +436,11 @@
                                             {{ number_format((float) ($item->eng_approved_total_price ?? 0.0), 2) }}</p>
                                     @endcan
                                 </td>
-                                <td class="px-5 py-4 text-xs text-gray-700">
+                                <td data-label="Approval (Qty / Unit / Total)" class="inv-wide px-5 py-4 text-xs text-gray-700">
                                     @can(['inventory.purchase_order.approvals.update'])
                                      
-                                        @if (true)
-                                            <div class="grid grid-cols-1 gap-1">
+                                        @if ($canChangeApprovals)
+                                            <div class="inv-triple grid grid-cols-1 gap-1">
                                                 <input type="number" step="0.001" min="0"
                                                     wire:model.live.debounce.300ms="chairmanItemApprovals.{{ $item->id }}.approved_quantity"
                                                     class="w-24 rounded border-gray-300 px-2 py-1 text-xs"
@@ -451,11 +467,11 @@
                                             {{ number_format((float) ($item->approved_total_price ?? 0.0), 2) }}</p>
                                     @endcan
                                 </td>
-                                <td class="px-5 py-4 text-sm text-gray-700">
+                                <td data-label="Required Qty" class="px-5 py-4 text-sm text-gray-700">
                                     {{ number_format($summary['required_qty'], 3) }}</td>
-                                <td class="px-5 py-4 text-sm text-emerald-700">
+                                <td data-label="Received Qty" class="px-5 py-4 text-sm text-emerald-700">
                                     {{ number_format($summary['received_qty'], 3) }}</td>
-                                <td
+                                <td data-label="Remaining Qty"
                                     class="px-5 py-4 text-sm {{ $summary['remaining_qty'] > 0 ? 'text-amber-700' : 'text-emerald-700' }}">
                                     {{ number_format($summary['remaining_qty'], 3) }}
                                 </td>
@@ -480,12 +496,12 @@
                 @endif
             @endcan
             @can('inventory.purchase_order.approvals.update')
-               
+                @if ($approvalsChanged)
                     <button type="button" wire:click="saveApprovalsItems"
                         class="inline-flex items-center rounded-lg bg-cyan-600 px-3 py-1.5 text-xs font-medium text-white hover:bg-cyan-700">
-                        Save Approval Items
+                        {{ $purchaseOrder->status?->value === 'pending_chairman' ? 'Save Approval Items' : 'Save Changes & Send To Chairman' }}
                     </button>
-            
+                @endif
             @endcan
         </div>
     </div>
@@ -495,7 +511,7 @@
             <h3 class="text-base font-semibold text-gray-800">Fund Release History</h3>
             <div class="mt-4 overflow-hidden rounded-xl border border-gray-200">
                 <div class="max-w-full overflow-x-auto">
-                    <table class="min-w-full">
+                    <table class="inv-cards min-w-full">
                         <thead>
                             <tr class="border-b border-gray-100 bg-gray-50">
                                 <th class="px-4 py-3 text-left text-xs font-medium text-gray-500">Date</th>
@@ -507,13 +523,13 @@
                         <tbody class="divide-y divide-gray-100">
                             @forelse ($purchaseOrder->funds as $fund)
                                 <tr>
-                                    <td class="px-4 py-3 text-sm text-gray-700">
+                                    <td data-label="Date" class="px-4 py-3 text-sm text-gray-700">
                                         {{ optional($fund->release_date)->format('d M, Y') }}</td>
-                                    <td class="px-4 py-3 text-sm text-gray-700">
+                                    <td data-label="Type" class="px-4 py-3 text-sm text-gray-700">
                                         {{ $fund->release_type?->label() ?? 'N/A' }}</td>
-                                    <td class="px-4 py-3 text-sm text-gray-700">
+                                    <td data-label="Amount" class="px-4 py-3 text-sm text-gray-700">
                                         {{ number_format((float) $fund->amount, 2) }}</td>
-                                    <td class="px-4 py-3 text-sm text-gray-700">{{ $fund->releaser?->name ?? 'N/A' }}
+                                    <td data-label="Released By" class="px-4 py-3 text-sm text-gray-700">{{ $fund->releaser?->name ?? 'N/A' }}
                                     </td>
                                 </tr>
                             @empty
@@ -532,7 +548,7 @@
             <h3 class="text-base font-semibold text-gray-800">Linked Stock Receives</h3>
             <div class="mt-4 overflow-hidden rounded-xl border border-gray-200">
                 <div class="max-w-full overflow-x-auto">
-                    <table class="min-w-full">
+                    <table class="inv-cards min-w-full">
                         <thead>
                             <tr class="border-b border-gray-100 bg-gray-50">
                                 <th class="px-4 py-3 text-left text-xs font-medium text-gray-500">Receive No</th>
@@ -552,23 +568,23 @@
                                     };
                                 @endphp
                                 <tr>
-                                    <td class="px-4 py-3 text-sm text-gray-700">
+                                    <td data-label="Receive No" class="px-4 py-3 text-sm text-gray-700">
                                         <a href="{{ route('admin.inventory.stock-receives.view', $receive) }}"
                                             class="font-medium text-indigo-600 hover:text-indigo-700">
                                             {{ $receive->receive_no }}
                                         </a>
                                     </td>
-                                    <td class="px-4 py-3 text-sm text-gray-700">
+                                    <td data-label="Date" class="px-4 py-3 text-sm text-gray-700">
                                         {{ optional($receive->receive_date)->format('d M, Y') }}</td>
-                                    <td class="px-4 py-3 text-sm text-gray-700">{{ $receive->store?->name ?? 'N/A' }}
+                                    <td data-label="Store" class="px-4 py-3 text-sm text-gray-700">{{ $receive->store?->name ?? 'N/A' }}
                                     </td>
-                                    <td class="px-4 py-3">
+                                    <td data-label="Status" class="px-4 py-3">
                                         <span
                                             class="inline-flex rounded-full px-2.5 py-1 text-xs font-medium {{ $receiveStatusClass }}">
                                             {{ $receive->status?->label() ?? 'N/A' }}
                                         </span>
                                     </td>
-                                    <td class="px-4 py-3 text-sm text-gray-700">
+                                    <td data-label="Total" class="px-4 py-3 text-sm text-gray-700">
                                         {{ number_format((float) ($receive->grand_total ?? 0), 2) }}</td>
                                 </tr>
                             @empty
@@ -583,113 +599,8 @@
             </div>
         </div>
     </div>
-    <!-- Quantity Details Modal -->
-    @if ($quantityDetails)
-        @php
-            $details = $quantityDetails;
-            $itemIndex = $details['itemIndex'] ?? null;
-            $stockRequestIds = $details['stockRequestIds'] ?? [];
-            $item = $itemIndex !== null ? $items[$itemIndex] ?? null : null;
-            $product = $item ? \App\Models\Product::find($item['product_id']) : null;
-            $stockRequests = collect();
-
-            if ($product && is_array($stockRequestIds) && count($stockRequestIds)) {
-                $stockRequests = \App\Models\StockRequest::with('items.product')
-                    ->whereIn('id', $stockRequestIds)
-                    ->get();
-            }
-        @endphp
-        <div class="fixed inset-0 z-50 flex items-center justify-center bg-black bg-opacity-50"
-            wire:click="closeQuantityModal">
-            <div class="w-full max-w-2xl rounded-2xl border border-gray-200 bg-white p-5 sm:p-6" @click.stop>
-                <div class="flex items-center justify-between">
-                    <h3 class="text-lg font-semibold text-gray-800">Quantity Details</h3>
-                    <button type="button" wire:click="closeQuantityModal"
-                        class="text-gray-400 transition hover:text-gray-600">
-                        <svg class="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-                                d="M6 18L18 6M6 6l12 12" />
-                        </svg>
-                    </button>
-                </div>
-
-                @if ($product && $stockRequests->isNotEmpty())
-                    <div class="mt-4 space-y-4">
-                        <div>
-                            <p class="text-xs font-medium text-gray-500">Product</p>
-                            <p class="mt-1 text-sm font-medium text-gray-800">{{ $product->name }}</p>
-                        </div>
-
-                        <div class="grid gap-3">
-                            @foreach ($stockRequests as $stockRequest)
-                                @php
-                                    $requestItem = $stockRequest->items->firstWhere('product_id', $product->id);
-                                    $requestedQty = $requestItem
-                                        ? ($requestItem->approved_quantity ?:
-                                        $requestItem->quantity)
-                                        : 0;
-                                    $fulfilledQty = $requestItem ? $requestItem->fulfilled_quantity : 0;
-                                    $remainingQty = $requestedQty - $fulfilledQty;
-                                    $currentStock = 0;
-                                    $toPurchase = max(0, $remainingQty - $currentStock);
-                                @endphp
-
-                                <div class="rounded-2xl border border-gray-200 bg-slate-50 p-4">
-                                    <p class="text-xs font-medium text-gray-500">Stock Request</p>
-                                    <p class="mt-1 text-sm font-semibold text-gray-800">
-                                        {{ $stockRequest->request_no }} - {{ $stockRequest->requesterStore?->name }}
-                                    </p>
-
-                                    <div class="mt-4 grid grid-cols-2 gap-3">
-                                        <div class="rounded-lg bg-blue-50 px-3 py-2">
-                                            <p class="text-xs text-blue-700">Total Requested</p>
-                                            <p class="mt-1 text-sm font-semibold text-blue-700">
-                                                {{ number_format($requestedQty, 3) }}</p>
-                                        </div>
-                                        <div class="rounded-lg bg-emerald-50 px-3 py-2">
-                                            <p class="text-xs text-emerald-700">Already Fulfilled</p>
-                                            <p class="mt-1 text-sm font-semibold text-emerald-700">
-                                                {{ number_format($fulfilledQty, 3) }}</p>
-                                        </div>
-                                        <div class="rounded-lg bg-amber-50 px-3 py-2">
-                                            <p class="text-xs text-amber-700">Remaining</p>
-                                            <p class="mt-1 text-sm font-semibold text-amber-700">
-                                                {{ number_format($remainingQty, 3) }}</p>
-                                        </div>
-                                        <div class="rounded-lg bg-gray-50 px-3 py-2">
-                                            <p class="text-xs text-gray-700">Current Stock</p>
-                                            <p class="mt-1 text-sm font-semibold text-gray-700">
-                                                {{ number_format($currentStock, 3) }}</p>
-                                        </div>
-                                    </div>
-
-                                    <div class="mt-4 rounded-lg bg-indigo-50 px-3 py-2">
-                                        <p class="text-xs text-indigo-700">Quantity to Purchase</p>
-                                        <p class="mt-1 text-lg font-semibold text-indigo-700">
-                                            {{ number_format($toPurchase, 3) }}</p>
-                                    </div>
-                                </div>
-                            @endforeach
-                        </div>
-                    </div>
-                @endif
-
-                <div class="mt-6 flex justify-end gap-3">
-                    <button type="button" wire:click="closeQuantityModal"
-                        class="inline-flex items-center rounded-lg border border-gray-300 bg-white px-4 py-2 text-sm font-medium text-gray-700 transition hover:bg-gray-50">
-                        Cancel
-                    </button>
-                    <button type="button" wire:click="confirmLink"
-                        class="inline-flex items-center rounded-lg bg-indigo-600 px-4 py-2 text-sm font-medium text-white transition hover:bg-indigo-700">
-                        Confirm Link
-                    </button>
-                </div>
-            </div>
-        </div>
-    @endif
-
     @if ($linkedRequestDetails)
-        <div class="fixed inset-0 z-50 flex items-center justify-center bg-black bg-opacity-50"
+        <div class="fixed inset-0 z-50 flex items-center justify-center bg-black/50"
             wire:click="closeLinkedRequestDetails">
             <div class="w-full max-w-3xl rounded-2xl border border-gray-200 bg-white p-5 sm:p-6" @click.stop>
                 <div class="flex items-center justify-between">
@@ -725,7 +636,7 @@
                                 {{ number_format($linkedRequestDetails['total_remaining'] ?? 0, 3) }}</p>
                         </div>
                         <div class="rounded-lg bg-slate-50 px-4 py-3">
-                            <p class="text-xs font-medium text-slate-700">Office Stock</p>
+                            <p class="text-xs font-medium text-slate-700">Central Stock</p>
                             <p class="mt-1 text-lg font-semibold text-slate-900">
                                 {{ number_format($linkedRequestDetails['office_stock'] ?? 0, 3) }}</p>
                         </div>

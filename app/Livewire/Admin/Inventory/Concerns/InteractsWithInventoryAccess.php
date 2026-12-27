@@ -2,6 +2,7 @@
 
 namespace App\Livewire\Admin\Inventory\Concerns;
 
+use App\Enums\Inventory\StoreType;
 use App\Models\Store;
 use Illuminate\Database\Eloquent\Builder;
 
@@ -167,5 +168,17 @@ trait InteractsWithInventoryAccess
         }
 
         abort_unless(in_array($storeId, $this->getAccessibleStoreIds(), true), 403, 'You are not allowed to access this store.');
+    }
+
+    /**
+     * The one active store the user could pick, so a form can preselect it. Null when there is a choice to make.
+     */
+    protected function onlyStoreId(StoreType $type, bool $accessibleOnly = true): ?int
+    {
+        $query = Store::query()->active()->where('type', $type);
+
+        $ids = ($accessibleOnly ? $this->applyStoreRestriction($query, 'id') : $query)->limit(2)->pluck('id');
+
+        return $ids->count() === 1 ? (int) $ids->first() : null;
     }
 }

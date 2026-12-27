@@ -10,12 +10,13 @@ use Livewire\Component;
 class ProjectConsumption extends Component
 {
     public Project $project;
+    public string $search       = '';
     public string $filterPhase  = '';
     public string $filterStatus = '';
 
     public function mount(Project $project)
     {
-        if (!auth()->user()->can('project.view')) {
+        if (!auth()->user()->can('project.view') || !$project->isVisibleTo(auth()->user())) {
             abort(403);
         }
         $this->project = $project;
@@ -131,6 +132,7 @@ class ProjectConsumption extends Component
             $totalRemainingValue += $remainingValue;
             $totalOverValue += $extraValue;
 
+            if (trim($this->search) !== '' && mb_stripos($row['name'], trim($this->search)) === false) continue;
             if ($this->filterPhase && $row['work_phase'] !== $this->filterPhase) continue;
             if ($this->filterStatus && $row['status'] !== $this->filterStatus) continue;
 

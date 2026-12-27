@@ -23,6 +23,7 @@ class StockAdjustmentView extends Component
             'store:id,name,code,type',
             'creator:id,name',
             'poster:id,name',
+            'transaction.lines.account:id,name',
             'items.product:id,name,sku',
         ]);
 
@@ -82,6 +83,7 @@ class StockAdjustmentView extends Component
             'store:id,name,code,type',
             'creator:id,name',
             'poster:id,name',
+            'transaction.lines.account:id,name',
             'items.product:id,name,sku',
         ]);
     }

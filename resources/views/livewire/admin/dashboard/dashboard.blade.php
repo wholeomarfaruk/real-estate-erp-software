@@ -21,7 +21,7 @@
 
         {{-- Quick action buttons --}}
         <div class="flex flex-wrap items-center gap-2">
-            @can('accounts.banking.view')
+            @can('accounts.chart.list')
             <a href="{{ route('admin.accounts.banking.index') }}" wire:navigate
                 class="inline-flex items-center gap-1.5 rounded-lg border border-gray-200 bg-white px-3 py-2 text-xs font-medium text-gray-700 shadow-sm transition hover:bg-gray-50">
                 <svg class="h-3.5 w-3.5 text-amber-500" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="7" width="20" height="14" rx="2"/><path d="M16 7V5a2 2 0 0 0-4 0v2"/><line x1="12" y1="12" x2="12" y2="16"/><line x1="10" y1="14" x2="14" y2="14"/></svg>
@@ -35,15 +35,15 @@
                 Expenses
             </a>
             @endcan
-            @can('purchase_order.list')
+            @can('inventory.purchase_order.view')
             <a href="{{ route('admin.inventory.purchase-orders.index') }}" wire:navigate
                 class="inline-flex items-center gap-1.5 rounded-lg border border-gray-200 bg-white px-3 py-2 text-xs font-medium text-gray-700 shadow-sm transition hover:bg-gray-50">
                 <svg class="h-3.5 w-3.5 text-blue-500" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 2L3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"/><line x1="3" y1="6" x2="21" y2="6"/><path d="M16 10a4 4 0 0 1-8 0"/></svg>
                 Purchase Orders
             </a>
             @endcan
-            @can('accounts.bank.list')
-            <a href="{{ route('admin.accounts.banks.index') }}" wire:navigate
+            @can('accounts.chart.list')
+            <a href="{{ route('admin.accounts.banks.list') }}" wire:navigate
                 class="inline-flex items-center gap-1.5 rounded-lg border border-gray-200 bg-white px-3 py-2 text-xs font-medium text-gray-700 shadow-sm transition hover:bg-gray-50">
                 <svg class="h-3.5 w-3.5 text-indigo-500" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="5" width="20" height="14" rx="2"/><line x1="2" y1="10" x2="22" y2="10"/></svg>
                 Banks
@@ -51,6 +51,12 @@
             @endcan
         </div>
     </div>
+
+    @if ($isMD)
+        @can('inventory.purchase_order.chairman_approve')
+            <livewire:admin.approvals.chairman-approvals />
+        @endcan
+    @endif
 
     {{-- ══════════════════════════════════════════════════ KPI CARDS ══ --}}
     @if(count($kpis) > 0)
@@ -67,14 +73,14 @@
             ];
             $c = $colors[$kpi['color']] ?? $colors['indigo'];
         @endphp
-        <div class="rounded-2xl border {{ $c['border'] }} {{ $c['bg'] }} px-5 py-4 shadow-sm">
+        <div class="rounded-2xl border {{ $c['border'] }} {{ $c['bg'] }} px-4 py-3 sm:px-5 sm:py-4 shadow-sm last:odd:col-span-2 lg:last:odd:col-span-1">
             <div class="flex items-start justify-between">
                 <div class="min-w-0">
                     <p class="text-xs font-medium text-gray-500 truncate">{{ $kpi['label'] }}</p>
-                    <p class="mt-2 text-2xl font-bold text-gray-900 leading-none">{{ $kpi['value'] }}</p>
+                    <p class="mt-2 text-lg 2xl:text-2xl font-bold text-gray-900 leading-none break-words">{{ $kpi['value'] }}</p>
                     <p class="mt-1.5 text-xs {{ $c['text'] }} truncate">{{ $kpi['sub'] }}</p>
                 </div>
-                <div class="{{ $c['icon'] }} flex h-9 w-9 shrink-0 items-center justify-center rounded-xl shadow-sm ml-2">
+                <div class="{{ $c['icon'] }} hidden sm:flex h-9 w-9 shrink-0 items-center justify-center rounded-xl shadow-sm ml-2">
                     @if($kpi['icon'] === 'bank')
                     <svg class="h-4.5 w-4.5 text-white h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="5" width="20" height="14" rx="2"/><line x1="2" y1="10" x2="22" y2="10"/></svg>
                     @elseif($kpi['icon'] === 'income')
@@ -97,6 +103,10 @@
     </div>
     @endif
 
+    @if ($isMD)
+        <livewire:admin.dashboard.chairman-overview />
+    @endif
+
     {{-- ════════════════════════════════ TWO-COLUMN: BANKING + EXPENSES ══ --}}
     @if($isFinance)
     <div class="grid grid-cols-1 gap-6 lg:grid-cols-2">
@@ -105,7 +115,7 @@
         <div class="rounded-2xl border border-gray-200 bg-white shadow-sm overflow-hidden">
             <div class="flex items-center justify-between px-5 py-4 border-b border-gray-100">
                 <h2 class="text-sm font-semibold text-gray-800">Recent Banking Requests</h2>
-                @can('accounts.banking.view')
+                @can('accounts.chart.list')
                 <a href="{{ route('admin.accounts.banking.index') }}" wire:navigate
                     class="text-xs text-indigo-600 hover:text-indigo-800 font-medium">View all →</a>
                 @endcan
@@ -197,7 +207,7 @@
         <div class="rounded-2xl border border-gray-200 bg-white shadow-sm overflow-hidden">
             <div class="flex items-center justify-between px-5 py-4 border-b border-gray-100">
                 <h2 class="text-sm font-semibold text-gray-800">Recent Purchase Orders</h2>
-                @can('purchase_order.list')
+                @can('inventory.purchase_order.view')
                 <a href="{{ route('admin.inventory.purchase-orders.index') }}" wire:navigate
                     class="text-xs text-indigo-600 hover:text-indigo-800 font-medium">View all →</a>
                 @endcan
@@ -208,14 +218,12 @@
             <div class="divide-y divide-gray-50">
                 @foreach($recentPOs as $po)
                 @php
-                    $poBadge = match($po->status) {
-                        'pending'              => 'bg-amber-50 text-amber-700 border-amber-200',
-                        'engineer_approved'    => 'bg-blue-50 text-blue-700 border-blue-200',
-                        'accounts_approved'    => 'bg-violet-50 text-violet-700 border-violet-200',
-                        'chairman_approved'    => 'bg-indigo-50 text-indigo-700 border-indigo-200',
-                        'completed'            => 'bg-emerald-50 text-emerald-700 border-emerald-200',
-                        'cancelled'            => 'bg-red-50 text-red-700 border-red-200',
-                        default                => 'bg-gray-100 text-gray-600 border-gray-200',
+                    $poBadge = match($po->status?->value) {
+                        'pending_engineer', 'pending_chairman', 'pending_accounts' => 'bg-amber-50 text-amber-700 border-amber-200',
+                        'approved', 'partially_received', 'received' => 'bg-blue-50 text-blue-700 border-blue-200',
+                        'completed'             => 'bg-emerald-50 text-emerald-700 border-emerald-200',
+                        'rejected', 'cancelled' => 'bg-red-50 text-red-700 border-red-200',
+                        default                 => 'bg-gray-100 text-gray-600 border-gray-200',
                     };
                 @endphp
                 <div class="flex items-center justify-between px-5 py-3 hover:bg-gray-50 transition">
@@ -246,8 +254,8 @@
         <div class="rounded-2xl border border-gray-200 bg-white shadow-sm overflow-hidden">
             <div class="flex items-center justify-between px-5 py-4 border-b border-gray-100">
                 <h2 class="text-sm font-semibold text-gray-800">Bank Accounts Overview</h2>
-                @can('accounts.bank.list')
-                <a href="{{ route('admin.accounts.banks.index') }}" wire:navigate
+                @can('accounts.chart.list')
+                <a href="{{ route('admin.accounts.banks.list') }}" wire:navigate
                     class="text-xs text-indigo-600 hover:text-indigo-800 font-medium">Manage →</a>
                 @endcan
             </div>

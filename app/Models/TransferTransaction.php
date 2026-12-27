@@ -23,9 +23,11 @@ class TransferTransaction extends Model
         'status',
         'requested_by',
         'approved_by',
+        'dispatched_by',
         'received_by',
         'requested_at',
         'approved_at',
+        'dispatched_at',
         'received_at',
         'remarks',
     ];
@@ -34,6 +36,7 @@ class TransferTransaction extends Model
         'transfer_date' => 'date',
         'requested_at' => 'datetime',
         'approved_at' => 'datetime',
+        'dispatched_at' => 'datetime',
         'received_at' => 'datetime',
         'status' => TransferStatus::class,
     ];
@@ -61,6 +64,11 @@ class TransferTransaction extends Model
     public function approver(): BelongsTo
     {
         return $this->belongsTo(User::class, 'approved_by');
+    }
+
+    public function dispatcher(): BelongsTo
+    {
+        return $this->belongsTo(User::class, 'dispatched_by');
     }
 
     public function receiver(): BelongsTo
@@ -97,6 +105,11 @@ class TransferTransaction extends Model
     public function scopeApproved(Builder $query): Builder
     {
         return $query->where('status', TransferStatus::APPROVED->value);
+    }
+
+    public function scopeInTransit(Builder $query): Builder
+    {
+        return $query->where('status', TransferStatus::IN_TRANSIT->value);
     }
 
     public function scopeCompleted(Builder $query): Builder

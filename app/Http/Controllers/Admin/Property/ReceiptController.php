@@ -3,24 +3,38 @@
 namespace App\Http\Controllers\Admin\Property;
 
 use App\Http\Controllers\Controller;
+use App\Models\PaymentSchedule;
 use App\Models\Transaction;
 
 class ReceiptController extends Controller
 {
     public function show(Transaction $transaction)
     {
+        abort_unless(auth()->user()?->can('property_sale.view'), 403);
+
+        // Only instalment payments have a receipt.
+        abort_unless($transaction->reference instanceof PaymentSchedule && $transaction->reference->propertySale, 404);
+
         $transaction->load([
             'reference.propertySale.customer',
             'reference.propertySale.property',
-            'reference.propertySale.propertyUnit',
-            'account.bankAccount',
+            'reference.propertySale.propertyUnit.floor',
+            'reference.propertySale.saleUnits.propertyUnit.floor',
+            'lines.account.bankAccount',
         ]);
 
         $schedule = $transaction->reference;      // PaymentSchedule
         $sale     = $schedule->propertySale;      // PropertySale
         $customer = $sale->customer;
         $property = $sale->property;              // Property (project)
-        $unit     = $sale->propertyUnit;          // PropertyUnit (specific unit)
+        // A sale can cover several units; the first one supplies type and floor.
+        $units    = $sale->saleUnits->pluck('propertyUnit')->filter()->values();
+        $unit     = $units->first() ?? $sale->propertyUnit;
+        $units    = $units->isEmpty() ? collect([$unit])->filter() : $units;
+        $unitCode = $units->map(fn ($u) => $u->effective_code)->join(', ') ?: '—';
+        $floors   = $units->map(fn ($u) => $u->floor?->label)->filter()->unique()->join(', ');
+        $area     = $units->sum(fn ($u) => $u->effective_area);
+        $amount   = (float) $transaction->lines->sum('debit');
 
         // Resolve bank details from the transaction's linked account
         $bankAccount  = $transaction->account?->bankAccount;
@@ -33,12 +47,13 @@ class ReceiptController extends Controller
         $installmentHistory = Transaction::query()
             ->where('reference_type', get_class($schedule))
             ->where('reference_id', $schedule->id)
+            ->with('lines')
             ->orderBy('datetime')
             ->get()
             ->map(fn($t) => [
                 'date'    => $t->datetime->format('d M Y'),
                 'method'  => $t->method?->label() ?? '—',
-                'amount'  => (float) $t->debit,
+                'amount'  => (float) $t->lines->sum('debit'),
                 'current' => $t->id === $transaction->id,
             ]);
 
@@ -55,15 +70,15 @@ class ReceiptController extends Controller
                 'txn_date'          => $transaction->datetime->format('d M Y'),
                 'payment_method'    => $transaction->method?->label() ?? '—',
                 'reference_no'      => $transaction->reference_no,
-                'amount'            => (float) $transaction->debit,
+                'amount'            => $amount,
                 'status'            => 'Received',
                 'narration'         => $transaction->notes ?? sprintf(
                     'Payment received against %s for Unit %s — %s.',
                     $scheduleLabel,
-                    $unit->code ?? $unit->unit_number ?? '—',
-                    $property->name
+                    $unitCode,
+                    $property?->name ?? '—'
                 ),
-                'amount_words'      => $this->amountInWords((float) $transaction->debit),
+                'amount_words'      => $this->amountInWords($amount),
                 'attachments_count' => count($transaction->attachments ?? []),
                 'generated_at'      => now()->format('d M Y, H:i'),
             ],
@@ -87,26 +102,24 @@ class ReceiptController extends Controller
             ],
 
             'customer' => [
-                'name'    => $customer->name,
-                'id'      => $customer->customer_id,
-                'phone'   => $customer->phone,
-                'address' => $customer->address,
+                'name'    => $customer?->name ?? '—',
+                'id'      => $customer?->customer_id,
+                'phone'   => $customer?->phone,
+                'address' => $customer?->address,
             ],
 
             'payer' => [
                 'is_customer' => !$transaction->name,
-                'name'        => $transaction->name ?: $customer->name,
-                'phone'       => $transaction->phone ?: $customer->phone,
+                'name'        => $transaction->name ?: ($customer?->name ?? '—'),
+                'phone'       => $transaction->phone ?: $customer?->phone,
             ],
 
             'property' => [
-                'name'       => $property->name,
-                'address'    => $property->address,
-                'type'       => $unit->type ?? $unit->unit_type ?? '—',
-                'floor_unit' => ($unit->floor?->label.'/'.$unit->code) ?? '—',
-                'size'       => $unit->area
-                    ? number_format((float) $unit->area, 0) . ' sft'
-                    : ($unit->size_sqft ? number_format((float) $unit->size_sqft, 0) . ' sft' : '—'),
+                'name'       => $property?->name ?? '—',
+                'address'    => $property?->address,
+                'type'       => $unit?->effective_type ?? '—',
+                'floor_unit' => $floors !== '' ? $floors . '/' . $unitCode : $unitCode,
+                'size'       => $area > 0 ? number_format($area, 0) . ' sft' : '—',
             ],
 
             'installment' => [

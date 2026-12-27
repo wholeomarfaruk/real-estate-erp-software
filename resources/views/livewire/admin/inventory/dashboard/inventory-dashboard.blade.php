@@ -1,4 +1,4 @@
-<div x-data x-init="$store.pageName = { name: 'Inventory Dashboard', slug: 'inventory-dashboard' }">
+<div x-data x-init="$store.pageName = { name: 'Inventory Dashboard', slug: 'inventory-dashboard' }" class="inv-page">
     <div class="flex flex-wrap items-center justify-between gap-4">
         <div>
             <h1 class="text-lg font-bold text-gray-700">Inventory Dashboard</h1>
@@ -16,6 +16,23 @@
         </nav>
     </div>
 
+    <div class="inv-only-phone mt-2">
+        <div class="grid grid-cols-2 gap-2">
+            @foreach ([
+                ['inventory.stock.receive.create', 'admin.inventory.stock-receives.create', 'Receive goods'],
+                ['inventory.stock.transfer.create', 'admin.inventory.stock-transfers.create', 'Transfer stock'],
+                ['inventory.stock.consumption.create', 'admin.inventory.stock-consumptions.create', 'Record consumption'],
+                ['inventory.purchase_order.create', 'admin.inventory.purchase-orders.create', 'Purchase order'],
+            ] as [$permission, $routeName, $label])
+                @can($permission)
+                    <a href="{{ route($routeName) }}" class="flex min-h-12 items-center justify-center rounded-xl bg-gray-900 px-3 text-center text-sm font-medium text-white">
+                        {{ $label }}
+                    </a>
+                @endcan
+            @endforeach
+        </div>
+    </div>
+
     <div class="mt-4 grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
         <div class="rounded-2xl border border-gray-200 bg-white px-4 py-3 shadow-sm">
             <p class="text-xs text-gray-500">Total Products</p>
@@ -26,7 +43,7 @@
             <p class="mt-1 text-2xl font-semibold text-gray-800">{{ number_format($totalStores) }}</p>
         </div>
         <div class="rounded-2xl border border-gray-200 bg-white px-4 py-3 shadow-sm">
-            <p class="text-xs text-gray-500">Office Stores</p>
+            <p class="text-xs text-gray-500">Central Stores</p>
             <p class="mt-1 text-2xl font-semibold text-blue-700">{{ number_format($totalOfficeStores) }}</p>
         </div>
         <div class="rounded-2xl border border-gray-200 bg-white px-4 py-3 shadow-sm">
@@ -40,6 +57,9 @@
         <div class="rounded-2xl border border-gray-200 bg-white px-4 py-3 shadow-sm">
             <p class="text-xs text-gray-500">Total Stock Value</p>
             <p class="mt-1 text-2xl font-semibold text-indigo-700">{{ number_format($totalStockValue, 2) }}</p>
+            @if ($inTransitValue > 0)
+                <p class="text-xs text-orange-700">+ {{ number_format($inTransitValue, 2) }} in transit</p>
+            @endif
         </div>
         <div class="rounded-2xl border border-gray-200 bg-white px-4 py-3 shadow-sm">
             <p class="text-xs text-gray-500">Low Stock Items</p>
@@ -204,7 +224,7 @@
                 <a href="{{ route('admin.inventory.reports.low-stock') }}" class="text-xs text-indigo-600 hover:text-indigo-700">Low stock report</a>
             </div>
             <div class="overflow-x-auto">
-                <table class="min-w-full">
+                <table class="inv-cards min-w-full">
                     <thead>
                         <tr class="bg-gray-50">
                             <th class="px-4 py-2 text-left text-xs text-gray-500">Product</th>
@@ -218,18 +238,18 @@
                     <tbody class="divide-y divide-gray-100">
                         @forelse ($lowStockItems as $row)
                             <tr>
-                                <td class="px-4 py-3">
+                                <td data-label="Product" class="px-4 py-3">
                                     <p class="text-sm font-medium text-gray-700">{{ $row->product?->name ?? 'N/A' }}</p>
                                     <p class="text-xs text-gray-500">{{ $row->product?->sku ?: 'No SKU' }}</p>
                                 </td>
-                                <td class="px-4 py-3">
+                                <td data-label="Store" class="px-4 py-3">
                                     <p class="text-sm text-gray-700">{{ $row->store?->name ?? 'N/A' }}</p>
                                     <p class="text-xs text-gray-500">{{ $row->store?->code ?? 'N/A' }}</p>
                                 </td>
-                                <td class="px-4 py-3 text-right text-sm text-orange-700">{{ number_format((float) $row->quantity, 3) }}</td>
-                                <td class="px-4 py-3 text-right text-sm text-gray-700">{{ number_format((float) ($row->product?->minimum_stock_level ?? 0), 3) }}</td>
-                                <td class="px-4 py-3 text-right text-sm text-gray-700">{{ number_format((float) $row->avg_unit_price, 2) }}</td>
-                                <td class="px-4 py-3 text-right text-sm text-gray-700">{{ number_format((float) $row->total_value, 2) }}</td>
+                                <td data-label="Qty" class="px-4 py-3 text-right text-sm text-orange-700">{{ number_format((float) $row->quantity, 3) }}</td>
+                                <td data-label="Min" class="px-4 py-3 text-right text-sm text-gray-700">{{ number_format((float) ($row->product?->minimum_stock_level ?? 0), 3) }}</td>
+                                <td data-label="Avg Rate" class="px-4 py-3 text-right text-sm text-gray-700">{{ number_format((float) $row->avg_unit_price, 2) }}</td>
+                                <td data-label="Value" class="px-4 py-3 text-right text-sm text-gray-700">{{ number_format((float) $row->total_value, 2) }}</td>
                             </tr>
                         @empty
                             <tr>
@@ -279,7 +299,7 @@
     <div class="mt-4 grid grid-cols-1 gap-4 xl:grid-cols-2">
         <div class="rounded-2xl border border-gray-200 bg-white shadow-sm">
             <div class="flex items-center justify-between border-b border-gray-100 px-4 py-3">
-                <h2 class="text-sm font-semibold text-gray-700">Office Store Summary</h2>
+                <h2 class="text-sm font-semibold text-gray-700">Central Store Summary</h2>
                 <a href="{{ route('admin.inventory.reports.office-store-summary') }}" class="text-xs text-indigo-600 hover:text-indigo-700">Office summary</a>
             </div>
             <div class="overflow-x-auto">
@@ -303,7 +323,7 @@
                             </tr>
                         @empty
                             <tr>
-                                <td colspan="3" class="px-4 py-8 text-center text-sm text-gray-500">No office store summary found.</td>
+                                <td colspan="3" class="px-4 py-8 text-center text-sm text-gray-500">No central store summary found.</td>
                             </tr>
                         @endforelse
                     </tbody>
@@ -317,7 +337,7 @@
                 <a href="{{ route('admin.inventory.reports.project-store-summary') }}" class="text-xs text-indigo-600 hover:text-indigo-700">Project summary</a>
             </div>
             <div class="overflow-x-auto">
-                <table class="min-w-full">
+                <table class="inv-cards min-w-full">
                     <thead>
                         <tr class="bg-gray-50">
                             <th class="px-4 py-2 text-left text-xs text-gray-500">Store</th>
@@ -329,13 +349,13 @@
                     <tbody class="divide-y divide-gray-100">
                         @forelse ($projectStoreSummaries as $row)
                             <tr>
-                                <td class="px-4 py-3">
+                                <td data-label="Store" class="px-4 py-3">
                                     <p class="text-sm font-medium text-gray-700">{{ $row->store_name }}</p>
                                     <p class="text-xs text-gray-500">{{ $row->store_code ?: 'N/A' }}</p>
                                 </td>
-                                <td class="px-4 py-3 text-sm text-gray-700">{{ $row->project_name ?: 'N/A' }}</td>
-                                <td class="px-4 py-3 text-right text-sm text-gray-700">{{ number_format((float) ($row->total_qty ?? 0), 3) }}</td>
-                                <td class="px-4 py-3 text-right text-sm text-gray-700">{{ number_format((float) ($row->total_value ?? 0), 2) }}</td>
+                                <td data-label="Project" class="px-4 py-3 text-sm text-gray-700">{{ $row->project_name ?: 'N/A' }}</td>
+                                <td data-label="Qty" class="px-4 py-3 text-right text-sm text-gray-700">{{ number_format((float) ($row->total_qty ?? 0), 3) }}</td>
+                                <td data-label="Value" class="px-4 py-3 text-right text-sm text-gray-700">{{ number_format((float) ($row->total_value ?? 0), 2) }}</td>
                             </tr>
                         @empty
                             <tr>

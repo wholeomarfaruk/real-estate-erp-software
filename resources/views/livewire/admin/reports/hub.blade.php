@@ -28,30 +28,8 @@
                        @keydown.escape="q='';$refs.q.blur()"/>
                 <kbd>/</kbd>
             </div>
-            <a class="btn" href="{{ route('admin.reports.scheduled') }}">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
-                Scheduled
-            </a>
-            <a class="btn btn-primary" href="{{ route('admin.reports.builder') }}">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="4" y1="21" x2="4" y2="14"/><line x1="4" y1="10" x2="4" y2="3"/><line x1="12" y1="21" x2="12" y2="12"/><line x1="12" y1="8" x2="12" y2="3"/><line x1="20" y1="21" x2="20" y2="16"/><line x1="20" y1="12" x2="20" y2="3"/><line x1="1" y1="14" x2="7" y2="14"/><line x1="9" y1="8" x2="15" y2="8"/><line x1="17" y1="16" x2="23" y2="16"/></svg>
-                Report builder
-            </a>
         </div>
     </div>
-
-    {{-- Featured: Dashboard Reports --}}
-    <a class="feature" href="{{ route('admin.reports.dashboard') }}">
-        <div class="f-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="9"/><rect x="14" y="3" width="7" height="5"/><rect x="14" y="12" width="7" height="9"/><rect x="3" y="16" width="7" height="5"/></svg></div>
-        <div class="flex-1 min-w-0">
-            <div class="f-title">Dashboard Reports <span class="f-tag">Live</span></div>
-            <div class="f-sub">Real-time KPI overview across sales, finance, projects, CRM and inventory.</div>
-        </div>
-        <div class="f-go">
-            Open dashboards
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
-        </div>
-        <div class="f-watermark"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4"><rect x="3" y="3" width="7" height="9"/><rect x="14" y="3" width="7" height="5"/><rect x="14" y="12" width="7" height="9"/><rect x="3" y="16" width="7" height="5"/></svg></div>
-    </a>
 
     {{-- Category masonry (Alpine renders + filters) --}}
     <div class="cat-grid">

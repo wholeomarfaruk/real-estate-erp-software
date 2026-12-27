@@ -1,4 +1,4 @@
-<div x-data x-init="$store.pageName = { name: '{{ $pageTitle }}', slug: 'inventory-reports' }" class="print:bg-white">
+<div x-data x-init="$store.pageName = { name: '{{ $pageTitle }}', slug: 'inventory-reports' }" class="inv-page print:bg-white">
     <div class="flex flex-wrap items-center justify-between gap-4">
         <div>
             <h1 class="text-lg font-bold text-gray-700">{{ $pageTitle }}</h1>
@@ -16,7 +16,7 @@
         </nav>
     </div>
 
-    <div class="mt-4 grid grid-cols-1 gap-4 md:grid-cols-4">
+    <div class="inv-kpis mt-4 grid grid-cols-1 gap-4 md:grid-cols-4">
         <div class="rounded-2xl border border-gray-200 bg-white px-4 py-3">
             <p class="text-xs text-gray-500">Rows</p>
             <p class="mt-1 text-xl font-semibold text-gray-800">{{ number_format($movements->total()) }}</p>
@@ -35,15 +35,19 @@
         </div>
     </div>
 
-    <div class="mt-4 rounded-2xl border border-gray-200 bg-white p-5">
-        <div class="grid grid-cols-1 gap-3 lg:grid-cols-6">
+    <div class="inv-filter-box mt-4 rounded-2xl border border-gray-200 bg-white p-5" x-data="invFilters">
+        <div class="inv-filters grid grid-cols-1 gap-3 lg:grid-cols-6" :class="open && 'is-open'">
+            <button type="button" class="inv-filter-toggle" @click="open = !open" :aria-expanded="open">
+                <span x-text="open ? 'Hide filters' : 'Filters'">Filters</span>
+                <b x-cloak x-show="used" x-text="used"></b>
+            </button>
             <div>
                 <label class="text-xs text-gray-500">Date From</label>
-                <input type="date" wire:model.live="date_from" class="mt-1 h-10 w-full rounded-lg border border-gray-300 px-3 text-sm flatpickr-only-date">
+                <input type="date" wire:model.live="date_from" placeholder="From date" class="mt-1 h-10 w-full rounded-lg border border-gray-300 px-3 text-sm flatpickr-only-date">
             </div>
             <div>
                 <label class="text-xs text-gray-500">Date To</label>
-                <input type="date" wire:model.live="date_to" class="mt-1 h-10 w-full rounded-lg border border-gray-300 px-3 text-sm flatpickr-only-date">
+                <input type="date" wire:model.live="date_to" placeholder="To date" class="mt-1 h-10 w-full rounded-lg border border-gray-300 px-3 text-sm flatpickr-only-date">
             </div>
             <div>
                 <label class="text-xs text-gray-500">Movement Type</label>
@@ -123,7 +127,7 @@
 
     <div class="mt-4 rounded-2xl border border-gray-200 bg-white">
         <div class="overflow-x-auto">
-            <table class="min-w-full">
+            <table class="inv-cards min-w-full">
                 <thead>
                     <tr class="border-b border-gray-100 bg-gray-50">
                         <th class="px-4 py-3 text-left text-xs font-medium text-gray-500">Date</th>
@@ -154,13 +158,13 @@
                             $storeType = $movement->store?->type?->value ?? null;
                         @endphp
                         <tr class="align-top">
-                            <td class="px-4 py-3 text-sm text-gray-700">{{ optional($movement->movement_date)->format('d M, Y h:i A') }}</td>
-                            <td class="px-4 py-3 text-sm text-gray-700">{{ $movement->reference_no ?: 'N/A' }}</td>
-                            <td class="px-4 py-3">
+                            <td data-label="Date" class="px-4 py-3 text-sm text-gray-700">{{ optional($movement->movement_date)->format('d M, Y h:i A') }}</td>
+                            <td data-label="Reference" class="px-4 py-3 text-sm text-gray-700">{{ $movement->reference_no ?: 'N/A' }}</td>
+                            <td data-label="Product" class="px-4 py-3">
                                 <p class="text-sm font-medium text-gray-800">{{ $movement->product?->name ?? 'N/A' }}</p>
                                 <p class="text-xs text-gray-500">{{ $movement->product?->sku ?: 'No SKU' }}</p>
                             </td>
-                            <td class="px-4 py-3">
+                            <td data-label="Store" class="px-4 py-3">
                                 <p class="text-sm text-gray-700">{{ $movement->store?->name ?? 'N/A' }}</p>
                                 @if ($storeType)
                                     <span class="inline-flex rounded-full px-2 py-0.5 text-xs font-medium {{ $storeType === 'office' ? 'bg-blue-100 text-blue-700' : 'bg-amber-100 text-amber-700' }}">
@@ -168,20 +172,20 @@
                                     </span>
                                 @endif
                             </td>
-                            <td class="px-4 py-3 text-sm text-gray-700">{{ $movement->project?->name ?? 'N/A' }}</td>
-                            <td class="px-4 py-3 text-sm text-gray-700">{{ $movement->supplier?->name ?? 'N/A' }}</td>
-                            <td class="px-4 py-3">
+                            <td data-label="Project" class="px-4 py-3 text-sm text-gray-700">{{ $movement->project?->name ?? 'N/A' }}</td>
+                            <td data-label="Supplier" class="px-4 py-3 text-sm text-gray-700">{{ $movement->supplier?->name ?? 'N/A' }}</td>
+                            <td data-label="Movement" class="px-4 py-3">
                                 <span class="inline-flex rounded-full px-2 py-0.5 text-xs font-medium {{ $typeBadge }}">{{ $typeLabel }}</span>
                             </td>
-                            <td class="px-4 py-3 text-right text-sm text-emerald-700">
+                            <td data-label="In Qty" class="px-4 py-3 text-right text-sm text-emerald-700">
                                 {{ $direction === 'in' ? number_format((float) $movement->quantity, 3) : '-' }}
                             </td>
-                            <td class="px-4 py-3 text-right text-sm text-rose-700">
+                            <td data-label="Out Qty" class="px-4 py-3 text-right text-sm text-rose-700">
                                 {{ $direction === 'out' ? number_format((float) $movement->quantity, 3) : '-' }}
                             </td>
-                            <td class="px-4 py-3 text-right text-sm text-gray-700">{{ number_format((float) $movement->unit_price, 2) }}</td>
-                            <td class="px-4 py-3 text-right text-sm text-gray-700">{{ number_format((float) $movement->total_price, 2) }}</td>
-                            <td class="px-4 py-3 text-sm text-gray-700">{{ $movement->remarks ?: 'N/A' }}</td>
+                            <td data-label="Rate" class="px-4 py-3 text-right text-sm text-gray-700">{{ number_format((float) $movement->unit_price, 2) }}</td>
+                            <td data-label="Total" class="px-4 py-3 text-right text-sm text-gray-700">{{ number_format((float) $movement->total_price, 2) }}</td>
+                            <td data-label="Remarks" class="px-4 py-3 text-sm text-gray-700">{{ $movement->remarks ?: 'N/A' }}</td>
                         </tr>
                     @empty
                         <tr>

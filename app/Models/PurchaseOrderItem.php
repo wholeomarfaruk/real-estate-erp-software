@@ -64,4 +64,15 @@ class PurchaseOrderItem extends Model
     {
         return $this->hasMany(PurchaseReturnItem::class, 'purchase_order_item_id');
     }
+
+    // What the chairman sees: own figure if set, else the engineer's, else the estimate.
+    public function chairmanQuantity(): float
+    {
+        return (float) ($this->approved_quantity ?? $this->eng_approved_quantity ?? $this->quantity ?? 0);
+    }
+
+    public function chairmanUnitPrice(): float
+    {
+        return (float) ($this->approved_unit_price ?? $this->eng_approved_unit_price ?? $this->estimated_unit_price ?? 0);
+    }
 }

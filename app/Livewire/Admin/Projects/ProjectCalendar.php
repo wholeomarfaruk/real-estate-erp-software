@@ -19,7 +19,7 @@ class ProjectCalendar extends Component
             abort(403, 'Unauthorized action.');
         }
 
-        $this->projects = Project::orderBy('name')->get();
+        $this->projects = Project::visibleTo(auth()->user())->orderBy('name')->get();
     }
 
     public function updatedSelectedProject()
@@ -34,7 +34,7 @@ class ProjectCalendar extends Component
             return;
         }
 
-        $project = Project::with(['timelinePhases.tasks'])->find($this->selectedProject);
+        $project = Project::visibleTo(auth()->user())->with(['timelinePhases.tasks'])->find($this->selectedProject);
         if (!$project) {
             $this->events = [];
             return;

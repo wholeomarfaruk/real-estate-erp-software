@@ -1,4 +1,4 @@
-<div x-data x-init="$store.pageName = { name: 'Purchase Invoices', slug: 'purchase-invoices' }">
+<div x-data x-init="$store.pageName = { name: 'Purchase Invoices', slug: 'purchase-invoices' }" class="inv-page">
     <div class="flex flex-wrap justify-between gap-6">
         <h1 class="text-gray-500 text-lg font-bold" x-cloak x-text="$store.pageName?.name ?? ''"></h1>
         <nav>
@@ -17,7 +17,7 @@
     </div>
 
     {{-- Stats --}}
-    <div class="mt-4 grid grid-cols-2 gap-4 md:grid-cols-4">
+    <div class="inv-kpis mt-4 grid grid-cols-2 gap-4 md:grid-cols-4">
         <div class="rounded-2xl border border-gray-200 bg-white px-5 py-4">
             <p class="text-xs text-gray-500">Total</p>
             <p class="mt-2 text-2xl font-semibold text-gray-800">{{ number_format($totalCount) }}</p>
@@ -38,13 +38,17 @@
 
     <div class="mt-4 rounded-2xl border border-gray-200 bg-white">
         {{-- Filters --}}
-        <div class="px-5 py-4 sm:px-6 sm:py-5">
-            <div class="grid grid-cols-1 gap-3 md:grid-cols-5">
-                <div class="md:col-span-2">
+        <div class="inv-filter-box px-5 py-4 sm:px-6 sm:py-5" x-data="invFilters">
+            <div class="inv-filters grid grid-cols-1 gap-3 md:grid-cols-5" :class="open && 'is-open'">
+                <div class="inv-search md:col-span-2">
                     <input type="text" wire:model.live.debounce.400ms="search"
                         placeholder="Invoice no, supplier…"
                         class="h-11 w-full rounded-lg border border-gray-300 px-4 text-sm text-gray-800 focus:border-indigo-500 focus:outline-none">
                 </div>
+                <button type="button" class="inv-filter-toggle" @click="open = !open" :aria-expanded="open">
+                    <span x-text="open ? 'Hide filters' : 'Filters'">Filters</span>
+                    <b x-cloak x-show="used" x-text="used"></b>
+                </button>
                 <div>
                     <select wire:model.live="statusFilter" class="h-11 w-full rounded-lg border border-gray-300 px-3 text-sm text-gray-800 focus:border-indigo-500 focus:outline-none">
                         <option value="">All Status</option>
@@ -62,8 +66,8 @@
                     </select>
                 </div>
                 <div class="grid grid-cols-2 gap-2">
-                    <input type="date" wire:model.live="dateFrom" class="h-11 w-full rounded-lg border border-gray-300 px-3 text-xs text-gray-800 focus:border-indigo-500 focus:outline-none flatpickr-only-date">
-                    <input type="date" wire:model.live="dateTo"   class="h-11 w-full rounded-lg border border-gray-300 px-3 text-xs text-gray-800 focus:border-indigo-500 focus:outline-none flatpickr-only-date">
+                    <input type="date" wire:model.live="dateFrom" placeholder="From date" class="h-11 w-full rounded-lg border border-gray-300 px-3 text-xs text-gray-800 focus:border-indigo-500 focus:outline-none flatpickr-only-date">
+                    <input type="date" wire:model.live="dateTo" placeholder="To date"   class="h-11 w-full rounded-lg border border-gray-300 px-3 text-xs text-gray-800 focus:border-indigo-500 focus:outline-none flatpickr-only-date">
                 </div>
             </div>
         </div>
@@ -72,7 +76,7 @@
         <div class="border-t border-gray-100 p-5 sm:p-6">
             <div class="overflow-hidden rounded-xl border border-gray-200 bg-white">
                 <div class="max-w-full overflow-x-auto min-h-[55vh]">
-                    <table class="min-w-full">
+                    <table class="inv-cards min-w-full">
                         <thead>
                             <tr class="border-b border-gray-100">
                                 <th class="px-5 py-3 text-left text-xs font-medium text-gray-500">Invoice</th>
@@ -88,17 +92,17 @@
                         <tbody class="divide-y divide-gray-100">
                             @forelse ($invoices as $invoice)
                                 <tr>
-                                    <td class="px-5 py-4">
+                                    <td data-label="Invoice" class="px-5 py-4">
                                         <p class="text-sm font-medium text-gray-800">{{ $invoice->invoice_no }}</p>
                                         <p class="text-xs text-gray-500">{{ optional($invoice->invoice_date)->format('d M, Y') }}</p>
                                         @if ($invoice->supplier_invoice_no)
                                             <p class="text-xs text-gray-400">Supp#: {{ $invoice->supplier_invoice_no }}</p>
                                         @endif
                                     </td>
-                                    <td class="px-5 py-4 text-sm text-gray-700">
+                                    <td data-label="Supplier" class="px-5 py-4 text-sm text-gray-700">
                                         {{ $invoice->supplier?->name ?? '—' }}
                                     </td>
-                                    <td class="px-5 py-4 text-sm text-gray-700">
+                                    <td data-label="Stock Receive" class="px-5 py-4 text-sm text-gray-700">
                                         @if ($invoice->stockReceive)
                                             <p class="font-medium">{{ $invoice->stockReceive->receive_no }}</p>
                                             <p class="text-xs text-gray-500">{{ optional($invoice->stockReceive->receive_date)->format('d M, Y') }}</p>
@@ -106,21 +110,21 @@
                                             <span class="text-gray-400">—</span>
                                         @endif
                                     </td>
-                                    <td class="px-5 py-4 text-right text-sm font-medium text-gray-800">
+                                    <td data-label="Total" class="px-5 py-4 text-right text-sm font-medium text-gray-800">
                                         {{ number_format((float) $invoice->total_amount, 2) }}
                                     </td>
-                                    <td class="px-5 py-4 text-right text-sm text-emerald-700">
+                                    <td data-label="Paid" class="px-5 py-4 text-right text-sm text-emerald-700">
                                         {{ number_format((float) $invoice->paid_amount, 2) }}
                                     </td>
-                                    <td class="px-5 py-4 text-right text-sm {{ (float) $invoice->due_amount > 0 ? 'text-red-600' : 'text-gray-400' }}">
+                                    <td data-label="Due" class="px-5 py-4 text-right text-sm {{ (float) $invoice->due_amount > 0 ? 'text-red-600' : 'text-gray-400' }}">
                                         {{ number_format((float) $invoice->due_amount, 2) }}
                                     </td>
-                                    <td class="px-5 py-4">
+                                    <td data-label="Status" class="px-5 py-4">
                                         <span class="inline-flex rounded-full px-2.5 py-1 text-xs font-medium {{ $invoice->status?->badgeClass() }}">
                                             {{ $invoice->status?->label() }}
                                         </span>
                                     </td>
-                                    <td class="px-5 py-4">
+                                    <td data-label="Actions" class="px-5 py-4">
                                         <div class="relative flex justify-end" x-data="{ open: false }">
                                             <button type="button" @click="open = !open"
                                                 class="inline-flex h-9 w-9 items-center justify-center rounded-md border border-zinc-200 bg-white text-zinc-600 shadow-sm transition hover:bg-zinc-50">
@@ -133,7 +137,7 @@
                                                 class="absolute right-0 z-40 mt-10 w-52 origin-top-right rounded-md border border-zinc-200 bg-white p-1 shadow-lg">
 
                                                 @can('inventory.purchase_invoice.view')
-                                                    <a href="{{ route('admin.inventory.purchase-invoices.view', $invoice) }}"
+                                                    <a data-inv-view href="{{ route('admin.inventory.purchase-invoices.view', $invoice) }}"
                                                         class="flex items-center rounded-lg px-3 py-2 text-sm text-zinc-700 transition hover:bg-zinc-100">
                                                         View
                                                     </a>

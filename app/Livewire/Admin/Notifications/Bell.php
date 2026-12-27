@@ -3,6 +3,7 @@
 namespace App\Livewire\Admin\Notifications;
 
 use App\Models\NotificationRecipient;
+use App\Models\NotificationSetting;
 use Illuminate\Support\Facades\Auth;
 use Livewire\Attributes\On;
 use Livewire\Component;
@@ -54,6 +55,10 @@ class Bell extends Component
             ->update(['is_read' => true, 'read_at' => now()]);
     }
 
+    /** Sent by the service worker when a push arrives; re-rendering is all that is needed. */
+    #[On('notification-received')]
+    public function refreshInbox(): void {}
+
     public function render()
     {
         $unreadCount = NotificationRecipient::forUser(Auth::user())->unread()->count();
@@ -69,13 +74,14 @@ class Bell extends Component
             ->paginate(8);
 
         $selected = $this->selectedRecipientId
-            ? NotificationRecipient::with('notification')->find($this->selectedRecipientId)
+            ? NotificationRecipient::forUser(Auth::user())->with('notification')->find($this->selectedRecipientId)
             : null;
 
         return view('livewire.admin.notifications.bell', [
             'unreadCount'      => $unreadCount,
             'inboxRecipients'  => $inboxRecipients,
             'selected'         => $selected,
+            'pushAllowed'      => $this->modalOpen && NotificationSetting::current()->web_push_enabled,
         ]);
     }
 }

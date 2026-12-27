@@ -98,6 +98,60 @@ class PurchaseOrderService
             }
         }
     }
+    /**
+     * Whether the chairman's quantities and prices may still be changed: while waiting for the chairman,
+     * or afterwards as long as no fund was released and no goods were received against the order.
+     */
+    public function canChangeApprovalItems(PurchaseOrder $purchaseOrder): bool
+    {
+        if ($purchaseOrder->status === PurchaseOrderStatus::PENDING_CHAIRMAN) {
+            return true;
+        }
+
+        return in_array($purchaseOrder->status, [PurchaseOrderStatus::PENDING_ACCOUNTS, PurchaseOrderStatus::APPROVED], true)
+            && ! $purchaseOrder->funds()->exists()
+            && ! $purchaseOrder->stockReceives()->where('status', '!=', StockReceiveStatus::CANCELLED->value)->exists();
+    }
+
+    /**
+     * True when any quantity or price differs from what is saved on the order.
+     */
+    public function approvalItemsChanged(PurchaseOrder $purchaseOrder, array $itemApprovals): bool
+    {
+        return $purchaseOrder->items->contains(function ($item) use ($itemApprovals): bool {
+            $input = $itemApprovals[$item->id] ?? null;
+
+            return is_array($input) && (
+                round((float) ($input['approved_quantity'] ?? 0), 3) !== round((float) $item->approved_quantity, 3)
+                || round((float) ($input['approved_unit_price'] ?? 0), 2) !== round((float) $item->approved_unit_price, 2)
+            );
+        });
+    }
+
+    /**
+     * Saves changed approval items. An order the chairman already approved goes back to the chairman
+     * only when something really changed. Returns false when there was nothing to save.
+     */
+    public function saveApprovalItems(PurchaseOrder $purchaseOrder, array $itemApprovals): bool
+    {
+        return DB::transaction(function () use ($purchaseOrder, $itemApprovals): bool {
+            $lockedOrder = PurchaseOrder::query()->with('items')->lockForUpdate()->findOrFail($purchaseOrder->id);
+
+            if (! $this->canChangeApprovalItems($lockedOrder)) {
+                throw new \DomainException('Approval items cannot be changed at this stage of the order.');
+            }
+
+            if (! $this->approvalItemsChanged($lockedOrder, $itemApprovals)) {
+                return false;
+            }
+
+            $this->updateItemApprovals($lockedOrder, $itemApprovals, 'approval');
+            $lockedOrder->update(['status' => PurchaseOrderStatus::PENDING_CHAIRMAN->value]);
+
+            return true;
+        });
+    }
+
     public function updateStatus(PurchaseOrder $purchaseOrder, PurchaseOrderStatus $status): PurchaseOrder
     {
         return DB::transaction(function () use ($purchaseOrder, $status): PurchaseOrder {
@@ -128,7 +182,7 @@ class PurchaseOrderService
             }
             $lockedOrder->update([
                 'status' => PurchaseOrderStatus::PENDING_CHAIRMAN->value,
-                'engieer_approved_by' => $actorId,
+                'engineer_approved_by' => $actorId,
                 'engineer_approved_at' => now(),
             ]);
 
@@ -142,6 +196,23 @@ class PurchaseOrderService
             );
 
             return $lockedOrder->refresh();
+        });
+    }
+
+    /**
+     * Chairman approval of the figures as they stand on the order, saved and approved in one step.
+     */
+    public function chairmanApproveAsShown(PurchaseOrder $purchaseOrder, ?int $userId = null, ?string $remarks = null): PurchaseOrder
+    {
+        return DB::transaction(function () use ($purchaseOrder, $userId, $remarks): PurchaseOrder {
+            $this->updateItemApprovals($purchaseOrder, $purchaseOrder->items->mapWithKeys(fn ($item): array => [
+                $item->id => [
+                    'approved_quantity' => $item->chairmanQuantity(),
+                    'approved_unit_price' => $item->chairmanUnitPrice(),
+                ],
+            ])->all(), 'approval');
+
+            return $this->chairmanApprove($purchaseOrder, $userId, $remarks);
         });
     }
 

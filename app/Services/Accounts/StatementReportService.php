@@ -267,7 +267,7 @@ class StatementReportService
             ->join('transactions', 'transactions.id', '=', 'tl.transaction_id')
             ->selectRaw('COALESCE(SUM(tl.debit - tl.credit), 0) AS balance')
             ->whereIn('tl.account_id', $accountIds)
-            ->where('transactions.datetime', '<=', $to->toDateString());
+            ->where('transactions.datetime', '<=', $to->copy()->endOfDay());
 
         $this->applyTransactionDimensionFilters($query, $filters);
 
@@ -295,7 +295,7 @@ class StatementReportService
             ])
             ->whereIn('transaction_lines.account_id', $trackedAccountIds)
             ->whereHas('transaction', function (Builder $query) use ($from, $to, $filters): void {
-                $query->whereBetween('datetime', [$from->toDateString(), $to->toDateString()]);
+                $query->whereBetween('datetime', [$from->copy()->startOfDay(), $to->copy()->endOfDay()]);
                 $this->applyTransactionDimensionFilters($query, $filters);
             })
             ->join('transactions', 'transactions.id', '=', 'transaction_lines.transaction_id')
@@ -472,7 +472,7 @@ class StatementReportService
             ->with([
                 'paymentAccount:id,name,code,parent_id,type',
                 'expenseAccount:id,name,code',
-                'transaction:id,date',
+                'transaction:id,datetime',
             ])
             ->whereBetween('date', [$from->toDateString(), $to->toDateString()])
             ->when($selectedBankId, function (Builder $query) use ($selectedBankId, $cashIds): void {

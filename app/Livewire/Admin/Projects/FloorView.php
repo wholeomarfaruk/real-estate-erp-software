@@ -12,7 +12,7 @@ class FloorView extends Component
 
     public function mount(Floor $floor): void
     {
-        if (! auth()->user()?->can('project.view')) {
+        if (! auth()->user()?->can('project.view') || $floor->project?->isVisibleTo(auth()->user()) === false) {
             abort(403, 'Unauthorized action.');
         }
 

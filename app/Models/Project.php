@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
@@ -42,6 +43,16 @@ class Project extends Model
         'project_type' => 'array',
         'status'       => \App\Enums\Project\Status::class,
     ];
+
+    protected static function booted(): void
+    {
+        // Store access and stock requests go by the engineers list, so the site engineer must be on it.
+        static::saved(function (Project $project): void {
+            if ($project->site_engineer_id && ($project->wasRecentlyCreated || $project->wasChanged('site_engineer_id'))) {
+                $project->engineers()->syncWithoutDetaching([$project->site_engineer_id]);
+            }
+        });
+    }
 
     /** Returns display labels for all project types */
     public function typeLabels(): array
@@ -115,9 +126,43 @@ class Project extends Model
         return $this->hasMany(StockMovement::class);
     }
 
+    /** Projects the user may look at, on top of the project.view permission. */
+    public function scopeVisibleTo(Builder $query, User $user): Builder
+    {
+        return $user->seesOnlyOwnProjects()
+            ? $query->where(fn (Builder $q) => $q
+                ->where('chief_engineer_id', $user->id)
+                ->orWhere('site_engineer_id', $user->id)
+                ->orWhereHas('engineers', fn (Builder $e) => $e->whereKey($user->id)))
+            : $query;
+    }
+
+    public function isVisibleTo(User $user): bool
+    {
+        return ! $user->seesOnlyOwnProjects() || static::query()->visibleTo($user)->whereKey($this->id)->exists();
+    }
+
     public function engineers()
     {
         return $this->belongsToMany(User::class, 'engineer_projects', 'project_id', 'user_id');
+    }
+
+    /**
+     * Set who works on this project: the site engineer plus the given others. Anyone else
+     * is taken off, and can no longer send stock requests for it.
+     */
+    public function syncEngineers(array $otherUserIds): void
+    {
+        $this->engineers()->sync(
+            collect($otherUserIds)->push($this->site_engineer_id)->filter()->map(fn ($id) => (int) $id)->unique()->all()
+        );
+    }
+
+    /** Engineers on the project besides the site engineer, as form values. */
+    public function otherEngineerIds(): array
+    {
+        return $this->engineers()->pluck('users.id')->reject(fn ($id) => $id === $this->site_engineer_id)
+            ->unique()->map(fn ($id) => (string) $id)->values()->all();
     }
 
     /** Expense banking requests linked via the sourceable morph (request holders). */

@@ -1,4 +1,4 @@
-<div x-data x-init="$store.pageName = { name: '{{ $editMode ? 'Edit Purchase Order' : 'Create Purchase Order' }}', slug: 'purchase-orders' }">
+<div x-data x-init="$store.pageName = { name: '{{ $editMode ? 'Edit Purchase Order' : 'Create Purchase Order' }}', slug: 'purchase-orders' }" class="inv-page">
     <div class="flex flex-wrap justify-between gap-6">
         <h1 class="text-gray-500 text-lg font-bold" x-cloak x-text="$store.pageName?.name ?? ''"></h1>
 
@@ -115,7 +115,7 @@
 
             <div class="mt-3 overflow-hidden rounded-xl border border-gray-200">
                 <div class="max-w-full overflow-x-auto">
-                    <table class="min-w-full">
+                    <table class="inv-cards inv-cards-form min-w-full">
                         <thead>
                             <tr class="border-b border-gray-100 bg-gray-50">
                                 <th class="px-4 py-3 text-left text-xs font-medium text-gray-500">Product *</th>
@@ -131,7 +131,7 @@
                         <tbody class="divide-y divide-gray-100">
                             @foreach ($items as $index => $item)
                                 <tr>
-                                    <td class="px-4 py-3 min-w-[260px]">
+                                    <td data-label="Product *" class="px-4 py-3 min-w-[260px]">
                                         <select wire:model.live="items.{{ $index }}.product_id" @disabled($isLocked)
                                             class="h-10 w-full rounded-lg border border-gray-300 px-3 text-sm text-gray-800 focus:border-indigo-500 focus:outline-none disabled:bg-gray-50 disabled:text-gray-500">
                                             <option value="">Select product</option>
@@ -142,36 +142,36 @@
                                         <x-input-error for="items.{{ $index }}.product_id" class="mt-1" />
                                     </td>
 
-                                    <td class="px-4 py-3 min-w-[140px]">
+                                    <td data-label="Quantity *" class="px-4 py-3 min-w-[140px]">
                                         <input type="number" min="0.001" step="0.001" wire:model.lazy="items.{{ $index }}.quantity" @disabled($isLocked)
                                             class="h-10 w-full rounded-lg border border-gray-300 px-3 text-sm text-gray-800 focus:border-indigo-500 focus:outline-none disabled:bg-gray-50 disabled:text-gray-500">
                                         <x-input-error for="items.{{ $index }}.quantity" class="mt-1" />
                                     </td>
-                                    <td class="px-4 py-3 min-w-[140px]">
+                                    <td data-label="Unit *" class="px-4 py-3 min-w-[140px]">
                                         <input disabled type="text" wire:model="items.{{ $index }}.unit" @disabled($isLocked)
                                             class="h-10 w-full rounded-lg border border-gray-300 px-3 text-sm text-gray-800 focus:border-indigo-500 focus:outline-none disabled:bg-gray-50 disabled:text-gray-700">
                                         <x-input-error for="items.{{ $index }}.quantity" class="mt-1" />
                                     </td>
 
-                                    <td class="px-4 py-3 min-w-[160px]">
+                                    <td data-label="Estimated Unit Price *" class="px-4 py-3 min-w-[160px]">
                                         <input type="number" min="0" step="0.01" wire:model.lazy="items.{{ $index }}.estimated_unit_price" @disabled($isLocked)
                                             class="h-10 w-full rounded-lg border border-gray-300 px-3 text-sm text-gray-800 focus:border-indigo-500 focus:outline-none disabled:bg-gray-50 disabled:text-gray-500">
                                         <x-input-error for="items.{{ $index }}.estimated_unit_price" class="mt-1" />
                                     </td>
 
-                                    <td class="px-4 py-3 min-w-[160px]">
+                                    <td data-label="Estimated Total *" class="px-4 py-3 min-w-[160px]">
                                         <input type="number" min="0" step="0.01" wire:model.lazy="items.{{ $index }}.estimated_total_price" @disabled($isLocked)
                                             class="h-10 w-full rounded-lg border border-gray-300 px-3 text-sm text-gray-800 focus:border-indigo-500 focus:outline-none disabled:bg-gray-50 disabled:text-gray-500">
                                         <x-input-error for="items.{{ $index }}.estimated_total_price" class="mt-1" />
                                     </td>
 
 
-                                    <td class="px-4 py-3 min-w-[220px]">
+                                    <td data-label="Remarks" class="px-4 py-3 min-w-[220px]">
                                         <input type="text" wire:model="items.{{ $index }}.remarks" @disabled($isLocked)
                                             class="h-10 w-full rounded-lg border border-gray-300 px-3 text-sm text-gray-800 focus:border-indigo-500 focus:outline-none disabled:bg-gray-50 disabled:text-gray-500">
                                         <x-input-error for="items.{{ $index }}.remarks" class="mt-1" />
                                     </td>
-                                    <td class="px-4 py-3 min-w-50">
+                                    <td data-label="Linked Requests" class="px-4 py-3 min-w-50">
                                         @php
                                             $item = $items[$index] ?? null;
                                             $linkedRequestIds = $item['stock_request_ids'] ?? [];
@@ -234,7 +234,7 @@
                                         <x-input-error for="" class="mt-1" />
                                     </td>
 
-                                    <td class="px-4 py-3 text-right">
+                                    <td data-label="Action" class="px-4 py-3 text-right">
                                         @if (! $isLocked)
                                             <button type="button" wire:click="removeItem({{ $index }})"
                                                 class="inline-flex items-center rounded-lg border border-red-200 px-3 py-2 text-xs font-medium text-red-600 hover:bg-red-50">
@@ -256,7 +256,7 @@
                 </div>
             </div>
 
-            <div class="mt-6 flex flex-wrap items-center justify-end gap-3">
+            <div class="inv-form-bar mt-6 flex flex-wrap items-center justify-end gap-3">
                 <a href="{{ route('admin.inventory.purchase-orders.index') }}" class="inline-flex items-center rounded-lg border border-gray-300 bg-white px-4 py-2 text-sm font-medium text-gray-700 transition hover:bg-gray-50">
                     Cancel
                 </a>
@@ -423,7 +423,7 @@
                                 <p class="mt-1 text-base font-bold text-gray-800">{{ number_format($qTotalRemaining, 3) }}</p>
                             </div>
                             <div>
-                                <p class="text-xs text-gray-500">Office Stock</p>
+                                <p class="text-xs text-gray-500">Central Stock</p>
                                 <p class="mt-1 text-base font-bold text-gray-800">{{ number_format($qOfficeStock, 3) }}</p>
                             </div>
                             <div>
@@ -498,7 +498,7 @@
                             <p class="mt-1 text-lg font-semibold text-amber-900">{{ number_format($linkedRequestDetails['total_remaining'] ?? 0, 3) }}</p>
                         </div>
                         <div class="rounded-lg bg-slate-100 px-4 py-3">
-                            <p class="text-xs font-medium text-slate-600">Office Stock</p>
+                            <p class="text-xs font-medium text-slate-600">Central Stock</p>
                             <p class="mt-1 text-lg font-semibold text-slate-800">{{ number_format($linkedRequestDetails['office_stock'] ?? 0, 3) }}</p>
                         </div>
                     </div>
