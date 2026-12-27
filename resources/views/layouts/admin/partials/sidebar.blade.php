@@ -510,7 +510,8 @@
                     @endif
 
 
-                    @can('module.suppliers.access')
+                    {{-- The supplier list is its only entry, so without that the menu would be empty --}}
+                    @if (auth()->user()?->can('module.suppliers.access') && auth()->user()->can('supplier.list.view'))
                         <!-- Supplier Management -->
                         <div x-data="dropdown('supplier')" class="relative">
                             <div @click="toggle('supplier')" x-data="tooltip" @mouseover="show = true"
@@ -569,7 +570,7 @@
                                 @endforeach
                             </div>
                         </div>
-                    @endcan
+                    @endif
                     @can('module.hrm.access')
                         <!-- HRM Management -->
                         <div x-data="dropdown('hrm')" class="relative">

@@ -159,6 +159,20 @@ class EngineerReportAccessTest extends TestCase
         $this->actingAs($other)->get(route('admin.inventory.reports.low-stock'))->assertOk()->assertDontSee('Received from Suppliers');
     }
 
+    public function test_supplier_management_shows_only_with_access_to_the_supplier_list(): void
+    {
+        $this->chief->panels()->sync([Panel::query()->where('slug', 'admin')->sole()->id]);
+        foreach (['section.general.access', 'module.suppliers.access'] as $name) {
+            $this->chief->givePermissionTo(Permission::findOrCreate($name, 'web'));
+        }
+        $url = route('admin.inventory.reports.low-stock');
+
+        $this->actingAs($this->chief)->get($url)->assertOk()->assertDontSee('Supplier Management');
+
+        $this->chief->givePermissionTo(Permission::findOrCreate('supplier.list.view', 'web'));
+        $this->get($url)->assertOk()->assertSee('Supplier Management');
+    }
+
     public function test_the_pages_open_from_the_menu(): void
     {
         foreach ([[$this->site, 5], [$this->chief, 8]] as [$user, $count]) {

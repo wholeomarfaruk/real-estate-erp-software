@@ -444,7 +444,6 @@ class AssignPermissionSeeder extends Seeder
             ->whereIn('name', [
                 'section.general.access',
                 'module.inventory.access',
-                'module.suppliers.access',
                 'module.materials.access',
                 'inventory.purchase_order.view',
                 'inventory.purchase_order.engineer_approve',
