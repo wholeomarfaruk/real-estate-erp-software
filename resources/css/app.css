@@ -1,6 +1,10 @@
 @import "boxicons/css/boxicons.min.css";
 @import "tailwindcss";
 @import "./suppliers.css";
+/* The app has no dark design. Without this, Tailwind follows the dark setting of the
+   device and turns only some screens dark. */
+@custom-variant dark (&:where(.dark, .dark *));
+
 @plugin 'tailwind-scrollbar';
 
 [x-cloak] {

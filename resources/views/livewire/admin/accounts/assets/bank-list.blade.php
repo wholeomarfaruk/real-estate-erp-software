@@ -65,7 +65,7 @@
                 <line x1="21" y1="21" x2="16.65" y2="16.65" />
             </svg>
             <input type="text" wire:model.live.debounce.400ms="search" placeholder="Search bank, code, A/C…"
-                class="h-9 rounded-lg border border-gray-300 pl-8 pr-3 text-sm text-gray-800 focus:border-indigo-500 focus:outline-none min-w-52">
+                class="h-9 rounded-lg border border-gray-300 pl-8! pr-3 text-sm text-gray-800 focus:border-indigo-500 focus:outline-none min-w-52">
         </div>
 
         {{-- Status segment --}}

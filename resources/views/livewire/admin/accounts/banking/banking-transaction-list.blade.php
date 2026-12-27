@@ -75,7 +75,7 @@
                 <circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/>
             </svg>
             <input type="text" wire:model.live.debounce.400ms="search" placeholder="Search reference, name, notes…"
-                class="h-9 rounded-lg border border-gray-300 pl-8 pr-3 text-sm text-gray-800 focus:border-indigo-500 focus:outline-none min-w-52">
+                class="h-9 rounded-lg border border-gray-300 pl-8! pr-3 text-sm text-gray-800 focus:border-indigo-500 focus:outline-none min-w-52">
         </div>
 
         <select wire:model.live="bankAccountFilter"

@@ -78,7 +78,7 @@
                         type="text"
                         wire:model.live.debounce.400ms="search"
                         placeholder="Search by code or name"
-                        class="h-11 w-full rounded-lg border border-gray-300 pl-9 pr-9 text-sm text-gray-800 transition focus:border-indigo-500 focus:ring-2 focus:ring-indigo-100 focus:outline-none"
+                        class="h-11 w-full rounded-lg border border-gray-300 pl-9! pr-9! text-sm text-gray-800 transition focus:border-indigo-500 focus:ring-2 focus:ring-indigo-100 focus:outline-none"
                     >
                     @if (trim($search) !== '')
                         <button type="button" wire:click="$set('search', '')" class="absolute right-2.5 top-1/2 -translate-y-1/2 rounded p-0.5 text-gray-400 transition hover:bg-gray-100 hover:text-gray-600" aria-label="Clear search">

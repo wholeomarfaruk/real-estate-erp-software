@@ -106,7 +106,7 @@
                 <line x1="21" y1="21" x2="16.65" y2="16.65" />
             </svg>
             <input type="text" wire:model.live.debounce.400ms="search" placeholder="Search ref, party, notes…"
-                class="h-9 w-56 rounded-md border border-gray-200 bg-white pl-8 pr-3 text-xs text-gray-700 placeholder-gray-400 focus:border-gray-400 focus:outline-none">
+                class="h-9 w-56 rounded-md border border-gray-200 bg-white pl-8! pr-3 text-xs text-gray-700 placeholder-gray-400 focus:border-gray-400 focus:outline-none">
         </div>
 
         {{-- Account filter --}}

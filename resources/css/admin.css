@@ -5,6 +5,10 @@
 @import "./reports.css";
 @import "./inventory-mobile.css";
 
+/* The app has no dark design. Without this, Tailwind follows the dark setting of the
+   device and turns only some screens dark. */
+@custom-variant dark (&:where(.dark, .dark *));
+
 @plugin 'tailwind-scrollbar';
 
 /* Sidebar menu: the scrollbar stays visible. Setting scrollbar-width/color would make

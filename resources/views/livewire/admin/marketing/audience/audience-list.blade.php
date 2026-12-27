@@ -235,7 +235,7 @@
                                 <svg class="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400 pointer-events-none" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg>
                                 <input wire:model.live.debounce.300ms="memberSearch" type="text"
                                     placeholder="Search leads by name, phone, lead no…"
-                                    class="w-full pl-8 pr-3 py-2 text-sm border border-gray-200 rounded-lg bg-white outline-none focus:border-gray-400">
+                                    class="w-full pl-8! pr-3 py-2 text-sm border border-gray-200 rounded-lg bg-white outline-none focus:border-gray-400">
 
                                 {{-- Dropdown results --}}
                                 @if(count($searchResults))
