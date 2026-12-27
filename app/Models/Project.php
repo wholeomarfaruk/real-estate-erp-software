@@ -129,7 +129,7 @@ class Project extends Model
     /** Projects the user may look at, on top of the project.view permission. */
     public function scopeVisibleTo(Builder $query, User $user): Builder
     {
-        return $user->seesOnlyOwnProjects()
+        return $user->seesOnlyAssignedProjects()
             ? $query->where(fn (Builder $q) => $q
                 ->where('chief_engineer_id', $user->id)
                 ->orWhere('site_engineer_id', $user->id)
@@ -139,7 +139,7 @@ class Project extends Model
 
     public function isVisibleTo(User $user): bool
     {
-        return ! $user->seesOnlyOwnProjects() || static::query()->visibleTo($user)->whereKey($this->id)->exists();
+        return ! $user->seesOnlyAssignedProjects() || static::query()->visibleTo($user)->whereKey($this->id)->exists();
     }
 
     public function engineers()

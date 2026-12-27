@@ -10,7 +10,7 @@ use Illuminate\Database\Eloquent\Builder;
 use Livewire\Component;
 use Livewire\WithPagination;
 
-/** What is in the engineer's own project stores: quantities only, no prices. */
+/** Stock of the engineer's own project stores, or of every store for a chief engineer: quantities only, no prices. */
 class MyStoreStock extends Component
 {
     use InteractsWithInventoryAccess;
@@ -52,6 +52,7 @@ class MyStoreStock extends Component
             ->paginate(25);
 
         return view('livewire.admin.inventory.site-engineer.my-store-stock', [
+            'allStores' => $this->canViewAllStores(),
             'balances' => $balances,
             'stores' => Store::query()->whereIn('id', $storeIds)->orderBy('name')->get(['id', 'name']),
         ])->layout('layouts.admin.admin');

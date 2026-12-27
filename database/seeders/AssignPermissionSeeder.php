@@ -457,7 +457,10 @@ class AssignPermissionSeeder extends Seeder
                 'inventory.stock_request.submit',
                 'inventory.stock_request.delete',
                 'inventory.stock_request.make_pending',
-
+                'module.projects.access',
+                'project.view',
+                'project.estimate.create',
+                'inventory.site_engineer.stock.view',
             ])
             ->get();
 

@@ -1,7 +1,7 @@
-<div x-data x-init="$store.pageName = { name: 'My Store Stock', slug: 'my-store-stock' }" class="inv-page">
+<div x-data x-init="$store.pageName = { name: '{{ $allStores ? 'Store Stock' : 'My Store Stock' }}', slug: 'my-store-stock' }" class="inv-page">
     <div>
-        <h1 class="text-lg font-bold text-gray-700">My Store Stock</h1>
-        <p class="text-sm text-gray-500">Materials now in your project stores.</p>
+        <h1 class="text-lg font-bold text-gray-700">{{ $allStores ? 'Store Stock' : 'My Store Stock' }}</h1>
+        <p class="text-sm text-gray-500">{{ $allStores ? 'Materials now in all stores.' : 'Materials now in your project stores.' }}</p>
     </div>
 
     @if ($stores->isEmpty())
@@ -16,7 +16,7 @@
                     class="h-10 w-full rounded-lg border border-gray-300 px-3 text-sm">
                 @if ($stores->count() > 1)
                     <select wire:model.live="storeFilter" aria-label="Store" class="h-10 w-full rounded-lg border border-gray-300 px-3 text-sm">
-                        <option value="">All my stores</option>
+                        <option value="">{{ $allStores ? 'All stores' : 'All my stores' }}</option>
                         @foreach ($stores as $store)
                             <option value="{{ $store->id }}">{{ $store->name }}</option>
                         @endforeach

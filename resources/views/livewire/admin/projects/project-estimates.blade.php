@@ -162,7 +162,7 @@ tfoot .grand-val { text-align:right; font-family:"JetBrains Mono",ui-monospace,m
       <span style="font-size:12px;color:var(--muted);">{{ $estimates->count() }} version{{ $estimates->count() !== 1 ? 's' : '' }} · BOQ-style breakdown</span>
     </div>
     <div class="est-actions">
-      @can('project.edit')
+      @if($canManageEstimates)
         @if($activeEstimate && $activeEstimate->isLocked())
           <button wire:click="duplicateEstimate({{ $activeEstimate->id }})" wire:confirm="Duplicate this estimate as a new version?" class="btn">
             <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
@@ -173,7 +173,7 @@ tfoot .grand-val { text-align:right; font-family:"JetBrains Mono",ui-monospace,m
           <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
           New Estimate
         </button>
-      @endcan
+      @endif
     </div>
   </div>
 
@@ -182,12 +182,12 @@ tfoot .grand-val { text-align:right; font-family:"JetBrains Mono",ui-monospace,m
       <svg viewBox="0 0 24 24" fill="none" stroke="#9aa0a6" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round" style="width:46px;height:46px;margin:0 auto 14px;"><path d="M9 7h6M9 11h6M9 15h4"/><rect x="4" y="3" width="16" height="18" rx="2"/></svg>
       <p style="font-size:14px;color:var(--ink);font-weight:600;margin-bottom:4px;">No estimates yet</p>
       <p style="font-size:12px;color:var(--muted);margin-bottom:18px;">Create a BOQ-style estimate with material, labour &amp; overhead line items.</p>
-      @can('project.edit')
+      @if($canManageEstimates)
         <button wire:click="createEstimate" class="btn primary" style="margin:0 auto;">
           <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
           Create First Estimate
         </button>
-      @endcan
+      @endif
     </div>
   @else
 
@@ -206,18 +206,20 @@ tfoot .grand-val { text-align:right; font-family:"JetBrains Mono",ui-monospace,m
         @if($est->status?->value === 'approved' && $estimates->where('status', \App\Enums\Projects\EstimateStatus::APPROVED)->sortByDesc('version')->first()?->id === $est->id)
           <span class="vc-current"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>Current Approved Version</span>
         @endif
-        @can('project.edit')
+        @if($canManageEstimates)
           @unless($est->isLocked())
             <div class="vc-actions" wire:click.stop>
               <button wire:click.stop="editEstimate({{ $est->id }})" class="vc-act" title="Edit">
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.12 2.12 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>
               </button>
+              @can('project.edit')
               <button wire:click.stop="deleteEstimate({{ $est->id }})" wire:confirm="Delete this estimate and all its items?" class="vc-act danger" title="Delete">
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2m3 0v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6"/></svg>
               </button>
+              @endcan
             </div>
           @endunless
-        @endcan
+        @endif
       </div>
     @endforeach
   </div>
@@ -385,11 +387,11 @@ tfoot .grand-val { text-align:right; font-family:"JetBrains Mono",ui-monospace,m
           @endforeach
         </select>
         @if(!$activeEstimate->isLocked())
-          @can('project.edit')
+          @if($canManageEstimates)
             <button wire:click="editEstimate({{ $activeEstimate->id }})" class="btn">
               <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.12 2.12 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>Edit items
             </button>
-          @endcan
+          @endif
         @endif
         <span style="width:1px;height:22px;background:var(--rule);margin:0 2px;"></span>
         @if($activeEstimate)
@@ -493,7 +495,7 @@ tfoot .grand-val { text-align:right; font-family:"JetBrains Mono",ui-monospace,m
         {{ $activeEstimate->status?->label() ?? 'Draft' }} · edit items or change status below.
       </span>
       <div style="display:flex;gap:8px;">
-        @can('project.edit')
+        @if($canManageEstimates)
           <button wire:click="editEstimate({{ $activeEstimate->id }})" class="btn">
             <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.12 2.12 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>Edit
           </button>
@@ -502,10 +504,12 @@ tfoot .grand-val { text-align:right; font-family:"JetBrains Mono",ui-monospace,m
               <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg>Submit for approval
             </button>
           @endif
+          @can('project.edit')
           <button wire:click="approveEstimate({{ $activeEstimate->id }})" wire:confirm="Approve and lock this estimate? It cannot be edited afterwards." class="btn ok">
             <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>Approve &amp; Lock
           </button>
-        @endcan
+          @endcan
+        @endif
       </div>
     @endif
   </div>

@@ -879,7 +879,7 @@
                                         'permission' => 'inventory.stock.consumption.view',
                                     ],
                                     [
-                                        'label' => 'My Store Stock',
+                                        'label' => 'Store Stock',
                                         'route' => 'admin.inventory.site_engineer.stock',
                                         'permission' => 'inventory.site_engineer.stock.view',
                                     ],

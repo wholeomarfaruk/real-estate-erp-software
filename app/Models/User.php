@@ -145,11 +145,18 @@ class User extends Authenticatable
             ->orWhereHas('roles', fn ($r) => $r->whereIn('name', ['engineer', 'chiefengineer'])));
     }
 
-    /** Site engineers see only the projects they work on; every other role sees all. */
+    /** Site engineers see only the projects and stores they work on. */
     public function seesOnlyOwnProjects(): bool
     {
         return $this->hasRole('engineer')
             && ! $this->hasAnyRole(['superadmin', 'admin', 'chairman', 'md', 'chiefengineer', 'accounts']);
+    }
+
+    /** Chief engineers see the projects they are assigned to, but the stock and requests of every store. */
+    public function seesOnlyAssignedProjects(): bool
+    {
+        return $this->seesOnlyOwnProjects()
+            || ($this->hasRole('chiefengineer') && ! $this->hasAnyRole(['superadmin', 'admin', 'chairman', 'md', 'accounts']));
     }
 
     public function managedStores(): HasMany

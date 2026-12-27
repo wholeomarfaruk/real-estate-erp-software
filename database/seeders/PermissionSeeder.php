@@ -63,6 +63,7 @@ class PermissionSeeder extends Seeder
             ['name' => 'project.create'],
             ['name' => 'project.edit'],
             ['name' => 'project.delete'],
+            ['name' => 'project.estimate.create'],
 
             ['name' => 'inventory.store.view'],
             ['name' => 'inventory.store.create'],

@@ -59,6 +59,12 @@ class ProjectEstimates extends Component
         }
     }
 
+    /** Write and submit estimates. Approving, deleting and changing the project itself stay with project.edit. */
+    protected function canManageEstimates(): bool
+    {
+        return auth()->user()->canAny(['project.edit', 'project.estimate.create']);
+    }
+
     public function selectEstimate(int $id): void
     {
         $this->activeEstimateId = $id;
@@ -66,7 +72,7 @@ class ProjectEstimates extends Component
         $this->filterCostType   = '';
 
         // Sync attachment property from DB for this estimate
-        $estimate = ProjectEstimate::find($id);
+        $estimate = ProjectEstimate::where('project_id', $this->project->id)->find($id);
         $this->estimateAttachments = $estimate?->attachments ?? [];
     }
 
@@ -74,9 +80,7 @@ class ProjectEstimates extends Component
 
     public function createEstimate(): void
     {
-        if (!auth()->user()->can('project.edit')) {
-            abort(403);
-        }
+        abort_unless($this->canManageEstimates(), 403);
 
         $this->editingId          = null;
         $this->isEditingLocked    = false;
@@ -91,9 +95,7 @@ class ProjectEstimates extends Component
 
     public function editEstimate(int $id): void
     {
-        if (!auth()->user()->can('project.edit')) {
-            abort(403);
-        }
+        abort_unless($this->canManageEstimates(), 403);
 
         $estimate = ProjectEstimate::with('items')
             ->where('project_id', $this->project->id)
@@ -241,9 +243,10 @@ class ProjectEstimates extends Component
 
     public function saveEstimate(string $status = 'draft'): void
     {
-        if (!auth()->user()->can('project.edit')) {
-            abort(403);
-        }
+        abort_unless($this->canManageEstimates(), 403);
+
+        // The status comes from the browser; approving has its own action.
+        abort_unless(in_array($status, [EstimateStatus::DRAFT->value, EstimateStatus::SUBMITTED->value], true), 403);
 
         // Normalise each row: empty selects come through as '' not null, and
         // only the relevant reference (material vs expense head) should be kept.
@@ -368,19 +371,19 @@ class ProjectEstimates extends Component
 
     public function submitEstimate(int $id): void
     {
-        if (!auth()->user()->can('project.edit')) {
-            abort(403);
-        }
+        abort_unless($this->canManageEstimates(), 403);
         $estimate = ProjectEstimate::where('project_id', $this->project->id)->findOrFail($id);
+        if ($estimate->isLocked()) {
+            $this->dispatch('toast', ['type' => 'error', 'message' => 'This estimate is already approved.']);
+            return;
+        }
         $estimate->update(['status' => EstimateStatus::SUBMITTED->value]);
         $this->dispatch('toast', ['type' => 'success', 'message' => 'Estimate submitted for approval.']);
     }
 
     public function duplicateEstimate(int $id): void
     {
-        if (!auth()->user()->can('project.edit')) {
-            abort(403);
-        }
+        abort_unless($this->canManageEstimates(), 403);
         $source = ProjectEstimate::with('items')->where('project_id', $this->project->id)->findOrFail($id);
         $maxVersion = ProjectEstimate::where('project_id', $this->project->id)->max('version') ?? 0;
         $version = $maxVersion + 1;
@@ -433,7 +436,7 @@ class ProjectEstimates extends Component
             return;
         }
 
-        $estimate = ProjectEstimate::find($this->activeEstimateId);
+        $estimate = ProjectEstimate::where('project_id', $this->project->id)->find($this->activeEstimateId);
         if (!$estimate) {
             $this->dispatch('toast', ['type' => 'error', 'message' => 'Estimate not found.']);
             return;
@@ -524,10 +527,11 @@ class ProjectEstimates extends Component
         }
 
         $showEditButton = false;
+        $canManageEstimates = $this->canManageEstimates();
         return view('livewire.admin.projects.project-estimates', compact(
             'project', 'estimates', 'activeEstimate', 'boqItems', 'totals',
             'approvedBudget', 'totalSpent', 'materials', 'expenseHeads', 'showEditButton',
-            'estimateFiles'
+            'estimateFiles', 'canManageEstimates'
         ))->layout('layouts.admin.admin');
     }
 }
