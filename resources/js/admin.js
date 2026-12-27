@@ -384,9 +384,10 @@ const pushOff = {
     set: (off) => { try { off ? localStorage.setItem(PUSH_OFF_KEY, "1") : localStorage.removeItem(PUSH_OFF_KEY); } catch { /* private window */ } },
 };
 
-const pushSupported = () =>
-    "serviceWorker" in navigator && "PushManager" in window && "Notification" in window &&
-    !!document.querySelector('meta[name="vapid-public-key"]')?.content;
+const pushCapable = () => "serviceWorker" in navigator && "PushManager" in window && "Notification" in window;
+// Empty when the server has no VAPID keys (php artisan webpush:vapid).
+const pushConfigured = () => !!document.querySelector('meta[name="vapid-public-key"]')?.content;
+const pushSupported = () => pushCapable() && pushConfigured();
 
 async function pushRequest(method, path = "", body = null) {
     const response = await fetch(`/admin/push-subscriptions${path}`, {
@@ -416,9 +417,10 @@ async function subscribePush() {
 }
 
 window.browserPush = {
-    /** unsupported | blocked | off | on */
+    /** unsupported | not-set-up | blocked | off | on */
     async state() {
-        if (!pushSupported()) return "unsupported";
+        if (!pushCapable()) return "unsupported";
+        if (!pushConfigured()) return "not-set-up";
         if (Notification.permission === "denied") return "blocked";
         if (Notification.permission !== "granted" || pushOff.get()) return "off";
         const registration = await navigator.serviceWorker.getRegistration("/service-worker.js");

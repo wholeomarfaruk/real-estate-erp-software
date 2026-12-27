@@ -115,6 +115,7 @@
                                         <span x-cloak x-show="state === 'off'">Off for this browser.</span>
                                         <span x-cloak x-show="state === 'blocked'">Blocked by the browser. Open the site settings beside the address, allow Notifications, then reload.</span>
                                         <span x-cloak x-show="state === 'unsupported'">This browser cannot show them here.</span>
+                                        <span x-cloak x-show="state === 'not-set-up'">Not set up on the server yet. Ask the administrator to add the notification keys.</span>
                                     @endif
                                 </p>
                             </div>
