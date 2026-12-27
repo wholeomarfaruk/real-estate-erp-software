@@ -637,6 +637,42 @@ Route::prefix('reports/finance')->name('reports.finance.')->group(function () {
         ->middleware('can:accounts.report.view')
         ->name('project-wise-expense');
 
+    Route::get('/monthly-summary', App\Livewire\Admin\Accounts\Reports\MonthlySummaryReport::class)
+        ->middleware('can:accounts.report.view')
+        ->name('monthly-summary');
+
+    Route::get('/monthly-expense', App\Livewire\Admin\Accounts\Reports\MonthlyExpenseReport::class)
+        ->middleware('can:accounts.report.view')
+        ->name('monthly-expense');
+
+    Route::get('/project-profit', App\Livewire\Admin\Accounts\Reports\ProjectProfitReport::class)
+        ->middleware('can:accounts.report.view')
+        ->name('project-profit');
+
+    Route::get('/cash-flow', App\Livewire\Admin\Accounts\Reports\CashFlowReport::class)
+        ->middleware('can:accounts.report.view')
+        ->name('cash-flow');
+
+    Route::get('/supplier-ledger', App\Livewire\Admin\Accounts\Reports\SupplierLedgerReport::class)
+        ->middleware('can:accounts.report.view')
+        ->name('supplier-ledger');
+
+    Route::get('/supplier-due', App\Livewire\Admin\Accounts\Reports\SupplierDueReport::class)
+        ->middleware('can:accounts.report.view')
+        ->name('supplier-due');
+
+    Route::get('/customer-due', App\Livewire\Admin\Accounts\Reports\CustomerDueReport::class)
+        ->middleware('can:accounts.report.view')
+        ->name('customer-due');
+
+    Route::get('/salary', App\Livewire\Admin\Accounts\Reports\SalaryReport::class)
+        ->middleware('can:accounts.report.view')
+        ->name('salary');
+
+    Route::get('/employee-advance', App\Livewire\Admin\Accounts\Reports\EmployeeAdvanceReport::class)
+        ->middleware('can:accounts.report.view')
+        ->name('employee-advance');
+
     Route::get('/statement', App\Livewire\Admin\Accounts\Reports\StatementReport::class)
         ->middleware('can:accounts.reports.statement.view')
         ->name('statement');

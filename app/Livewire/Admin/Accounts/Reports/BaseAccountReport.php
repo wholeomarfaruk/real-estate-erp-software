@@ -31,7 +31,7 @@ abstract class BaseAccountReport extends Component
     {
         $this->authorizePermission($this->permission);
 
-        $this->from_date = $this->from_date ?: now()->startOfMonth()->toDateString();
+        $this->from_date = $this->from_date ?: $reportService->defaultFromDate($this->reportKey());
         $this->to_date = $this->to_date ?: now()->toDateString();
 
         $definition = $reportService->definition($this->reportKey());
@@ -56,14 +56,9 @@ abstract class BaseAccountReport extends Component
 
     public function resetFilters(): void
     {
-        $definition = app(AccountReportService::class)->definition($this->reportKey());
-
-        $this->from_date = now()->startOfMonth()->toDateString();
+        $this->reset('account_id', 'project_id', 'supplier_id', 'customer_name');
+        $this->from_date = app(AccountReportService::class)->defaultFromDate($this->reportKey());
         $this->to_date = now()->toDateString();
-        $this->account_id = null;
-        $this->project_id = ($definition['filters']['project'] ?? false) ? null : null;
-        $this->supplier_id = ($definition['filters']['supplier'] ?? false) ? null : null;
-        $this->customer_name = ($definition['filters']['customer_name'] ?? false) ? '' : '';
     }
 
     public function render(AccountReportService $reportService): View

@@ -2,18 +2,15 @@
 
 namespace App\Services\Accounts;
 
-use App\Enums\Accounts\AccountType;
-use App\Enums\Accounts\TransactionRelationType;
-use App\Enums\Accounts\TransactionType;
 use App\Models\Account;
-use App\Models\Expense;
+use App\Models\Customer;
 use App\Models\Project;
+use App\Models\PropertySale;
 use App\Models\Supplier;
 use App\Models\Transaction;
 use App\Models\TransactionLine;
 use Carbon\Carbon;
 use Illuminate\Database\Eloquent\Builder;
-use Illuminate\Database\Query\Builder as QueryBuilder;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
@@ -31,68 +28,50 @@ class AccountReportService
      */
     protected array $groupAccountIds = [];
 
+    public function __construct(private readonly LedgerReportBuilder $ledgerReports) {}
+
     /**
+     * filters: which boxes the page shows besides the dates.
+     * dates:   'range' (default), 'as_of' = only an end date, 'now' = today's position, no dates.
+     * from:    'year' starts the range at 1 January instead of the first of this month.
+     *
      * @return array<string, array<string, mixed>>
      */
     public function definitions(): array
     {
         return [
-            'asset' => [
-                'title' => 'Assets Report',
-                'filters' => ['account' => true, 'project' => false, 'supplier' => false, 'customer_name' => false],
-            ],
-            'payment' => [
-                'title' => 'Payment Report',
-                'filters' => ['account' => true, 'project' => true, 'supplier' => true, 'customer_name' => false],
-            ],
-            'collection' => [
-                'title' => 'Collection Report',
-                'filters' => ['account' => true, 'project' => true, 'supplier' => false, 'customer_name' => false],
-            ],
-            'expense' => [
-                'title' => 'Expense Report',
-                'filters' => ['account' => true, 'project' => true, 'supplier' => true, 'customer_name' => false],
-            ],
-            'cash-book' => [
-                'title' => 'Cash Book',
-                'filters' => ['account' => true, 'project' => false, 'supplier' => false, 'customer_name' => false],
-            ],
-            'bank-book' => [
-                'title' => 'Bank Book',
-                'filters' => ['account' => true, 'project' => false, 'supplier' => false, 'customer_name' => false],
-            ],
-            'customer-ledger' => [
-                'title' => 'Customer Ledger',
-                'filters' => ['account' => true, 'project' => false, 'supplier' => false, 'customer_name' => true],
-            ],
-            'trial-balance' => [
-                'title' => 'Trial Balance',
-                'filters' => ['account' => true, 'project' => false, 'supplier' => false, 'customer_name' => false],
-            ],
-            'profit-loss' => [
-                'title' => 'Profit & Loss',
-                'filters' => ['account' => true, 'project' => false, 'supplier' => false, 'customer_name' => false],
-            ],
-            'balance-sheet' => [
-                'title' => 'Balance Sheet',
-                'filters' => ['account' => true, 'project' => false, 'supplier' => false, 'customer_name' => false],
-            ],
-            'daily-summary' => [
-                'title' => 'Daily Summary',
-                'filters' => ['account' => true, 'project' => true, 'supplier' => true, 'customer_name' => false],
-            ],
-            'account-ledger' => [
-                'title' => 'Account Ledger',
-                'filters' => ['account' => true, 'project' => false, 'supplier' => false, 'customer_name' => false],
-            ],
-            'project-wise-expense' => [
-                'title' => 'Project Wise Expense',
-                'filters' => ['account' => true, 'project' => true, 'supplier' => false, 'customer_name' => false],
-            ],
-            'liability' => [
-                'title' => 'Liability Report',
-                'filters' => ['account' => true, 'project' => false, 'supplier' => false, 'customer_name' => false],
-            ],
+            // Statements
+            'profit-loss' => ['title' => 'Profit & Loss', 'filters' => ['project' => true]],
+            'balance-sheet' => ['title' => 'Balance Sheet', 'filters' => [], 'dates' => 'as_of'],
+            'trial-balance' => ['title' => 'Trial Balance', 'filters' => []],
+            'cash-flow' => ['title' => 'Cash Flow (Receipts & Payments)', 'filters' => []],
+
+            // Month and day wise
+            'monthly-summary' => ['title' => 'Monthly Summary', 'filters' => ['project' => true], 'from' => 'year'],
+            'monthly-expense' => ['title' => 'Monthly Expense', 'filters' => ['project' => true], 'from' => 'year'],
+            'daily-summary' => ['title' => 'Daily Summary', 'filters' => ['account' => true, 'project' => true]],
+
+            // Projects and expenses
+            'expense' => ['title' => 'Expense Report', 'filters' => ['account' => true, 'project' => true]],
+            'project-wise-expense' => ['title' => 'Project Wise Expense', 'filters' => ['account' => true, 'project' => true], 'from' => 'year'],
+            'project-profit' => ['title' => 'Project Wise Profit & Loss', 'filters' => ['project' => true], 'from' => 'year'],
+
+            // Money and ledgers
+            'payment' => ['title' => 'Payment Report', 'filters' => ['account' => true, 'project' => true, 'supplier' => true]],
+            'collection' => ['title' => 'Collection Report', 'filters' => ['account' => true, 'project' => true]],
+            'cash-book' => ['title' => 'Cash Book', 'filters' => ['account' => true]],
+            'bank-book' => ['title' => 'Bank Book', 'filters' => ['account' => true]],
+            'account-ledger' => ['title' => 'Account Ledger', 'filters' => ['account' => true]],
+            'asset' => ['title' => 'Assets Report', 'filters' => [], 'dates' => 'as_of'],
+            'liability' => ['title' => 'Liability Report', 'filters' => [], 'dates' => 'as_of'],
+
+            // Customers, suppliers and staff
+            'customer-ledger' => ['title' => 'Customer Ledger', 'filters' => ['customer_name' => true], 'from' => 'year'],
+            'customer-due' => ['title' => 'Customer Due (Aging)', 'filters' => ['project' => true, 'customer_name' => true], 'dates' => 'now'],
+            'supplier-ledger' => ['title' => 'Supplier Ledger', 'filters' => ['supplier' => true], 'from' => 'year'],
+            'supplier-due' => ['title' => 'Supplier Due (Aging)', 'filters' => ['supplier' => true], 'dates' => 'now'],
+            'salary' => ['title' => 'Salary Report', 'filters' => []],
+            'employee-advance' => ['title' => 'Employee Advance Due', 'filters' => [], 'dates' => 'now'],
         ];
     }
 
@@ -106,6 +85,13 @@ class AccountReportService
         abort_unless($definition, 404, 'Report not found.');
 
         return $definition;
+    }
+
+    public function defaultFromDate(string $report): string
+    {
+        $yearly = ($this->definition($report)['from'] ?? null) === 'year';
+
+        return ($yearly ? now()->startOfYear() : now()->startOfMonth())->toDateString();
     }
 
     public function hasReport(string $report): bool
@@ -169,15 +155,12 @@ class AccountReportService
      */
     public function getCustomerNames(): Collection
     {
-        return Transaction::query()
-            ->where('reference_type', 'customer')
-            ->whereNotNull('name')
+        return Customer::query()
+            ->whereIn('id', PropertySale::query()->select('customer_id'))
+            ->orderBy('name')
             ->pluck('name')
-            ->filter(fn (mixed $name): bool => filled($name))
-            ->map(fn (mixed $name): string => trim((string) $name))
             ->filter()
             ->unique()
-            ->sort()
             ->values();
     }
 
@@ -188,38 +171,93 @@ class AccountReportService
     public function build(string $report, array $filters): array
     {
         $definition = $this->definition($report);
-        $normalized = $this->normalizeFilters($filters);
+        $normalized = $this->normalizeFilters($filters, $definition);
 
-        return match ($report) {
-            'asset' => $this->buildAssetReport($definition['title'], $normalized),
-            'payment' => $this->buildPaymentReport($definition['title'], $normalized),
-            'collection' => $this->buildCollectionReport($definition['title'], $normalized),
-            'expense' => $this->buildExpenseReport($definition['title'], $normalized),
-            'cash-book' => $this->buildCashBookReport($definition['title'], $normalized),
-            'bank-book' => $this->buildBankBookReport($definition['title'], $normalized),
-            'customer-ledger' => $this->buildCustomerLedgerReport($definition['title'], $normalized),
-            'trial-balance' => $this->buildTrialBalanceReport($definition['title'], $normalized),
-            'profit-loss' => $this->buildProfitLossReport($definition['title'], $normalized),
-            'balance-sheet' => $this->buildBalanceSheetReport($definition['title'], $normalized),
-            'daily-summary' => $this->buildDailySummaryReport($definition['title'], $normalized),
-            'account-ledger' => $this->buildAccountLedgerReport($definition['title'], $normalized),
-            'project-wise-expense' => $this->buildProjectWiseExpenseReport($definition['title'], $normalized),
-            'liability' => $this->buildLiabilityReport($definition['title'], $normalized),
-            default => abort(404, 'Report not found.'),
+        // A box the page does not have must not filter through the export link either.
+        foreach (['account' => 'account_id', 'project' => 'project_id', 'supplier' => 'supplier_id', 'customer_name' => 'customer_name'] as $filter => $key) {
+            if (! ($definition['filters'][$filter] ?? false)) {
+                $normalized[$key] = null;
+            }
+        }
+
+        $ledger = $this->ledgerReports;
+        $payload = match ($report) {
+            'profit-loss'          => $ledger->profitLoss($normalized),
+            'balance-sheet'        => $ledger->balanceSheet($normalized),
+            'trial-balance'        => $ledger->trialBalance($normalized),
+            'cash-flow'            => $ledger->cashFlow($normalized),
+            'monthly-summary'      => $ledger->monthlySummary($normalized),
+            'monthly-expense'      => $ledger->monthlyExpense($normalized),
+            'daily-summary'        => $ledger->dailySummary($normalized),
+            'expense'              => $ledger->expenses($normalized),
+            'project-wise-expense' => $ledger->projectExpenses($normalized),
+            'project-profit'       => $ledger->projectProfit($normalized),
+            'payment'              => $ledger->moneyList('out', $normalized),
+            'collection'           => $ledger->moneyList('in', $normalized),
+            'asset'                => $ledger->groupBalances('asset', $normalized),
+            'liability'            => $ledger->groupBalances('liability', $normalized),
+            'customer-ledger'      => $ledger->customerLedger($normalized),
+            'customer-due'         => $ledger->customerDue($normalized),
+            'supplier-ledger'      => $ledger->supplierLedger($normalized),
+            'supplier-due'         => $ledger->supplierDue($normalized),
+            'salary'               => $ledger->salary($normalized),
+            'employee-advance'     => $ledger->employeeAdvance($normalized),
+            'cash-book'            => $this->buildCashBookReport($normalized),
+            'bank-book'            => $this->buildBankBookReport($normalized),
+            'account-ledger'       => $this->buildAccountLedgerReport($normalized),
         };
+
+        return $payload + ['title' => $definition['title'], 'meta' => $this->meta($definition, $normalized)];
+    }
+
+    /**
+     * @param  array<string, mixed>  $filters
+     * @return array<string, mixed>
+     */
+    public function buildBalanceSheetData(array $filters): array
+    {
+        $definition = $this->definition('balance-sheet');
+        $normalized = ['project_id' => null] + $this->normalizeFilters($filters, $definition);
+
+        return $this->ledgerReports->balanceSheetData($normalized) + ['meta' => $this->meta($definition, $normalized)];
+    }
+
+    /**
+     * @return array<string, string>
+     */
+    protected function meta(array $definition, array $filters): array
+    {
+        $to = $filters['to']->format('d M Y');
+        $project = $filters['project_id'] ? Project::query()->whereKey($filters['project_id'])->value('name') : null;
+
+        $period = match ($definition['dates'] ?? 'range') {
+            'as_of' => 'As of '.$to,
+            'now'   => 'As of today, '.now()->format('d M Y'),
+            default => $filters['from']->isSameDay($filters['to']) ? $to : $filters['from']->format('d M Y').' to '.$to,
+        };
+
+        return [
+            'company_name' => config('app.name'),
+            'from_date'    => $filters['from']->toDateString(),
+            'to_date'      => $filters['to']->toDateString(),
+            'period_label' => $period.($project ? ' · '.$project : ''),
+            'file_name'    => Str::slug($definition['title']).'-'.collect([$filters['from'], $filters['to']])->map->format('Ymd')->unique()->implode('-'),
+        ];
     }
 
     /**
      * @param  array<string, mixed>  $filters
      * @return array{from:\Carbon\Carbon,to:\Carbon\Carbon,account_id:?int,project_id:?int,supplier_id:?int,customer_name:?string}
      */
-    protected function normalizeFilters(array $filters): array
+    protected function normalizeFilters(array $filters, array $definition): array
     {
         $today = now();
         $from = $this->parseDate($filters['from_date'] ?? null, $today->copy()->startOfMonth()->toDateString());
         $to = $this->parseDate($filters['to_date'] ?? null, $today->copy()->toDateString());
 
-        if ($from->gt($to)) {
+        if (($definition['dates'] ?? 'range') !== 'range') {
+            $from = $to->copy();
+        } elseif ($from->gt($to)) {
             [$from, $to] = [$to, $from];
         }
 
@@ -239,292 +277,7 @@ class AccountReportService
      * @param  array{from:\Carbon\Carbon,to:\Carbon\Carbon,account_id:?int,project_id:?int,supplier_id:?int,customer_name:?string}  $filters
      * @return array<string, mixed>
      */
-    protected function buildExpenseReport(string $title, array $filters): array
-    {
-        $expenses = Expense::query()
-            ->with([
-                'expenseAccount:id,name,code',
-                'paymentAccount:id,name,code',
-            ])
-            ->when($filters['account_id'], function (Builder $query) use ($filters): void {
-                $query->where(function (Builder $subQuery) use ($filters): void {
-                    $subQuery->where('expense_account_id', $filters['account_id'])
-                        ->orWhere('payment_account_id', $filters['account_id']);
-                });
-            })
-            ->tap(fn (Builder $query) => $this->applyDateBetween($query, 'date', $filters))
-            ->tap(fn (Builder $query) => $this->applyReferenceFilter($query, 'project', $filters['project_id']))
-            ->tap(fn (Builder $query) => $this->applyReferenceFilter($query, 'supplier', $filters['supplier_id']))
-            ->orderBy('date')
-            ->orderBy('id')
-            ->get();
-
-        $rows = $expenses->map(function (Expense $expense): array {
-            $note = collect([
-                $expense->title,
-                $expense->notes,
-            ])->filter()->implode(' - ');
-
-            return [
-                'date' => optional($expense->date)->format('d M Y') ?: '-',
-                'account' => $expense->expenseAccount?->name ?? '-',
-                'amount' => $this->money((float) $expense->amount),
-                'note' => $note !== '' ? $note : '-',
-            ];
-        })->all();
-
-        return $this->reportPayload(
-            title: $title,
-            filters: $filters,
-            columns: [
-                ['key' => 'date', 'label' => 'Date'],
-                ['key' => 'account', 'label' => 'Account'],
-                ['key' => 'amount', 'label' => 'Amount', 'align' => 'right'],
-                ['key' => 'note', 'label' => 'Note'],
-            ],
-            rows: $rows,
-            footer: [
-                'date' => '',
-                'account' => 'Total',
-                'amount' => $this->money((float) $expenses->sum('amount')),
-                'note' => '',
-            ]
-        );
-    }
-
-    /**
-     * @param  array{from:\Carbon\Carbon,to:\Carbon\Carbon,account_id:?int,project_id:?int,supplier_id:?int,customer_name:?string}  $filters
-     * @return array<string, mixed>
-     */
-    protected function buildPaymentReport(string $title, array $filters): array
-    {
-        $transactions = $this->reportGroupTransactions(TransactionType::payments(), $filters);
-
-        $rows = $transactions->map(function (Transaction $tx): array {
-            $debitLine = $tx->lines->firstWhere(fn ($l) => (float) $l->debit > 0) ?? $tx->lines->first();
-
-            return [
-                'date' => optional($tx->datetime)->format('d M Y') ?: '-',
-                'pay_to' => $tx->name ?: '-',
-                'account' => $debitLine?->account?->name ?? '-',
-                'amount' => $this->money((float) $tx->lines->sum('debit')),
-                'reference' => $this->transactionReference($tx),
-            ];
-        })->all();
-
-        return $this->reportPayload(
-            title: $title,
-            filters: $filters,
-            columns: [
-                ['key' => 'date', 'label' => 'Date'],
-                ['key' => 'pay_to', 'label' => 'Pay To'],
-                ['key' => 'account', 'label' => 'Account'],
-                ['key' => 'amount', 'label' => 'Amount', 'align' => 'right'],
-                ['key' => 'reference', 'label' => 'Reference'],
-            ],
-            rows: $rows,
-            footer: [
-                'date' => '',
-                'pay_to' => '',
-                'account' => 'Total',
-                'amount' => $this->money((float) $transactions->sum(fn ($tx) => $tx->lines->sum('debit'))),
-                'reference' => '',
-            ]
-        );
-    }
-
-    /**
-     * @param  array{from:\Carbon\Carbon,to:\Carbon\Carbon,account_id:?int,project_id:?int,supplier_id:?int,customer_name:?string}  $filters
-     * @return array<string, mixed>
-     */
-    protected function buildCollectionReport(string $title, array $filters): array
-    {
-        $transactions = $this->reportGroupTransactions(TransactionType::receipts(), $filters, applySupplierFilter: false);
-
-        $rows = $transactions->map(function (Transaction $tx): array {
-            $debitLine = $tx->lines->firstWhere(fn ($l) => (float) $l->debit > 0) ?? $tx->lines->first();
-
-            return [
-                'date' => optional($tx->datetime)->format('d M Y') ?: '-',
-                'received_from' => $tx->name ?: '-',
-                'account' => $debitLine?->account?->name ?? '-',
-                'amount' => $this->money((float) $tx->lines->sum('debit')),
-                'reference' => $this->transactionReference($tx),
-            ];
-        })->all();
-
-        return $this->reportPayload(
-            title: $title,
-            filters: $filters,
-            columns: [
-                ['key' => 'date', 'label' => 'Date'],
-                ['key' => 'received_from', 'label' => 'Received From'],
-                ['key' => 'account', 'label' => 'Account'],
-                ['key' => 'amount', 'label' => 'Amount', 'align' => 'right'],
-                ['key' => 'reference', 'label' => 'Reference'],
-            ],
-            rows: $rows,
-            footer: [
-                'date' => '',
-                'received_from' => '',
-                'account' => 'Total',
-                'amount' => $this->money((float) $transactions->sum(fn ($tx) => $tx->lines->sum('debit'))),
-                'reference' => '',
-            ]
-        );
-    }
-
-    /**
-     * Shared query for payment/collection style reports: transaction headers of
-     * the given TransactionType group (payments() or receipts()), filtered by
-     * date range, the money-side account, and optionally project/supplier
-     * reference, with lines + account eager loaded for amount/account display.
-     *
-     * @param  array<int, string>  $types
-     * @param  array{from:\Carbon\Carbon,to:\Carbon\Carbon,account_id:?int,project_id:?int,supplier_id:?int,customer_name:?string}  $filters
-     * @return \Illuminate\Support\Collection<int, \App\Models\Transaction>
-     */
-    protected function reportGroupTransactions(array $types, array $filters, bool $applySupplierFilter = true): Collection
-    {
-        return Transaction::query()
-            ->with(['lines.account:id,name,code'])
-            ->whereIn('type', $types)
-            ->whereNull('adjusted_at')
-            ->where(function (Builder $q): void {
-                $q->whereNull('relation_type')
-                    ->orWhere('relation_type', '!=', TransactionRelationType::REVERSE->value);
-            })
-            ->when($filters['account_id'], function (Builder $query) use ($filters): void {
-                $query->whereHas('lines', fn (Builder $sub) => $sub->where('account_id', $filters['account_id']));
-            })
-            ->tap(fn (Builder $query) => $this->applyDateBetween($query, 'datetime', $filters))
-            ->tap(fn (Builder $query) => $this->applyReferenceFilter($query, 'project', $filters['project_id']))
-            ->tap(fn (Builder $query) => $applySupplierFilter
-                ? $this->applyReferenceFilter($query, 'supplier', $filters['supplier_id'])
-                : null)
-            ->orderBy('datetime')
-            ->orderBy('id')
-            ->get();
-    }
-
-    /**
-     * Date => total-amount map for a TransactionType group (payments() or
-     * receipts()), summing each transaction's debit-side movement (the money
-     * actually received/paid), grouped by calendar date. Used by the Daily
-     * Summary report.
-     *
-     * @param  array<int, string>  $types
-     * @param  array{from:\Carbon\Carbon,to:\Carbon\Carbon,account_id:?int,project_id:?int,supplier_id:?int,customer_name:?string}  $filters
-     * @return \Illuminate\Support\Collection<string, float>
-     */
-    protected function reportGroupDailyTotals(array $types, array $filters, bool $applySupplierFilter = true): Collection
-    {
-        $query = DB::table('transaction_lines as tl')
-            ->join('transactions as t', 't.id', '=', 'tl.transaction_id')
-            ->selectRaw('DATE(t.datetime) as day, COALESCE(SUM(tl.debit), 0) as total_amount')
-            ->whereIn('t.type', $types)
-            ->whereNull('t.adjusted_at')
-            ->where(function ($q): void {
-                $q->whereNull('t.relation_type')
-                    ->orWhere('t.relation_type', '!=', TransactionRelationType::REVERSE->value);
-            })
-            ->whereDate('t.datetime', '>=', $filters['from']->toDateString())
-            ->whereDate('t.datetime', '<=', $filters['to']->toDateString());
-
-        if ($filters['account_id']) {
-            $query->where('tl.account_id', $filters['account_id']);
-        }
-
-        if ($filters['project_id']) {
-            $query->where('t.reference_type', 'project')->where('t.reference_id', $filters['project_id']);
-        }
-
-        if ($applySupplierFilter && $filters['supplier_id']) {
-            $query->where('t.reference_type', 'supplier')->where('t.reference_id', $filters['supplier_id']);
-        }
-
-        return $query->groupBy('day')
-            ->pluck('total_amount', 'day')
-            ->map(fn (mixed $value): float => (float) $value);
-    }
-
-    /**
-     * @param  array{from:\Carbon\Carbon,to:\Carbon\Carbon,account_id:?int,project_id:?int,supplier_id:?int,customer_name:?string}  $filters
-     * @return array<string, mixed>
-     */
-    protected function buildAssetReport(string $title, array $filters): array
-    {
-        $balances = $this->accountBalanceRows($filters, array_column(AccountType::cases(), 'value'), 'range');
-
-        $rows = $balances->map(function (object $row): array {
-            return [
-                'account' => $this->accountLabel($row->code, $row->name),
-                'debit' => $this->money((float) $row->total_debit),
-                'credit' => $this->money((float) $row->total_credit),
-                'balance' => $this->money(max(0, (float) $row->total_debit - (float) $row->total_credit)),
-            ];
-        })->all();
-
-        return $this->reportPayload(
-            title: $title,
-            filters: $filters,
-            columns: [
-                ['key' => 'account', 'label' => 'Account'],
-                ['key' => 'debit', 'label' => 'Debit', 'align' => 'right'],
-                ['key' => 'credit', 'label' => 'Credit', 'align' => 'right'],
-                ['key' => 'balance', 'label' => 'Balance', 'align' => 'right'],
-            ],
-            rows: $rows,
-            footer: [
-                'account' => 'Total',
-                'debit' => $this->money((float) $balances->sum('total_debit')),
-                'credit' => $this->money((float) $balances->sum('total_credit')),
-                'balance' => $this->money((float) $balances->sum(fn (object $row): float => max(0, (float) $row->total_debit - (float) $row->total_credit))),
-            ]
-        );
-    }
-
-    /**
-     * @param  array{from:\Carbon\Carbon,to:\Carbon\Carbon,account_id:?int,project_id:?int,supplier_id:?int,customer_name:?string}  $filters
-     * @return array<string, mixed>
-     */
-    protected function buildLiabilityReport(string $title, array $filters): array
-    {
-        $balances = $this->accountBalanceRows($filters, array_column(AccountType::cases(), 'value'), 'range');
-
-        $rows = $balances->map(function (object $row): array {
-            return [
-                'account' => $this->accountLabel($row->code, $row->name),
-                'debit' => $this->money((float) $row->total_debit),
-                'credit' => $this->money((float) $row->total_credit),
-                'balance' => $this->money(max(0, (float) $row->total_credit - (float) $row->total_debit)),
-            ];
-        })->all();
-
-        return $this->reportPayload(
-            title: $title,
-            filters: $filters,
-            columns: [
-                ['key' => 'account', 'label' => 'Account'],
-                ['key' => 'debit', 'label' => 'Debit', 'align' => 'right'],
-                ['key' => 'credit', 'label' => 'Credit', 'align' => 'right'],
-                ['key' => 'balance', 'label' => 'Balance', 'align' => 'right'],
-            ],
-            rows: $rows,
-            footer: [
-                'account' => 'Total',
-                'debit' => $this->money((float) $balances->sum('total_debit')),
-                'credit' => $this->money((float) $balances->sum('total_credit')),
-                'balance' => $this->money((float) $balances->sum(fn (object $row): float => max(0, (float) $row->total_credit - (float) $row->total_debit))),
-            ]
-        );
-    }
-
-    /**
-     * @param  array{from:\Carbon\Carbon,to:\Carbon\Carbon,account_id:?int,project_id:?int,supplier_id:?int,customer_name:?string}  $filters
-     * @return array<string, mixed>
-     */
-    protected function buildCashBookReport(string $title, array $filters): array
+    protected function buildCashBookReport(array $filters): array
     {
         $selectedIds = $this->selectedGroupedAccountIds('cash', $filters['account_id']);
         $lines = $this->bookLines($selectedIds, $filters);
@@ -546,10 +299,8 @@ class AccountReportService
             ];
         }
 
-        return $this->reportPayload(
-            title: $title,
-            filters: $filters,
-            columns: [
+        return [
+            'columns' => [
                 ['key' => 'date', 'label' => 'Date'],
                 ['key' => 'account', 'label' => 'Account'],
                 ['key' => 'reference', 'label' => 'Reference'],
@@ -558,8 +309,8 @@ class AccountReportService
                 ['key' => 'credit', 'label' => 'Credit', 'align' => 'right'],
                 ['key' => 'balance', 'label' => 'Running Balance', 'align' => 'right'],
             ],
-            rows: $rows,
-            footer: [
+            'rows' => $rows,
+            'footer' => [
                 'date' => '',
                 'account' => '',
                 'reference' => '',
@@ -567,15 +318,15 @@ class AccountReportService
                 'debit' => '',
                 'credit' => '',
                 'balance' => $this->money($runningBalance),
-            ]
-        );
+            ],
+        ];
     }
 
     /**
      * @param  array{from:\Carbon\Carbon,to:\Carbon\Carbon,account_id:?int,project_id:?int,supplier_id:?int,customer_name:?string}  $filters
      * @return array<string, mixed>
      */
-    protected function buildBankBookReport(string $title, array $filters): array
+    protected function buildBankBookReport(array $filters): array
     {
         $selectedIds = $this->selectedGroupedAccountIds('bank', $filters['account_id']);
         $lines = $this->bookLines($selectedIds, $filters);
@@ -597,10 +348,8 @@ class AccountReportService
             ];
         }
 
-        return $this->reportPayload(
-            title: $title,
-            filters: $filters,
-            columns: [
+        return [
+            'columns' => [
                 ['key' => 'date', 'label' => 'Date'],
                 ['key' => 'account', 'label' => 'Account'],
                 ['key' => 'reference', 'label' => 'Reference'],
@@ -609,8 +358,8 @@ class AccountReportService
                 ['key' => 'credit', 'label' => 'Credit', 'align' => 'right'],
                 ['key' => 'balance', 'label' => 'Running Balance', 'align' => 'right'],
             ],
-            rows: $rows,
-            footer: [
+            'rows' => $rows,
+            'footer' => [
                 'date' => '',
                 'account' => '',
                 'reference' => '',
@@ -618,371 +367,15 @@ class AccountReportService
                 'debit' => '',
                 'credit' => '',
                 'balance' => $this->money($runningBalance),
-            ]
-        );
-    }
-
-    /**
-     * @param  array{from:\Carbon\Carbon,to:\Carbon\Carbon,account_id:?int,project_id:?int,supplier_id:?int,customer_name:?string}  $filters
-     * @return array<string, mixed>
-     */
-    protected function buildCustomerLedgerReport(string $title, array $filters): array
-    {
-        $baseQuery = fn (): Builder => Transaction::query()
-            ->with(['lines.account:id,name,code'])
-            ->where('reference_type', 'customer')
-            ->whereNull('adjusted_at')
-            ->where(function (Builder $q): void {
-                $q->whereNull('relation_type')
-                    ->orWhere('relation_type', '!=', TransactionRelationType::REVERSE->value);
-            })
-            ->when($filters['account_id'], function (Builder $query) use ($filters): void {
-                $query->whereHas('lines', fn (Builder $sub) => $sub->where('account_id', $filters['account_id']));
-            })
-            ->tap(fn (Builder $query) => $this->applyDateBetween($query, 'datetime', $filters))
-            ->when($filters['customer_name'], fn (Builder $query): Builder => $query->where('name', $filters['customer_name']));
-
-        // Receipts (money in from the customer) credit their ledger balance;
-        // payments/refunds (money out to the customer) debit it.
-        $collectionEntries = $baseQuery()->whereIn('type', TransactionType::receipts())->orderBy('datetime')->orderBy('id')->get();
-        $paymentEntries = $baseQuery()->whereIn('type', TransactionType::payments())->orderBy('datetime')->orderBy('id')->get();
-
-        $entries = collect();
-
-        foreach ($collectionEntries as $tx) {
-            $debitLine = $tx->lines->firstWhere(fn ($l) => (float) $l->debit > 0) ?? $tx->lines->first();
-
-            $entries->push([
-                'date' => optional($tx->datetime)->toDateString(),
-                'customer' => $tx->name ?: 'Customer',
-                'reference' => $this->transactionReference($tx),
-                'debit_raw' => 0.0,
-                'credit_raw' => (float) $tx->lines->sum('debit'),
-                'description' => $debitLine?->account?->name ?? 'Collection',
-                'sequence' => 'collection-'.(int) $tx->id,
-            ]);
-        }
-
-        foreach ($paymentEntries as $tx) {
-            $debitLine = $tx->lines->firstWhere(fn ($l) => (float) $l->debit > 0) ?? $tx->lines->first();
-
-            $entries->push([
-                'date' => optional($tx->datetime)->toDateString(),
-                'customer' => $tx->name ?: 'Customer',
-                'reference' => $this->transactionReference($tx),
-                'debit_raw' => (float) $tx->lines->sum('debit'),
-                'credit_raw' => 0.0,
-                'description' => $debitLine?->account?->name ?? 'Payment',
-                'sequence' => 'payment-'.(int) $tx->id,
-            ]);
-        }
-
-        $sorted = $entries
-            ->sortBy([
-                ['customer', 'asc'],
-                ['date', 'asc'],
-                ['sequence', 'asc'],
-            ])
-            ->values();
-
-        $runningBalances = [];
-        $rows = [];
-
-        foreach ($sorted as $entry) {
-            $customer = (string) $entry['customer'];
-            $runningBalances[$customer] = ($runningBalances[$customer] ?? 0) + (float) $entry['debit_raw'] - (float) $entry['credit_raw'];
-
-            $rows[] = [
-                'date' => $entry['date'] ? Carbon::parse($entry['date'])->format('d M Y') : '-',
-                'customer' => $customer,
-                'reference' => (string) $entry['reference'],
-                'description' => (string) $entry['description'],
-                'debit' => $this->money((float) $entry['debit_raw']),
-                'credit' => $this->money((float) $entry['credit_raw']),
-                'balance' => $this->money((float) $runningBalances[$customer]),
-            ];
-        }
-
-        return $this->reportPayload(
-            title: $title,
-            filters: $filters,
-            columns: [
-                ['key' => 'date', 'label' => 'Date'],
-                ['key' => 'customer', 'label' => 'Customer'],
-                ['key' => 'reference', 'label' => 'Reference'],
-                ['key' => 'description', 'label' => 'Description'],
-                ['key' => 'debit', 'label' => 'Debit', 'align' => 'right'],
-                ['key' => 'credit', 'label' => 'Credit', 'align' => 'right'],
-                ['key' => 'balance', 'label' => 'Balance', 'align' => 'right'],
             ],
-            rows: $rows,
-            footer: [
-                'date' => '',
-                'customer' => '',
-                'reference' => '',
-                'description' => 'Total',
-                'debit' => $this->money((float) $paymentEntries->sum(fn ($tx) => $tx->lines->sum('debit'))),
-                'credit' => $this->money((float) $collectionEntries->sum(fn ($tx) => $tx->lines->sum('debit'))),
-                'balance' => '',
-            ]
-        );
+        ];
     }
 
     /**
      * @param  array{from:\Carbon\Carbon,to:\Carbon\Carbon,account_id:?int,project_id:?int,supplier_id:?int,customer_name:?string}  $filters
      * @return array<string, mixed>
      */
-    protected function buildTrialBalanceReport(string $title, array $filters): array
-    {
-        $balances = $this->accountBalanceRows($filters, null, 'range');
-
-        $rows = $balances->map(function (object $row): array {
-            $typeLabel = $row->type instanceof AccountType
-                ? $row->type->label()
-                : Str::headline((string) $row->type);
-
-            return [
-                'account' => $this->accountLabel($row->code, $row->name),
-                'type' => $typeLabel,
-                'debit' => $this->money((float) $row->total_debit),
-                'credit' => $this->money((float) $row->total_credit),
-            ];
-        })->all();
-
-        return $this->reportPayload(
-            title: $title,
-            filters: $filters,
-            columns: [
-                ['key' => 'account', 'label' => 'Account'],
-                ['key' => 'type', 'label' => 'Type'],
-                ['key' => 'debit', 'label' => 'Debit', 'align' => 'right'],
-                ['key' => 'credit', 'label' => 'Credit', 'align' => 'right'],
-            ],
-            rows: $rows,
-            footer: [
-                'account' => '',
-                'type' => 'Total',
-                'debit' => $this->money((float) $balances->sum('total_debit')),
-                'credit' => $this->money((float) $balances->sum('total_credit')),
-            ]
-        );
-    }
-
-    /**
-     * @param  array{from:\Carbon\Carbon,to:\Carbon\Carbon,account_id:?int,project_id:?int,supplier_id:?int,customer_name:?string}  $filters
-     * @return array<string, mixed>
-     */
-    protected function buildProfitLossReport(string $title, array $filters): array
-    {
-        $balances = $this->accountBalanceRows($filters, array_column(AccountType::cases(), 'value'), 'range');
-
-        $incomeRows = $balances;
-        $expenseRows = collect();
-
-        $rows = [];
-
-        foreach ($incomeRows as $row) {
-            $rows[] = [
-                'section' => 'Income',
-                'account' => $this->accountLabel($row->code, $row->name),
-                'amount' => $this->money(max(0, (float) $row->total_credit - (float) $row->total_debit)),
-            ];
-        }
-
-        $totalIncome = (float) $incomeRows->sum(fn (object $row): float => max(0, (float) $row->total_credit - (float) $row->total_debit));
-        $rows[] = [
-            'section' => 'Income',
-            'account' => 'Total Income',
-            'amount' => $this->money($totalIncome),
-            '__row_class' => 'bg-gray-50 font-semibold',
-        ];
-
-        foreach ($expenseRows as $row) {
-            $rows[] = [
-                'section' => 'Expense',
-                'account' => $this->accountLabel($row->code, $row->name),
-                'amount' => $this->money(max(0, (float) $row->total_debit - (float) $row->total_credit)),
-            ];
-        }
-
-        $totalExpense = (float) $expenseRows->sum(fn (object $row): float => max(0, (float) $row->total_debit - (float) $row->total_credit));
-        $netAmount = $totalIncome - $totalExpense;
-
-        $rows[] = [
-            'section' => 'Expense',
-            'account' => 'Total Expense',
-            'amount' => $this->money($totalExpense),
-            '__row_class' => 'bg-gray-50 font-semibold',
-        ];
-        $rows[] = [
-            'section' => 'Result',
-            'account' => $netAmount >= 0 ? 'Net Profit' : 'Net Loss',
-            'amount' => $this->money(abs($netAmount)),
-            '__row_class' => 'bg-gray-100 font-semibold',
-        ];
-
-        return $this->reportPayload(
-            title: $title,
-            filters: $filters,
-            columns: [
-                ['key' => 'section', 'label' => 'Section'],
-                ['key' => 'account', 'label' => 'Account'],
-                ['key' => 'amount', 'label' => 'Amount', 'align' => 'right'],
-            ],
-            rows: $rows,
-        );
-    }
-
-    /**
-     * @param  array{from:\Carbon\Carbon,to:\Carbon\Carbon,account_id:?int,project_id:?int,supplier_id:?int,customer_name:?string}  $filters
-     * @return array<string, mixed>
-     */
-    protected function buildBalanceSheetReport(string $title, array $filters): array
-    {
-        $balances = $this->accountBalanceRows($filters, array_column(AccountType::cases(), 'value'), 'through');
-
-        $assets = $balances;
-        $liabilities = collect();
-        $equity = collect();
-
-        $rows = [];
-
-        foreach ($assets as $row) {
-            $rows[] = [
-                'section' => 'Assets',
-                'account' => $this->accountLabel($row->code, $row->name),
-                'amount' => $this->money(max(0, (float) $row->total_debit - (float) $row->total_credit)),
-            ];
-        }
-
-        $totalAssets = (float) $assets->sum(fn (object $row): float => max(0, (float) $row->total_debit - (float) $row->total_credit));
-        $rows[] = [
-            'section' => 'Assets',
-            'account' => 'Total Assets',
-            'amount' => $this->money($totalAssets),
-            '__row_class' => 'bg-gray-50 font-semibold',
-        ];
-
-        foreach ($liabilities as $row) {
-            $rows[] = [
-                'section' => 'Liabilities',
-                'account' => $this->accountLabel($row->code, $row->name),
-                'amount' => $this->money(max(0, (float) $row->total_credit - (float) $row->total_debit)),
-            ];
-        }
-
-        $totalLiabilities = (float) $liabilities->sum(fn (object $row): float => max(0, (float) $row->total_credit - (float) $row->total_debit));
-        $rows[] = [
-            'section' => 'Liabilities',
-            'account' => 'Total Liabilities',
-            'amount' => $this->money($totalLiabilities),
-            '__row_class' => 'bg-gray-50 font-semibold',
-        ];
-
-        foreach ($equity as $row) {
-            $rows[] = [
-                'section' => 'Equity',
-                'account' => $this->accountLabel($row->code, $row->name),
-                'amount' => $this->money(max(0, (float) $row->total_credit - (float) $row->total_debit)),
-            ];
-        }
-
-        $totalEquity = (float) $equity->sum(fn (object $row): float => max(0, (float) $row->total_credit - (float) $row->total_debit));
-        $rows[] = [
-            'section' => 'Equity',
-            'account' => 'Total Equity',
-            'amount' => $this->money($totalEquity),
-            '__row_class' => 'bg-gray-50 font-semibold',
-        ];
-        $rows[] = [
-            'section' => 'Equation',
-            'account' => 'Liabilities + Equity',
-            'amount' => $this->money($totalLiabilities + $totalEquity),
-            '__row_class' => 'bg-gray-100 font-semibold',
-        ];
-
-        return $this->reportPayload(
-            title: $title,
-            filters: $filters,
-            columns: [
-                ['key' => 'section', 'label' => 'Section'],
-                ['key' => 'account', 'label' => 'Account'],
-                ['key' => 'amount', 'label' => 'Amount', 'align' => 'right'],
-            ],
-            rows: $rows,
-        );
-    }
-
-    /**
-     * @param  array{from:\Carbon\Carbon,to:\Carbon\Carbon,account_id:?int,project_id:?int,supplier_id:?int,customer_name:?string}  $filters
-     * @return array<string, mixed>
-     */
-    protected function buildDailySummaryReport(string $title, array $filters): array
-    {
-        $collections = $this->reportGroupDailyTotals(TransactionType::receipts(), $filters, applySupplierFilter: false);
-        $payments = $this->reportGroupDailyTotals(TransactionType::payments(), $filters);
-
-        $expenses = Expense::query()
-            ->selectRaw('date, COALESCE(SUM(amount), 0) as total_amount')
-            ->when($filters['account_id'], function (Builder $query) use ($filters): void {
-                $query->where(function (Builder $subQuery) use ($filters): void {
-                    $subQuery->where('expense_account_id', $filters['account_id'])
-                        ->orWhere('payment_account_id', $filters['account_id']);
-                });
-            })
-            ->tap(fn (Builder $query) => $this->applyDateBetween($query, 'date', $filters))
-            ->tap(fn (Builder $query) => $this->applyReferenceFilter($query, 'project', $filters['project_id']))
-            ->tap(fn (Builder $query) => $this->applyReferenceFilter($query, 'supplier', $filters['supplier_id']))
-            ->groupBy('date')
-            ->pluck('total_amount', 'date');
-
-        $dates = collect($collections->keys())
-            ->merge($payments->keys())
-            ->merge($expenses->keys())
-            ->unique()
-            ->sort()
-            ->values();
-
-        $rows = $dates->map(function (string $date) use ($collections, $payments, $expenses): array {
-            $collectionTotal = (float) ($collections[$date] ?? 0);
-            $paymentTotal = (float) ($payments[$date] ?? 0);
-            $expenseTotal = (float) ($expenses[$date] ?? 0);
-
-            return [
-                'date' => Carbon::parse($date)->format('d M Y'),
-                'collection' => $this->money($collectionTotal),
-                'payment' => $this->money($paymentTotal),
-                'expense' => $this->money($expenseTotal),
-                'net' => $this->money($collectionTotal - $paymentTotal - $expenseTotal),
-            ];
-        })->all();
-
-        return $this->reportPayload(
-            title: $title,
-            filters: $filters,
-            columns: [
-                ['key' => 'date', 'label' => 'Date'],
-                ['key' => 'collection', 'label' => 'Total Collection', 'align' => 'right'],
-                ['key' => 'payment', 'label' => 'Total Payment', 'align' => 'right'],
-                ['key' => 'expense', 'label' => 'Total Expense', 'align' => 'right'],
-                ['key' => 'net', 'label' => 'Net Movement', 'align' => 'right'],
-            ],
-            rows: $rows,
-            footer: [
-                'date' => 'Total',
-                'collection' => $this->money((float) $collections->sum()),
-                'payment' => $this->money((float) $payments->sum()),
-                'expense' => $this->money((float) $expenses->sum()),
-                'net' => $this->money((float) $collections->sum() - (float) $payments->sum() - (float) $expenses->sum()),
-            ]
-        );
-    }
-
-    /**
-     * @param  array{from:\Carbon\Carbon,to:\Carbon\Carbon,account_id:?int,project_id:?int,supplier_id:?int,customer_name:?string}  $filters
-     * @return array<string, mixed>
-     */
-    protected function buildAccountLedgerReport(string $title, array $filters): array
+    protected function buildAccountLedgerReport(array $filters): array
     {
         $lines = TransactionLine::query()
             ->with([
@@ -1022,10 +415,8 @@ class AccountReportService
             ];
         }
 
-        return $this->reportPayload(
-            title: $title,
-            filters: $filters,
-            columns: [
+        return [
+            'columns' => [
                 ['key' => 'date', 'label' => 'Date'],
                 ['key' => 'account', 'label' => 'Account'],
                 ['key' => 'reference', 'label' => 'Reference'],
@@ -1035,8 +426,8 @@ class AccountReportService
                 ['key' => 'credit', 'label' => 'Credit', 'align' => 'right'],
                 ['key' => 'balance', 'label' => 'Balance', 'align' => 'right'],
             ],
-            rows: $rows,
-            footer: [
+            'rows' => $rows,
+            'footer' => [
                 'date' => '',
                 'account' => '',
                 'reference' => '',
@@ -1045,113 +436,8 @@ class AccountReportService
                 'debit' => $this->money((float) $lines->sum('debit')),
                 'credit' => $this->money((float) $lines->sum('credit')),
                 'balance' => '',
-            ]
-        );
-    }
-
-    /**
-     * @param  array{from:\Carbon\Carbon,to:\Carbon\Carbon,account_id:?int,project_id:?int,supplier_id:?int,customer_name:?string}  $filters
-     * @return array<string, mixed>
-     */
-    protected function buildProjectWiseExpenseReport(string $title, array $filters): array
-    {
-        if (! class_exists(Project::class) || ! Schema::hasTable('projects')) {
-            return $this->reportPayload(
-                title: $title,
-                filters: $filters,
-                columns: [
-                    ['key' => 'project', 'label' => 'Project'],
-                    ['key' => 'entries', 'label' => 'Entries', 'align' => 'right'],
-                    ['key' => 'amount', 'label' => 'Total Expense', 'align' => 'right'],
-                ],
-                rows: []
-            );
-        }
-
-        $rows = DB::table('expenses as e')
-            ->join('projects as p', 'p.id', '=', 'e.reference_id')
-            ->where('e.reference_type', 'project')
-            ->when($filters['project_id'], fn (QueryBuilder $query): QueryBuilder => $query->where('e.reference_id', $filters['project_id']))
-            ->when($filters['account_id'], function (QueryBuilder $query) use ($filters): void {
-                $query->where(function (QueryBuilder $subQuery) use ($filters): void {
-                    $subQuery->where('e.expense_account_id', $filters['account_id'])
-                        ->orWhere('e.payment_account_id', $filters['account_id']);
-                });
-            })
-            ->whereDate('e.date', '>=', $filters['from']->toDateString())
-            ->whereDate('e.date', '<=', $filters['to']->toDateString())
-            ->selectRaw('p.name as project_name')
-            ->selectRaw('COUNT(*) as entry_count')
-            ->selectRaw('COALESCE(SUM(e.amount), 0) as total_amount')
-            ->groupBy('p.id', 'p.name')
-            ->orderBy('p.name')
-            ->get();
-
-        $formattedRows = $rows->map(function (object $row): array {
-            return [
-                'project' => $row->project_name,
-                'entries' => number_format((float) $row->entry_count, 0),
-                'amount' => $this->money((float) $row->total_amount),
-            ];
-        })->all();
-
-        return $this->reportPayload(
-            title: $title,
-            filters: $filters,
-            columns: [
-                ['key' => 'project', 'label' => 'Project'],
-                ['key' => 'entries', 'label' => 'Entries', 'align' => 'right'],
-                ['key' => 'amount', 'label' => 'Total Expense', 'align' => 'right'],
             ],
-            rows: $formattedRows,
-            footer: [
-                'project' => 'Total',
-                'entries' => number_format((float) $rows->sum('entry_count'), 0),
-                'amount' => $this->money((float) $rows->sum('total_amount')),
-            ]
-        );
-    }
-
-    /**
-     * @param  array{from:\Carbon\Carbon,to:\Carbon\Carbon,account_id:?int,project_id:?int,supplier_id:?int,customer_name:?string}  $filters
-     * @return array<string, mixed>
-     */
-    protected function accountBalanceRows(array $filters, ?array $types, string $mode): Collection
-    {
-        // Aggregate per-account movements from the double-entry ledger lines.
-        $aggregate = DB::table('transaction_lines as tl')
-            ->join('transactions as t', 't.id', '=', 'tl.transaction_id')
-            ->selectRaw('tl.account_id')
-            ->selectRaw('COALESCE(SUM(tl.debit), 0) as total_debit')
-            ->selectRaw('COALESCE(SUM(tl.credit), 0) as total_credit')
-            ->whereNotNull('tl.account_id');
-
-        if ($mode === 'through') {
-            $aggregate->whereDate('t.datetime', '<=', $filters['to']->toDateString());
-        } else {
-            $aggregate->whereDate('t.datetime', '>=', $filters['from']->toDateString())
-                ->whereDate('t.datetime', '<=', $filters['to']->toDateString());
-        }
-
-        $aggregate->groupBy('tl.account_id');
-
-        return Account::query()
-            ->leftJoinSub($aggregate, 'ledger_agg', function ($join): void {
-                $join->on('ledger_agg.account_id', '=', 'accounts.id');
-            })
-            ->where('accounts.is_active', true)
-            ->when($types, fn (Builder $query): Builder => $query->whereIn('accounts.type', $types))
-            ->when($filters['account_id'], fn (Builder $query): Builder => $query->where('accounts.id', $filters['account_id']))
-            ->orderBy('accounts.type')
-            ->orderBy('accounts.name')
-            ->get([
-                'accounts.id',
-                'accounts.code',
-                'accounts.name',
-                'accounts.type',
-                DB::raw('COALESCE(ledger_agg.total_debit, 0) as total_debit'),
-                DB::raw('COALESCE(ledger_agg.total_credit, 0) as total_credit'),
-            ]);
+        ];
     }
 
     /**
@@ -1285,55 +571,9 @@ class AccountReportService
         return trim($label.$idPart);
     }
 
-    protected function applyReferenceFilter(Builder $query, string $referenceType, ?int $referenceId): void
-    {
-        if (! $referenceId) {
-            return;
-        }
-
-        $query->where('reference_type', $referenceType)
-            ->where('reference_id', $referenceId);
-    }
-
-    /**
-     * @param  \Illuminate\Database\Eloquent\Builder|\Illuminate\Database\Query\Builder  $query
-     * @param  array{from:\Carbon\Carbon,to:\Carbon\Carbon,account_id:?int,project_id:?int,supplier_id:?int,customer_name:?string}  $filters
-     */
-    protected function applyDateBetween(object $query, string $column, array $filters): void
-    {
-        $query->whereDate($column, '>=', $filters['from']->toDateString())
-            ->whereDate($column, '<=', $filters['to']->toDateString());
-    }
-
-    /**
-     * @param  array<int, array<string, mixed>>  $columns
-     * @param  array<int, array<string, mixed>>  $rows
-     * @param  array<string, mixed>  $filters
-     * @param  array<string, mixed>|null  $footer
-     * @return array<string, mixed>
-     */
-    protected function reportPayload(string $title, array $filters, array $columns, array $rows, ?array $footer = null): array
-    {
-        return [
-            'title' => $title,
-            'columns' => $columns,
-            'rows' => $rows,
-            'footer' => $footer,
-            'meta' => [
-                'company_name' => config('app.name'),
-                'from_date' => $filters['from']->toDateString(),
-                'to_date' => $filters['to']->toDateString(),
-                'period_label' => $filters['from']->isSameDay($filters['to'])
-                    ? $filters['from']->format('d M Y')
-                    : $filters['from']->format('d M Y').' to '.$filters['to']->format('d M Y'),
-                'file_name' => Str::slug($title).'-'.$filters['from']->format('Ymd').'-'.$filters['to']->format('Ymd'),
-            ],
-        ];
-    }
-
     protected function money(float $value): string
     {
-        return number_format($value, 2, '.', '');
+        return number_format($value, 2);
     }
 
     protected function parseDate(mixed $value, string $fallback): Carbon
@@ -1383,128 +623,19 @@ class AccountReportService
      */
     protected function accountIdsForGroup(string $group): array
     {
-        if (isset($this->groupAccountIds[$group])) {
-            return $this->groupAccountIds[$group];
-        }
+        // Accounts made by hand often have only a type; mobile and wallet money belongs with the bank.
+        $kinds = $group === 'cash' ? ['cash'] : ['bank', 'mfs', 'wallet'];
 
-        $subType = match ($group) {
-            'cash' => 'cash',
-            'bank' => 'bank',
-            default => null,
-        };
+        return $this->groupAccountIds[$group] ??= $this->allAccounts()
+            ->filter(function (Account $account) use ($kinds): bool {
+                $known = in_array($account->sub_type, ['cash', 'bank', 'mfs', 'wallet'], true);
 
-        if ($subType === null) {
-            $this->groupAccountIds[$group] = [];
-
-            return [];
-        }
-
-        $ids = $this->allAccounts()
-            ->filter(fn (Account $account): bool => $account->sub_type === $subType)
+                return in_array($known ? $account->sub_type : $account->type?->value, $kinds, true);
+            })
             ->pluck('id')
             ->map(static fn (mixed $id): int => (int) $id)
             ->values()
             ->all();
-
-        $this->groupAccountIds[$group] = $ids;
-
-        return $ids;
-    }
-
-    /**
-     * @param  array<string, mixed>  $rawFilters
-     * @return array<string, mixed>
-     */
-    public function buildBalanceSheetData(array $rawFilters): array
-    {
-        $filters = $this->normalizeFilters($rawFilters);
-
-        $aggregate = DB::table('transaction_lines as tl')
-            ->join('transactions as t', 't.id', '=', 'tl.transaction_id')
-            ->selectRaw('tl.account_id')
-            ->selectRaw('COALESCE(SUM(tl.debit), 0) as total_debit')
-            ->selectRaw('COALESCE(SUM(tl.credit), 0) as total_credit')
-            ->whereNotNull('tl.account_id')
-            ->whereDate('t.datetime', '<=', $filters['to']->toDateString())
-            ->groupBy('tl.account_id');
-
-        $rows = Account::query()
-            ->leftJoinSub($aggregate, 'ledger_agg', fn ($join) => $join->on('ledger_agg.account_id', '=', 'accounts.id'))
-            ->where('accounts.is_active', true)
-            ->orderBy('accounts.type')
-            ->orderBy('accounts.name')
-            ->get([
-                'accounts.id',
-                'accounts.code',
-                'accounts.name',
-                'accounts.type',
-                'accounts.sub_type',
-                DB::raw('COALESCE(ledger_agg.total_debit, 0) as total_debit'),
-                DB::raw('COALESCE(ledger_agg.total_credit, 0) as total_credit'),
-            ]);
-
-        $typeLabels = [
-            'cash'   => 'Cash & Cash Equivalents',
-            'bank'   => 'Bank Accounts',
-            'mfs'    => 'MFS Accounts',
-            'wallet' => 'Wallets',
-            'ledger' => 'Ledger Accounts',
-        ];
-
-        $assetGroupsMap  = [];
-        $liabilityItems  = [];
-        $totalAssets     = 0.0;
-        $totalLiabilities = 0.0;
-
-        foreach ($rows as $row) {
-            $debit  = (float) $row->total_debit;
-            $credit = (float) $row->total_credit;
-            $typeKey = $row->type instanceof \BackedEnum ? $row->type->value : (string) ($row->type ?? 'ledger');
-
-            if ($debit >= $credit) {
-                $balance    = $debit - $credit;
-                $groupLabel = $typeLabels[$typeKey] ?? 'Other Accounts';
-
-                if (! isset($assetGroupsMap[$typeKey])) {
-                    $assetGroupsMap[$typeKey] = [
-                        'label'    => $groupLabel,
-                        'items'    => [],
-                        'subtotal' => 0.0,
-                    ];
-                }
-
-                $assetGroupsMap[$typeKey]['items'][]  = [
-                    'id'      => $row->id,
-                    'name'    => $this->accountLabel($row->code, $row->name),
-                    'balance' => $balance,
-                ];
-                $assetGroupsMap[$typeKey]['subtotal'] += $balance;
-                $totalAssets += $balance;
-            } else {
-                $balance          = $credit - $debit;
-                $liabilityItems[] = [
-                    'id'      => $row->id,
-                    'name'    => $this->accountLabel($row->code, $row->name),
-                    'balance' => $balance,
-                ];
-                $totalLiabilities += $balance;
-            }
-        }
-
-        return [
-            'asset_groups'      => array_values($assetGroupsMap),
-            'liability_items'   => $liabilityItems,
-            'total_assets'      => $totalAssets,
-            'total_liabilities' => $totalLiabilities,
-            'is_balanced'       => abs($totalAssets - $totalLiabilities) < 0.01,
-            'meta'              => [
-                'company_name' => config('app.name'),
-                'as_of_date'   => $filters['to']->format('d M Y'),
-                'period_label' => 'As of '.$filters['to']->format('d M Y'),
-            ],
-            'from_date' => $filters['from']->toDateString(),
-            'to_date'   => $filters['to']->toDateString(),
-        ];
     }
 
     /**

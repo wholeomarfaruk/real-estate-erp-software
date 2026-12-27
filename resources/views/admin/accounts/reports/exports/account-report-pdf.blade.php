@@ -46,6 +46,7 @@
             text-align: right;
         }
 
+        .total td,
         tfoot td {
             background: #f9fafb;
             font-weight: bold;
@@ -71,7 +72,7 @@
         </thead>
         <tbody>
             @forelse ($report['rows'] as $row)
-                <tr>
+                <tr class="{{ isset($row['__row_class']) ? 'total' : '' }}">
                     @foreach ($report['columns'] as $column)
                         <td class="{{ ($column['align'] ?? 'left') === 'right' ? 'text-right' : '' }}">
                             {{ $row[$column['key']] ?? '-' }}

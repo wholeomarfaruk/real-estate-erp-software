@@ -53,45 +53,72 @@ return [
             // routes/admin.php that point at the existing accounts.reports.*
             // Livewire components (App\Services\Accounts\AccountReportService
             // powers all of these except 'statement').
-            'assets' => [
-                'title' => 'Assets Report',
-                'description' => 'Asset-type accounts and their current balances.',
+            'profit-loss' => [
+                'title' => 'Profit & Loss',
+                'description' => 'Income, expense and net profit for a period, for the company or one project.',
                 'service' => App\Services\Accounts\AccountReportService::class,
-                'component' => App\Livewire\Admin\Accounts\Reports\AssetReport::class,
+                'component' => App\Livewire\Admin\Accounts\Reports\ProfitLossReport::class,
                 'view' => 'livewire.admin.accounts.reports.base-account-report',
                 'permission' => 'accounts.report.view',
             ],
 
-            'liability' => [
-                'title' => 'Liability Report',
-                'description' => 'Liability-type accounts and their current balances.',
+            'balance-sheet' => [
+                'title' => 'Balance Sheet',
+                'description' => 'Assets, liabilities and equity on a given date.',
                 'service' => App\Services\Accounts\AccountReportService::class,
-                'component' => App\Livewire\Admin\Accounts\Reports\LiabilityReport::class,
+                'component' => App\Livewire\Admin\Accounts\Reports\BalanceSheetReport::class,
+                'view' => 'livewire.admin.accounts.reports.balance-sheet-report',
+                'permission' => 'accounts.report.view',
+            ],
+
+            'trial-balance' => [
+                'title' => 'Trial Balance',
+                'description' => 'Opening, period and closing debit/credit of every account.',
+                'service' => App\Services\Accounts\AccountReportService::class,
+                'component' => App\Livewire\Admin\Accounts\Reports\TrialBalanceReport::class,
                 'view' => 'livewire.admin.accounts.reports.base-account-report',
                 'permission' => 'accounts.report.view',
             ],
 
-            'payment' => [
-                'title' => 'Payment Report',
-                'description' => 'All outgoing payments with account, payee and reference.',
+            'cash-flow' => [
+                'title' => 'Cash Flow (Receipts & Payments)',
+                'description' => 'Opening cash and bank, where money came from, where it went, and closing.',
                 'service' => App\Services\Accounts\AccountReportService::class,
-                'component' => App\Livewire\Admin\Accounts\Reports\PaymentReport::class,
+                'component' => App\Livewire\Admin\Accounts\Reports\CashFlowReport::class,
                 'view' => 'livewire.admin.accounts.reports.base-account-report',
                 'permission' => 'accounts.report.view',
             ],
 
-            'collection' => [
-                'title' => 'Collection Report',
-                'description' => 'All incoming collections/receipts with account, payer and reference.',
+            'monthly-summary' => [
+                'title' => 'Monthly Summary',
+                'description' => 'Money in, money out, income, expense and profit of each month.',
                 'service' => App\Services\Accounts\AccountReportService::class,
-                'component' => App\Livewire\Admin\Accounts\Reports\CollectionReport::class,
+                'component' => App\Livewire\Admin\Accounts\Reports\MonthlySummaryReport::class,
+                'view' => 'livewire.admin.accounts.reports.base-account-report',
+                'permission' => 'accounts.report.view',
+            ],
+
+            'monthly-expense' => [
+                'title' => 'Monthly Expense',
+                'description' => 'Every expense head with one column per month.',
+                'service' => App\Services\Accounts\AccountReportService::class,
+                'component' => App\Livewire\Admin\Accounts\Reports\MonthlyExpenseReport::class,
+                'view' => 'livewire.admin.accounts.reports.base-account-report',
+                'permission' => 'accounts.report.view',
+            ],
+
+            'daily-summary' => [
+                'title' => 'Daily Summary',
+                'description' => 'Money in, money out and expense booked, day by day.',
+                'service' => App\Services\Accounts\AccountReportService::class,
+                'component' => App\Livewire\Admin\Accounts\Reports\DailySummaryReport::class,
                 'view' => 'livewire.admin.accounts.reports.base-account-report',
                 'permission' => 'accounts.report.view',
             ],
 
             'expense' => [
                 'title' => 'Expense Report',
-                'description' => 'Categorized expenses by account, project and supplier.',
+                'description' => 'Every expense entry with its project, for all projects or one.',
                 'service' => App\Services\Accounts\AccountReportService::class,
                 'component' => App\Livewire\Admin\Accounts\Reports\ExpenseReport::class,
                 'view' => 'livewire.admin.accounts.reports.base-account-report',
@@ -100,16 +127,43 @@ return [
 
             'project-wise-expense' => [
                 'title' => 'Project Wise Expense',
-                'description' => 'Expenses grouped and totalled by project.',
+                'description' => 'Material and other expense totalled per project.',
                 'service' => App\Services\Accounts\AccountReportService::class,
                 'component' => App\Livewire\Admin\Accounts\Reports\ProjectWiseExpenseReport::class,
                 'view' => 'livewire.admin.accounts.reports.base-account-report',
                 'permission' => 'accounts.report.view',
             ],
 
+            'project-profit' => [
+                'title' => 'Project Wise Profit & Loss',
+                'description' => 'Collection, cost, income and profit side by side per project.',
+                'service' => App\Services\Accounts\AccountReportService::class,
+                'component' => App\Livewire\Admin\Accounts\Reports\ProjectProfitReport::class,
+                'view' => 'livewire.admin.accounts.reports.base-account-report',
+                'permission' => 'accounts.report.view',
+            ],
+
+            'payment' => [
+                'title' => 'Payment Report',
+                'description' => 'Money paid out of cash and bank, with payee and reference.',
+                'service' => App\Services\Accounts\AccountReportService::class,
+                'component' => App\Livewire\Admin\Accounts\Reports\PaymentReport::class,
+                'view' => 'livewire.admin.accounts.reports.base-account-report',
+                'permission' => 'accounts.report.view',
+            ],
+
+            'collection' => [
+                'title' => 'Collection Report',
+                'description' => 'Money received in cash and bank, with payer and reference.',
+                'service' => App\Services\Accounts\AccountReportService::class,
+                'component' => App\Livewire\Admin\Accounts\Reports\CollectionReport::class,
+                'view' => 'livewire.admin.accounts.reports.base-account-report',
+                'permission' => 'accounts.report.view',
+            ],
+
             'cash-book' => [
                 'title' => 'Cash Book',
-                'description' => 'Cash-account transaction register with running balance.',
+                'description' => 'Cash account register with running balance.',
                 'service' => App\Services\Accounts\AccountReportService::class,
                 'component' => App\Livewire\Admin\Accounts\Reports\CashBookReport::class,
                 'view' => 'livewire.admin.accounts.reports.base-account-report',
@@ -118,7 +172,7 @@ return [
 
             'bank-book' => [
                 'title' => 'Bank Book',
-                'description' => 'Bank-account transaction register with running balance.',
+                'description' => 'Bank and mobile banking register with running balance.',
                 'service' => App\Services\Accounts\AccountReportService::class,
                 'component' => App\Livewire\Admin\Accounts\Reports\BankBookReport::class,
                 'view' => 'livewire.admin.accounts.reports.base-account-report',
@@ -134,47 +188,74 @@ return [
                 'permission' => 'accounts.report.view',
             ],
 
+            'assets' => [
+                'title' => 'Assets Report',
+                'description' => 'Asset accounts and their balances on a given date.',
+                'service' => App\Services\Accounts\AccountReportService::class,
+                'component' => App\Livewire\Admin\Accounts\Reports\AssetReport::class,
+                'view' => 'livewire.admin.accounts.reports.base-account-report',
+                'permission' => 'accounts.report.view',
+            ],
+
+            'liability' => [
+                'title' => 'Liability Report',
+                'description' => 'Liability accounts and their balances on a given date.',
+                'service' => App\Services\Accounts\AccountReportService::class,
+                'component' => App\Livewire\Admin\Accounts\Reports\LiabilityReport::class,
+                'view' => 'livewire.admin.accounts.reports.base-account-report',
+                'permission' => 'accounts.report.view',
+            ],
+
             'customer-ledger' => [
                 'title' => 'Customer Ledger',
-                'description' => 'Per-customer running balance of receipts and payments.',
+                'description' => 'Installments due against money received, per customer.',
                 'service' => App\Services\Accounts\AccountReportService::class,
                 'component' => App\Livewire\Admin\Accounts\Reports\CustomerLedgerReport::class,
                 'view' => 'livewire.admin.accounts.reports.base-account-report',
                 'permission' => 'accounts.report.view',
             ],
 
-            'trial-balance' => [
-                'title' => 'Trial Balance',
-                'description' => 'All accounts with debit/credit totals, checked for balance.',
+            'customer-due' => [
+                'title' => 'Customer Due (Aging)',
+                'description' => 'Who owes how much and how many days late.',
                 'service' => App\Services\Accounts\AccountReportService::class,
-                'component' => App\Livewire\Admin\Accounts\Reports\TrialBalanceReport::class,
+                'component' => App\Livewire\Admin\Accounts\Reports\CustomerDueReport::class,
                 'view' => 'livewire.admin.accounts.reports.base-account-report',
                 'permission' => 'accounts.report.view',
             ],
 
-            'profit-loss' => [
-                'title' => 'Profit & Loss',
-                'description' => 'Income vs. expense summary for a selected period.',
+            'supplier-ledger' => [
+                'title' => 'Supplier Ledger',
+                'description' => 'Bills against payments and advances, per supplier.',
                 'service' => App\Services\Accounts\AccountReportService::class,
-                'component' => App\Livewire\Admin\Accounts\Reports\ProfitLossReport::class,
+                'component' => App\Livewire\Admin\Accounts\Reports\SupplierLedgerReport::class,
                 'view' => 'livewire.admin.accounts.reports.base-account-report',
                 'permission' => 'accounts.report.view',
             ],
 
-            'balance-sheet' => [
-                'title' => 'Balance Sheet',
-                'description' => 'Assets, liabilities and equity position at a given date.',
+            'supplier-due' => [
+                'title' => 'Supplier Due (Aging)',
+                'description' => 'Unpaid supplier bills by how many days late.',
                 'service' => App\Services\Accounts\AccountReportService::class,
-                'component' => App\Livewire\Admin\Accounts\Reports\BalanceSheetReport::class,
-                'view' => 'livewire.admin.accounts.reports.balance-sheet-report',
+                'component' => App\Livewire\Admin\Accounts\Reports\SupplierDueReport::class,
+                'view' => 'livewire.admin.accounts.reports.base-account-report',
                 'permission' => 'accounts.report.view',
             ],
 
-            'daily-summary' => [
-                'title' => 'Daily Summary',
-                'description' => 'Day-wise receipt, payment and expense totals with net movement.',
+            'salary' => [
+                'title' => 'Salary Report',
+                'description' => 'Salary, paid and due of each employee per month.',
                 'service' => App\Services\Accounts\AccountReportService::class,
-                'component' => App\Livewire\Admin\Accounts\Reports\DailySummaryReport::class,
+                'component' => App\Livewire\Admin\Accounts\Reports\SalaryReport::class,
+                'view' => 'livewire.admin.accounts.reports.base-account-report',
+                'permission' => 'accounts.report.view',
+            ],
+
+            'employee-advance' => [
+                'title' => 'Employee Advance Due',
+                'description' => 'Staff advances that are not recovered yet.',
+                'service' => App\Services\Accounts\AccountReportService::class,
+                'component' => App\Livewire\Admin\Accounts\Reports\EmployeeAdvanceReport::class,
                 'view' => 'livewire.admin.accounts.reports.base-account-report',
                 'permission' => 'accounts.report.view',
             ],

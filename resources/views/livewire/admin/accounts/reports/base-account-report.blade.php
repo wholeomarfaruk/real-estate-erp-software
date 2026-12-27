@@ -1,3 +1,5 @@
+@php($dates = $definition['dates'] ?? 'range')
+
 <div x-data x-init="$store.pageName = { name: '{{ $report['title'] }}', slug: 'accounts-reports' }">
     <div class="space-y-4">
         <div class="flex flex-wrap items-start justify-between gap-4">
@@ -20,17 +22,22 @@
             </div>
         </div>
 
+        @if ($dates !== 'now' || array_filter($definition['filters']))
         <form wire:submit.prevent="applyFilters" class="rounded-xl border border-gray-200 bg-white p-4">
             <div class="grid grid-cols-1 gap-3 md:grid-cols-2 xl:grid-cols-6">
-                <div>
-                    <label class="text-xs font-medium uppercase tracking-wide text-gray-500">From Date</label>
-                    <input type="date" wire:model.defer="from_date" class="mt-1 h-10 w-full rounded-lg border border-gray-300 px-3 text-sm flatpickr-only-date">
-                </div>
+                @if ($dates === 'range')
+                    <div>
+                        <label class="text-xs font-medium uppercase tracking-wide text-gray-500">From Date</label>
+                        <input type="date" wire:model.defer="from_date" class="mt-1 h-10 w-full rounded-lg border border-gray-300 px-3 text-sm flatpickr-only-date">
+                    </div>
+                @endif
 
-                <div>
-                    <label class="text-xs font-medium uppercase tracking-wide text-gray-500">To Date</label>
-                    <input type="date" wire:model.defer="to_date" class="mt-1 h-10 w-full rounded-lg border border-gray-300 px-3 text-sm flatpickr-only-date">
-                </div>
+                @if ($dates !== 'now')
+                    <div>
+                        <label class="text-xs font-medium uppercase tracking-wide text-gray-500">{{ $dates === 'as_of' ? 'As of Date' : 'To Date' }}</label>
+                        <input type="date" wire:model.defer="to_date" class="mt-1 h-10 w-full rounded-lg border border-gray-300 px-3 text-sm flatpickr-only-date">
+                    </div>
+                @endif
 
                 @if ($definition['filters']['account'] ?? false)
                     <div>
@@ -93,6 +100,7 @@
                 </button>
             </div>
         </form>
+        @endif
 
         <div class="overflow-hidden rounded-xl border border-gray-200 bg-white">
             <div class="overflow-x-auto">
@@ -110,7 +118,7 @@
                         @forelse ($report['rows'] as $row)
                             <tr class="border-b border-gray-100 {{ $row['__row_class'] ?? '' }}">
                                 @foreach ($report['columns'] as $column)
-                                    <td class="px-4 py-3 text-sm text-gray-700 {{ ($column['align'] ?? 'left') === 'right' ? 'text-right' : '' }}">
+                                    <td class="px-4 py-3 text-sm text-gray-700 {{ ($column['align'] ?? 'left') === 'right' ? 'text-right whitespace-nowrap' : '' }}">
                                         {{ $row[$column['key']] ?? '-' }}
                                     </td>
                                 @endforeach

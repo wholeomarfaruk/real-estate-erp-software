@@ -34,7 +34,8 @@ class AccountReportExportController extends Controller
         abort_unless($reportService->supportsPdfExport(), 404, 'PDF export is not available.');
 
         $payload = $reportService->build($report, $request->all());
-        $paper = count($payload['columns']) > 5 ? ['a4', 'landscape'] : ['a4', 'portrait'];
+        $columns = count($payload['columns']);
+        $paper = [$columns > 9 ? 'a3' : 'a4', $columns > 5 ? 'landscape' : 'portrait'];
 
         $pdf = Pdf::loadView('admin.accounts.reports.exports.account-report-pdf', [
             'report' => $payload,
