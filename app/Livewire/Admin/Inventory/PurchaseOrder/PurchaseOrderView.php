@@ -439,7 +439,7 @@ class PurchaseOrderView extends Component
         $productId = (int) $item['product_id'];
         $product = Product::query()->find($productId);
 
-        $linkedRequests = $this->purchaseOrder->stockRequests()->wherePivot('product_id', $item['product_id'])->with('requesterStore')->get() ?? [];
+        $linkedRequests = $this->purchaseOrder->stockRequests()->wherePivot('product_id', $productId)->with(['items' => fn ($query) => $query->where('product_id', $productId), 'requesterStore'])->get();
 
         // $linkedRequests = $this->purchaseOrderRecord->stockRequests()
         //     ->wherePivot('product_id', $productId)
@@ -454,7 +454,7 @@ class PurchaseOrderView extends Component
             'request_no' => $request->request_no,
             'status' => $request->status?->label(),
             'requester_name' => $request->requesterStore?->name,
-            'requested_quantity' => (float) ($request->items->first()?->approved_quantity ?: $request->items->first()?->quantity ?: 0),
+            'requested_quantity' => (float) ($request->items->first()?->approved_quantity ?? $request->items->first()?->quantity ?? 0),
             'fulfilled_quantity' => (float) ($request->items->first()?->fulfilled_quantity ?: 0),
         ])->map(function ($request) {
             $request['remaining_quantity'] = max(0, $request['requested_quantity'] - $request['fulfilled_quantity']);

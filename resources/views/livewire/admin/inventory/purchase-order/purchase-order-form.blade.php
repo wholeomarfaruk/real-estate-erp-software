@@ -101,6 +101,10 @@
                 </div>
             </div>
 
+            @if (! $isLocked)
+                @include('livewire.admin.inventory.purchase-order.partials.requisition-products')
+            @endif
+
             <div class="mt-6 flex items-center justify-between">
                 <h3 class="text-base font-semibold text-gray-800">PO Items</h3>
                 @if (! $isLocked)

@@ -13,7 +13,9 @@ use App\Models\StockRequest;
 use App\Models\Store;
 use App\Models\Supplier;
 use App\Services\Inventory\PurchaseOrderService;
+use App\Services\Inventory\RequisitionProductService;
 use Illuminate\Contracts\View\View;
+use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\Rule;
 use Livewire\Component;
@@ -146,6 +148,7 @@ class PurchaseOrderForm extends Component
                     'estimated_total_price' => (float) $item->estimated_total_price,
                     'remarks' => $item->remarks,
                     'fund_request_amount' => (float) $item->fund_request_amount,
+                    'stock_request_ids' => [],
                 ])
                 ->values()
                 ->all();
@@ -163,6 +166,11 @@ class PurchaseOrderForm extends Component
         }
 
         [$index, $field] = array_pad(explode('.', $name, 2), 2, '');
+
+        // Requests linked to the row belong to the product it had before
+        if ($field === 'product_id') {
+            $this->items[(int) $index]['stock_request_ids'] = [];
+        }
 
         // Duplicate product check — fires only when product_id is changed
         if ($field === 'product_id' && $value) {
@@ -199,12 +207,107 @@ class PurchaseOrderForm extends Component
 
     public function removeItem(int $index): void
     {
-        if ($this->isLocked || count($this->items) <= 1) {
+        if ($this->isLocked) {
             return;
         }
 
         unset($this->items[$index]);
-        $this->items = array_values($this->items);
+        $this->items = array_values($this->items) ?: [$this->blankItem()];
+        $this->fund_request_amount = $this->grandTotal;
+    }
+
+    /** Adds one product of the requisition list, with its quantity to buy and its requests linked. */
+    public function addRequisitionProduct(int $productId): void
+    {
+        if ($this->isLocked) {
+            return;
+        }
+
+        $product = $this->requisitionProducts->firstWhere('product_id', $productId);
+
+        if (! $product) {
+            $this->dispatch('toast', ['type' => 'error', 'message' => 'This product is no longer waiting in any stock request.']);
+
+            return;
+        }
+
+        $quantity = $this->putRequisitionProduct($product);
+
+        $this->dispatch('toast', [
+            'type' => 'success',
+            'message' => trim($product['name'].' added: '.(float) $quantity.' '.$product['unit']),
+        ]);
+    }
+
+    /** Adds every product of the requisition list that still has to be bought. */
+    public function addAllRequisitionProducts(): void
+    {
+        if ($this->isLocked) {
+            return;
+        }
+
+        $products = $this->requisitionProducts
+            ->filter(fn (array $product): bool => $product['to_buy'] > 0 && ! $product['added']);
+
+        $products->each(fn (array $product) => $this->putRequisitionProduct($product));
+
+        if ($products->isNotEmpty()) {
+            $this->dispatch('toast', [
+                'type' => 'success',
+                'message' => $products->count().' '.str('product')->plural($products->count()).' added.',
+            ]);
+        }
+    }
+
+    /** @param  array{product_id:int, unit:string, request_ids:array<int, int>, needed:float, to_buy:float}  $product */
+    private function putRequisitionProduct(array $product): float
+    {
+        $rows = collect($this->items);
+
+        // The product's own row, else an empty row, else a new one
+        $index = $rows->search(fn (array $item): bool => (int) ($item['product_id'] ?? 0) === $product['product_id']);
+        $index = $index !== false ? $index : $rows->search(fn (array $item): bool => empty($item['product_id']));
+        $index = $index !== false ? $index : count($this->items);
+
+        // Already covered by stock or other orders, but wanted anyway: start from what the requests need
+        $quantity = $product['to_buy'] > 0 ? $product['to_buy'] : $product['needed'];
+
+        $item = $this->items[$index] ?? $this->blankItem();
+        $this->items[$index] = array_merge($item, [
+            'product_id' => $product['product_id'],
+            'unit' => $product['unit'],
+            'quantity' => $quantity,
+            'stock_request_ids' => collect($item['stock_request_ids'] ?? [])
+                ->merge($product['request_ids'])
+                ->map(fn ($id): int => (int) $id)
+                ->unique()
+                ->values()
+                ->all(),
+        ]);
+
+        $this->resetErrorBag(["items.{$index}.product_id", "items.{$index}.quantity"]);
+        $this->recalculateItem((int) $index);
+
+        return $quantity;
+    }
+
+    /** Products waiting in approved stock requests, marked when they are already in this order. */
+    public function getRequisitionProductsProperty(): Collection
+    {
+        if ($this->isLocked) {
+            return collect();
+        }
+
+        $linked = collect($this->items)
+            ->filter(fn (array $item): bool => ! empty($item['product_id']))
+            ->mapWithKeys(fn (array $item): array => [(int) $item['product_id'] => $item['stock_request_ids'] ?? []]);
+
+        return app(RequisitionProductService::class)
+            ->openProducts($this->purchaseOrderId)
+            ->map(fn (array $product): array => $product + [
+                'added' => $linked->has($product['product_id'])
+                    && array_diff($product['request_ids'], $linked[$product['product_id']]) === [],
+            ]);
     }
 
     public function saveDraft()
@@ -341,7 +444,7 @@ class PurchaseOrderForm extends Component
             'request_no' => $request->request_no,
             'status' => $request->status?->label(),
             'requester_name' => $request->requesterStore?->name,
-            'requested_quantity' => (float) ($request->items->first()?->approved_quantity ?: $request->items->first()?->quantity ?: 0),
+            'requested_quantity' => (float) ($request->items->first()?->approved_quantity ?? $request->items->first()?->quantity ?? 0),
             'fulfilled_quantity' => (float) ($request->items->first()?->fulfilled_quantity ?: 0),
         ])->map(function ($request) {
             $request['remaining_quantity'] = max(0, $request['requested_quantity'] - $request['fulfilled_quantity']);
@@ -409,7 +512,7 @@ class PurchaseOrderForm extends Component
             if (! $reqItem) {
                 return 0;
             }
-            $requested = (float) ($reqItem->approved_quantity ?: $reqItem->quantity ?: 0);
+            $requested = (float) ($reqItem->approved_quantity ?? $reqItem->quantity ?? 0);
             $fulfilled  = (float) ($reqItem->fulfilled_quantity ?: 0);
             return max(0, $requested - $fulfilled);
         });
@@ -425,6 +528,7 @@ class PurchaseOrderForm extends Component
         $item['quantity'] = $needToPurchase;
 
         $this->items[$itemIndex] = $item;
+        $this->recalculateItem((int) $itemIndex);
         $this->closeQuantityModal();
         $this->openLinkedRequestDetails($itemIndex);
         // dd($item, $stockRequestIds);
@@ -472,6 +576,7 @@ class PurchaseOrderForm extends Component
             'isLocked' => $this->isLocked,
             'grandTotal' => $this->grandTotal,
             'availableStockRequests' => $this->availableStockRequests,
+            'requisitionProducts' => $this->requisitionProducts,
         ])->layout('layouts.admin.admin');
 
     }
@@ -525,6 +630,7 @@ class PurchaseOrderForm extends Component
 
                 $record->update($header);
                 $record->items()->delete();
+                $record->stockRequestLinks()->delete();
             } else {
                 $record = PurchaseOrder::query()->create($header);
                 $this->purchaseOrderRecord = $record;
@@ -544,7 +650,7 @@ class PurchaseOrderForm extends Component
                     'approved_total_price' => null,
                     'remarks' => $item['remarks'] ?? null,
                 ]);
-                foreach ($item['stock_request_ids'] as $stockRequestId) {
+                foreach ($item['stock_request_ids'] ?? [] as $stockRequestId) {
                     \App\Models\StockRequestPurchaseOrderLink::updateOrCreate([
                         'stock_request_id' => $stockRequestId,
                         'purchase_order_id' => $this->purchaseOrderRecord->id,
