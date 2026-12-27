@@ -140,10 +140,16 @@ class EngineerReportAccessTest extends TestCase
     {
         $admin = Panel::query()->where('slug', 'admin')->sole();
 
+        foreach (['section.general.access', 'module.projects.access', 'module.inventory.access'] as $name) {
+            Permission::findOrCreate($name, 'web')->assignRole('engineer', 'chiefengineer');
+        }
+
         foreach ([[$this->site, false], [$this->chief, true]] as [$user, $seesPrices]) {
             $user->panels()->sync([$admin->id]);
             $page = $this->actingAs($user)->get(route('admin.inventory.reports.low-stock'))->assertOk()
                 ->assertSee('Stock In &amp; Out', false)->assertSee('Received from Suppliers');
+            $this->assertSame(1, substr_count($page->getContent(), 'Projects</p>'));
+            $page->assertSeeInOrder(['> General</h2>', 'Dashboard</p>', 'Projects</p>', 'Inventory Management', '>Reports</h2>', 'Stock In &amp; Out'], false);
             $seesPrices ? $page->assertSee('Material Prices') : $page->assertDontSee('Material Prices');
         }
 
