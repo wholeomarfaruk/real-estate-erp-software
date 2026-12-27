@@ -131,10 +131,11 @@
 
             {{-- Column headings (desktop only) --}}
             <div class="mt-4 hidden md:grid md:grid-cols-12 gap-3 px-3 text-xs font-medium text-gray-500">
-                <div class="md:col-span-5">Product *</div>
+                <div class="md:col-span-4">Product *</div>
                 <div class="md:col-span-2">Requested Qty *</div>
+                <div class="md:col-span-2">Unit *</div>
                 <div class="md:col-span-2">Approved / Fulfilled</div>
-                <div class="md:col-span-3">Remarks</div>
+                <div class="md:col-span-2">Remarks</div>
             </div>
 
             <div class="mt-3 md:mt-2 space-y-3">
@@ -153,16 +154,17 @@
                             @endif
                         </div>
 
-                        <div class="grid grid-cols-2 gap-3 md:grid-cols-12 md:items-start">
+                        {{-- One Alpine scope per row: picking a product also fills the unit --}}
+                        <div class="grid grid-cols-2 gap-3 md:grid-cols-12 md:items-start"
+                            x-data="stockRequestProductPicker({
+                                name: $wire.entangle('items.{{ $index }}.product_name'),
+                                productId: $wire.entangle('items.{{ $index }}.product_id'),
+                                unit: $wire.entangle('items.{{ $index }}.unit'),
+                                units: @js($unitNames),
+                                locked: @js($isLocked),
+                            })">
                             {{-- Product autocomplete --}}
-                            <div class="col-span-2 md:col-span-5"
-                                x-data="stockRequestProductPicker({
-                                    name: $wire.entangle('items.{{ $index }}.product_name'),
-                                    productId: $wire.entangle('items.{{ $index }}.product_id'),
-                                    unit: $wire.entangle('items.{{ $index }}.unit'),
-                                    locked: @js($isLocked),
-                                })"
-                                @click.outside="close()">
+                            <div class="col-span-2 md:col-span-4" @click.outside="close()">
                                 <label class="text-xs font-medium text-gray-600 md:hidden">Product *</label>
                                 <div class="relative mt-1 md:mt-0">
                                     <input type="text" x-model="name" autocomplete="off" @disabled($isLocked)
@@ -209,12 +211,9 @@
 
                                 <div x-cloak x-show="name && !productId" class="mt-1.5 flex flex-wrap items-center gap-2">
                                     <span class="inline-flex items-center rounded-full bg-amber-100 px-2 py-0.5 text-[11px] font-medium text-amber-800">Not in product list</span>
-                                    <input type="text" x-model="unit" placeholder="Unit * (pcs, bag, kg…)" @disabled($isLocked)
-                                        class="h-8 w-36 rounded-md border border-gray-300 bg-white px-2 text-xs text-gray-800 focus:border-indigo-500 focus:outline-none">
                                 </div>
 
                                 <x-input-error for="items.{{ $index }}.product_name" class="mt-1" />
-                                <x-input-error for="items.{{ $index }}.unit" class="mt-1" />
                                 <x-input-error for="items.{{ $index }}.product_id" class="mt-1" />
                             </div>
 
@@ -223,24 +222,34 @@
                                 <label class="text-xs font-medium text-gray-600 md:hidden">Requested Qty *</label>
                                 <input type="number" inputmode="decimal" min="0.001" step="0.001" wire:model="items.{{ $index }}.quantity" @disabled($isLocked)
                                     class="mt-1 md:mt-0 h-11 w-full rounded-lg border border-gray-300 bg-white px-3 text-sm text-gray-800 focus:border-indigo-500 focus:outline-none disabled:bg-gray-50 disabled:text-gray-500">
-                                <span x-data x-cloak x-show="$wire.items[{{ $index }}]?.unit" x-text="$wire.items[{{ $index }}]?.unit"
-                                    class="mt-1 block text-xs font-medium text-gray-600"></span>
                                 <x-input-error for="items.{{ $index }}.quantity" class="mt-1" />
                             </div>
 
+                            {{-- Unit: filled from the product, chosen by hand when the product has none or is not listed --}}
+                            <div class="col-span-1 md:col-span-2">
+                                <label class="text-xs font-medium text-gray-600 md:hidden">Unit *</label>
+                                <select x-model="unit" :disabled="locked || unitFromProduct" aria-label="Unit"
+                                    class="mt-1 md:mt-0 h-11 w-full rounded-lg border border-gray-300 bg-white px-3 text-sm text-gray-800 focus:border-indigo-500 focus:outline-none disabled:bg-gray-50 disabled:text-gray-700">
+                                    <option value="">Select unit</option>
+                                    <template x-for="u in unitOptions" :key="u">
+                                        <option :value="u" x-text="u" :selected="u === unit"></option>
+                                    </template>
+                                </select>
+                                <x-input-error for="items.{{ $index }}.unit" class="mt-1" />
+                            </div>
+
                             {{-- Approved / Fulfilled (read only); nothing to show yet on a new request --}}
-                            <div class="{{ $editMode ? '' : 'hidden md:block' }} col-span-1 md:col-span-2">
+                            <div class="{{ $editMode ? '' : 'hidden md:block' }} col-span-2 md:col-span-2">
                                 <label class="text-xs font-medium text-gray-600 md:hidden">Approved / Fulfilled</label>
                                 <div class="mt-1 md:mt-0 flex h-11 items-center rounded-lg border border-gray-200 bg-gray-50 px-3 text-sm text-gray-600">
                                     {{ $item['approved_quantity'] !== null ? rtrim(rtrim(number_format((float) $item['approved_quantity'], 3, '.', ''), '0'), '.') : '—' }}
                                     <span class="mx-1 text-gray-300">/</span>
                                     {{ rtrim(rtrim(number_format((float) ($item['fulfilled_quantity'] ?? 0), 3, '.', ''), '0'), '.') }}
-                                    <x-unit :of="$item['unit'] ?? null" class="ml-1" />
                                 </div>
                             </div>
 
                             {{-- Remarks + remove --}}
-                            <div class="col-span-2 md:col-span-3 flex items-start gap-2">
+                            <div class="col-span-2 md:col-span-2 flex items-start gap-2">
                                 <div class="flex-1 min-w-0">
                                     <label class="text-xs font-medium text-gray-600 md:hidden">Remarks</label>
                                     <input type="text" wire:model="items.{{ $index }}.remarks" @disabled($isLocked) placeholder="Optional"

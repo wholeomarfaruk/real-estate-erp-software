@@ -2,10 +2,12 @@
 // Form mode: suggests matching products while typing; free text is kept as an unlisted item.
 // Link mode (onChoose given): picking a product calls onChoose(product), used to link unlisted items.
 document.addEventListener('alpine:init', () => {
-    Alpine.data('stockRequestProductPicker', ({ name, productId, unit, locked, allowTyped = true, onChoose = null }) => ({
+    Alpine.data('stockRequestProductPicker', ({ name, productId, unit, units = [], locked, allowTyped = true, onChoose = null }) => ({
         name,
         productId,
         unit,
+        units,
+        unitFromProduct: false, // true: unit comes from the product master, so it cannot be changed here
         locked,
         allowTyped,
         onChoose,
@@ -15,6 +17,21 @@ document.addEventListener('alpine:init', () => {
         highlight: -1,
         timer: null,
         seq: 0,
+
+        init() {
+            this.unitFromProduct = !!(this.productId && this.unit);
+        },
+
+        // Keep the current unit selectable even if it is not in the active unit list
+        get unitOptions() {
+            return this.unit && !this.units.includes(this.unit) ? [this.unit, ...this.units] : this.units;
+        },
+
+        link(p) {
+            this.productId = p.id;
+            this.unitFromProduct = !!p.unit;
+            if (p.unit) this.unit = p.unit;
+        },
 
         get exactMatch() {
             const n = (this.name || '').trim().toLowerCase();
@@ -29,7 +46,8 @@ document.addEventListener('alpine:init', () => {
 
         onType() {
             // Typing breaks the link to a previously chosen product, so its unit no longer applies
-            if (this.productId) this.unit = null;
+            if (this.unitFromProduct) this.unit = null;
+            this.unitFromProduct = false;
             this.productId = null;
             this.open = true;
             clearTimeout(this.timer);
@@ -51,7 +69,7 @@ document.addEventListener('alpine:init', () => {
                 // Form mode: auto-link when the typed text is exactly a product name
                 if (this.onChoose) return;
                 const exact = this.results.find(p => p.name.toLowerCase() === term.toLowerCase());
-                if (exact) { this.productId = exact.id; this.unit = exact.unit; }
+                if (exact) this.link(exact);
             } finally {
                 if (mySeq === this.seq) this.loading = false;
             }
@@ -68,14 +86,15 @@ document.addEventListener('alpine:init', () => {
             const p = this.results[i];
             if (!p) { if (this.allowTyped) this.useTyped(); return; }
             this.name = p.name;
-            this.productId = p.id;
-            this.unit = p.unit;
+            this.link(p);
             this.close();
             if (this.onChoose) this.onChoose(p);
         },
 
         useTyped() {
             this.productId = null;
+            if (this.unitFromProduct) this.unit = null;
+            this.unitFromProduct = false;
             this.close();
         },
 

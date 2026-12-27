@@ -8,6 +8,7 @@ use App\Enums\Inventory\StoreType;
 use App\Livewire\Admin\Inventory\Concerns\InteractsWithInventoryAccess;
 use App\Livewire\Admin\Inventory\Concerns\SearchesProducts;
 use App\Models\Product;
+use App\Models\ProductUnit;
 use App\Models\Project;
 use App\Models\StockRequest;
 use App\Models\Store;
@@ -224,6 +225,7 @@ class StockRequestForm extends Component
 
 
         return view('livewire.admin.inventory.site-engineer.stock-request.stock-request-form', [
+            'unitNames' => ProductUnit::query()->active()->orderBy('name')->pluck('name')->all(),
             'requesterStores' => $requesterStoresQuery->get(['id', 'name', 'code', 'type', 'project_id']),
             'sourceStores' => Store::query()->where('type', '=', StoreType::OFFICE)->active()->orderBy('name')->get(['id', 'name', 'code', 'type']),
             'projects' => Project::query()->whereHas('engineers', function (Builder $query) {
@@ -299,7 +301,7 @@ class StockRequestForm extends Component
                 $record->items()->create([
                     'product_id' => $item['product_id'] ?: null,
                     'product_name' => $item['product_id'] ? null : trim((string) $item['product_name']),
-                    'unit' => $item['product_id'] ? null : ($item['unit'] ?? null),
+                    'unit' => $item['unit'],
                     'quantity' => $item['quantity'],
                     'approved_quantity' => null,
                     'fulfilled_quantity' => 0,
@@ -328,7 +330,7 @@ class StockRequestForm extends Component
             'items' => ['required', 'array', 'min:1'],
             'items.*.product_id' => ['nullable', 'integer', 'exists:products,id', 'distinct'],
             'items.*.product_name' => ['required_without:items.*.product_id', 'nullable', 'string', 'max:255'],
-            'items.*.unit' => ['required_without:items.*.product_id', 'nullable', 'string', 'max:50'],
+            'items.*.unit' => ['required', 'string', 'max:50'],
             'items.*.quantity' => ['required', 'numeric', 'min:0.001'],
             'items.*.remarks' => ['nullable', 'string'],
         ];
@@ -339,7 +341,7 @@ class StockRequestForm extends Component
         return [
             'source_store_id.different' => 'Source store must be different from requester store.',
             'items.*.product_name.required_without' => 'Type or select a product for each row.',
-            'items.*.unit.required_without' => 'Enter the unit (pcs, bag, kg…) for an item not in the product list.',
+            'items.*.unit.required' => 'Select a unit.',
             'items.*.product_id.distinct' => 'Same product cannot be added multiple times.',
             'items.*.quantity.min' => 'Requested quantity must be at least 0.001.',
         ];
@@ -363,7 +365,7 @@ class StockRequestForm extends Component
                     $productId = null;
                 } else {
                     $name = $product->name;
-                    $this->items[$i]['unit'] = $product->unit_name;
+                    $this->items[$i]['unit'] = $product->unit_name ?: ($item['unit'] ?? null);
                 }
             }
 
@@ -375,7 +377,7 @@ class StockRequestForm extends Component
                 if ($match) {
                     $productId = $match->id;
                     $name = $match->name;
-                    $this->items[$i]['unit'] = $match->unit_name;
+                    $this->items[$i]['unit'] = $match->unit_name ?: ($item['unit'] ?? null);
                 }
             }
 
