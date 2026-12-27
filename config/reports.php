@@ -18,7 +18,8 @@
  *             'service' => ServiceClass::class,
  *             'component' => ComponentClass::class,
  *             'view' => 'view.path.to.component',
- *             'permission' => 'permission.name',
+ *             'permission' => 'permission.name', // or a list, all of which are needed
+ *             'route' => 'route.name', // only when it is not admin.reports.<category>.<report-slug>
  *         ],
  *     ],
  * ]
@@ -341,6 +342,86 @@ return [
                 'component' => App\Livewire\Admin\Reports\Inventory\StocksReport::class,
                 'view' => 'livewire.admin.reports.inventory.stocks-report',
                 'permission' => 'reports.inventory.stocks-report.view',
+            ],
+
+            // Pages of the inventory module; they have no export service.
+            'product-ledger' => [
+                'title' => 'Product Ledger',
+                'description' => 'Every stock movement of a product with running balance.',
+                'route' => 'admin.inventory.reports.product-ledger',
+                'permission' => 'inventory.stock.ledger.view',
+            ],
+            'store-ledger' => [
+                'title' => 'Store Ledger',
+                'description' => 'Every stock movement of a store with running balance.',
+                'route' => 'admin.inventory.reports.store-ledger',
+                'permission' => 'inventory.stock.ledger.view',
+            ],
+            'project-ledger' => [
+                'title' => 'Project Ledger',
+                'description' => 'Materials that moved in and out for a project.',
+                'route' => 'admin.inventory.reports.project-ledger',
+                'permission' => 'inventory.stock.ledger.view',
+            ],
+            'stock-movement' => [
+                'title' => 'Stock Movement Report',
+                'description' => 'All stock in and out by date, store and product.',
+                'route' => 'admin.inventory.reports.stock-movement',
+                'permission' => 'inventory.stock.ledger.view',
+            ],
+            'supplier-purchase-history' => [
+                'title' => 'Supplier Purchase History',
+                'description' => 'Materials received from each supplier.',
+                'route' => 'admin.inventory.reports.supplier-purchase-history',
+                'permission' => 'inventory.stock.ledger.view',
+            ],
+            'total-stock-summary' => [
+                'title' => 'Total Stock Summary',
+                'description' => 'Current stock across all stores.',
+                'route' => 'admin.inventory.reports.total-stock-summary',
+                'permission' => 'inventory.stock.report.view',
+            ],
+            'office-store-summary' => [
+                'title' => 'Central Store Summary',
+                'description' => 'Current stock in the central stores.',
+                'route' => 'admin.inventory.reports.office-store-summary',
+                'permission' => 'inventory.stock.report.view',
+            ],
+            'project-store-summary' => [
+                'title' => 'Project Store Summary',
+                'description' => 'Current stock in the project stores.',
+                'route' => 'admin.inventory.reports.project-store-summary',
+                'permission' => 'inventory.stock.report.view',
+            ],
+            'product-stock-summary' => [
+                'title' => 'Product Stock Summary',
+                'description' => 'Total quantity of each product across stores.',
+                'route' => 'admin.inventory.reports.product-stock-summary',
+                'permission' => 'inventory.stock.report.view',
+            ],
+            'product-cost' => [
+                'title' => 'Product Wise Cost',
+                'description' => 'Purchase rates and cost of each product.',
+                'route' => 'admin.inventory.reports.product-cost',
+                'permission' => 'inventory.report.view',
+            ],
+            'low-stock' => [
+                'title' => 'Low Stock Report',
+                'description' => 'Products at or below their minimum stock.',
+                'route' => 'admin.inventory.reports.low-stock',
+                'permission' => 'inventory.stock.report.view',
+            ],
+            'out-of-stock' => [
+                'title' => 'Out Of Stock Report',
+                'description' => 'Products with no stock left.',
+                'route' => 'admin.inventory.reports.out-of-stock',
+                'permission' => 'inventory.stock.report.view',
+            ],
+            'store-stock-value' => [
+                'title' => 'Store Stock Value Summary',
+                'description' => 'Total stock value of each store.',
+                'route' => 'admin.inventory.reports.store-stock-value',
+                'permission' => ['inventory.stock.report.view', 'inventory.report.view'],
             ],
         ],
     ],

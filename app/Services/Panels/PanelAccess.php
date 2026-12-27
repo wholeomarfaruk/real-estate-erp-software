@@ -59,10 +59,10 @@ class PanelAccess
         return $this->links($user, $menu);
     }
 
-    /** The engineers' report links, for an engineer whose login uses the full sidebar of the Admin panel. */
-    public function engineerReports(?User $user): array
+    /** Stock and project report links, for a login on the full sidebar that has no Reports menu of its own. */
+    public function reportLinks(?User $user): array
     {
-        return $user?->seesOnlyAssignedProjects()
+        return $user && ! $user->can('module.reports.access')
             ? $this->links($user, ['Reports' => config('panels.engineers.menu.Reports')])
             : [];
     }

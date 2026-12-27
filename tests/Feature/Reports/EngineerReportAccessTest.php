@@ -153,10 +153,6 @@ class EngineerReportAccessTest extends TestCase
             $seesPrices ? $page->assertSee('Material Prices') : $page->assertDontSee('Material Prices');
         }
 
-        $other = User::factory()->create();
-        $other->assignRole(Role::findOrCreate('storemanager', 'web')->givePermissionTo('inventory.stock.report.view'));
-        $other->panels()->sync([$admin->id]);
-        $this->actingAs($other)->get(route('admin.inventory.reports.low-stock'))->assertOk()->assertDontSee('Received from Suppliers');
     }
 
     public function test_supplier_management_shows_only_with_access_to_the_supplier_list(): void
@@ -175,7 +171,7 @@ class EngineerReportAccessTest extends TestCase
 
     public function test_the_pages_open_from_the_menu(): void
     {
-        foreach ([[$this->site, 5], [$this->chief, 8]] as [$user, $count]) {
+        foreach ([[$this->site, 11], [$this->chief, 15]] as [$user, $count]) {
             $links = collect(config('panels.engineers.menu.Reports'))->filter(fn (array $item): bool => $user->can($item[2]));
             $this->assertCount($count, $links);
 

@@ -877,25 +877,6 @@
                                         'permission' => 'inventory.site_engineer.stock_request.view',
                                     ],
                                 ];
-
-                                $ledgerReportRoutes = [
-                                    'Product Ledger' => 'admin.inventory.reports.product-ledger',
-                                    'Store Ledger' => 'admin.inventory.reports.store-ledger',
-                                    'Project Ledger' => 'admin.inventory.reports.project-ledger',
-                                    'Stock Movement Report' => 'admin.inventory.reports.stock-movement',
-                                    'Supplier Purchase History' => 'admin.inventory.reports.supplier-purchase-history',
-                                ];
-
-                                $summaryReportRoutes = [
-                                    'Total Stock Summary' => 'admin.inventory.reports.total-stock-summary',
-                                    'Central Store Summary' => 'admin.inventory.reports.office-store-summary',
-                                    'Project Store Summary' => 'admin.inventory.reports.project-store-summary',
-                                    'Product Stock Summary' => 'admin.inventory.reports.product-stock-summary',
-                                    'Product Wise Cost' => 'admin.inventory.reports.product-cost',
-                                    'Low Stock Report' => 'admin.inventory.reports.low-stock',
-                                    'Out Of Stock Report' => 'admin.inventory.reports.out-of-stock',
-                                    'Store Stock Value Summary' => 'admin.inventory.reports.store-stock-value',
-                                ];
                             @endphp
 
                             <div x-cloak x-show="open"                                :class="$store.sidebar.full ? expandedClass : shrinkedClass" class="text-gray-400 space-y-3">
@@ -907,36 +888,6 @@
                                         </a>
                                     @endif
                                 @endforeach
-
-                                @if (auth()->user()?->can('inventory.stock.ledger.view') || auth()->user()?->can('inventory.stock.report.view') || auth()->user()?->can('inventory.report.view'))
-                                    <div class="pt-1">
-                                        <p class="text-[11px] uppercase tracking-wide text-gray-500">Reports</p>
-                                        <div class="mt-2 space-y-2">
-                                            @can('inventory.stock.ledger.view')
-                                                @foreach ($ledgerReportRoutes as $label => $routeName)
-                                                    @if (Route::has($routeName))
-                                                        <a href="{{ route($routeName) }}"
-                                                            class="hover:text-gray-200 cursor-pointer block text-xs pl-2">
-                                                            {{ $label }}
-                                                        </a>
-                                                    @endif
-                                                @endforeach
-                                            @endcan
-
-                                            @if (auth()->user()?->can('inventory.stock.report.view') || auth()->user()?->can('inventory.report.view'))
-                                                @foreach ($summaryReportRoutes as $label => $routeName)
-                                                    @if (Route::has($routeName) && auth()->user()?->can($routeName === 'admin.inventory.reports.product-cost' ? 'inventory.report.view' : 'inventory.stock.report.view')
-                                                        && ! ($routeName === 'admin.inventory.reports.store-stock-value' && auth()->user()->seesOnlyOwnProjects()))
-                                                        <a href="{{ route($routeName) }}"
-                                                            class="hover:text-gray-200 cursor-pointer block text-xs pl-2">
-                                                            {{ $label }}
-                                                        </a>
-                                                    @endif
-                                                @endforeach
-                                            @endif
-                                        </div>
-                                    </div>
-                                @endif
                             </div>
 
 
@@ -947,11 +898,9 @@
                 @endcan
                 {{-- general section end --}}
 
-                @cannot('module.reports.access')
-                    @if ($engineerReports = $panelAccess->engineerReports(auth()->user()))
-                        @include('layouts.admin.partials.panel-menu', ['menu' => $engineerReports])
-                    @endif
-                @endcannot
+                @if ($reportLinks = $panelAccess->reportLinks(auth()->user()))
+                    @include('layouts.admin.partials.panel-menu', ['menu' => $reportLinks])
+                @endif
 
 
                 @can('section.settings.access')

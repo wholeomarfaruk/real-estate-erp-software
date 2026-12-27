@@ -9,7 +9,7 @@ class ConfigBasedRegistry
     private ?Collection $reports = null;
 
     /**
-     * Get all reports grouped by category for navigation
+     * Reports grouped by category for navigation, only those the current user may open
      */
     public function getCategorized(): array
     {
@@ -26,10 +26,14 @@ class ConfigBasedRegistry
             ];
 
             foreach ($categoryData['reports'] as $reportSlug => $reportData) {
+                if (! auth()->user()?->can($reportData['permission'])) {
+                    continue;
+                }
+
                 $categoryResult['items'][] = [
                     'name' => $reportData['title'],
                     'desc' => $reportData['description'],
-                    'route' => route('admin.reports.' . $categoryKey . '.' . str_replace('_', '-', $reportSlug)),
+                    'route' => route($reportData['route'] ?? 'admin.reports.' . $categoryKey . '.' . str_replace('_', '-', $reportSlug)),
                 ];
             }
 
@@ -49,7 +53,7 @@ class ConfigBasedRegistry
 
         foreach ($config as $categoryData) {
             foreach ($categoryData['reports'] as $slug => $reportData) {
-                $map[$slug] = $reportData['service'];
+                $map[$slug] = $reportData['service'] ?? null;
             }
         }
 
@@ -108,7 +112,7 @@ class ConfigBasedRegistry
     public function getServiceClass(string $slug): ?string
     {
         $report = $this->find($slug);
-        return $report ? $report['service'] : null;
+        return $report['service'] ?? null;
     }
 
     /**
@@ -117,7 +121,7 @@ class ConfigBasedRegistry
     public function getComponentClass(string $slug): ?string
     {
         $report = $this->find($slug);
-        return $report ? $report['component'] : null;
+        return $report['component'] ?? null;
     }
 
     /**
@@ -126,13 +130,13 @@ class ConfigBasedRegistry
     public function getViewPath(string $slug): ?string
     {
         $report = $this->find($slug);
-        return $report ? $report['view'] : null;
+        return $report['view'] ?? null;
     }
 
     /**
-     * Get permission for a report
+     * Get permission for a report, a list when it needs several
      */
-    public function getPermission(string $slug): ?string
+    public function getPermission(string $slug): string|array|null
     {
         $report = $this->find($slug);
         return $report ? $report['permission'] : null;

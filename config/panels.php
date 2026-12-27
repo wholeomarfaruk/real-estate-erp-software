@@ -5,7 +5,7 @@
  * in Master Profiles; `area` is the route group a panel lives in.
  *
  * `menu` replaces the full sidebar inside that panel: section => [label, route, permission].
- * Entries show only when the user holds the permission. A panel without `menu` keeps the full sidebar.
+ * Entries show only when the user holds the permission, or all of them when it is a list. A panel without `menu` keeps the full sidebar.
  * `default_for` are the roles for which the panel is pre-ticked when a login is created.
  */
 
@@ -119,11 +119,18 @@ return [
             ],
             'Reports' => [
                 ['Stock In & Out', 'admin.inventory.reports.stock-movement', 'inventory.stock.ledger.view'],
+                ['Product Ledger', 'admin.inventory.reports.product-ledger', 'inventory.stock.ledger.view'],
+                ['Store Ledger', 'admin.inventory.reports.store-ledger', 'inventory.stock.ledger.view'],
                 ['Project Ledger', 'admin.inventory.reports.project-ledger', 'inventory.stock.ledger.view'],
                 ['Received from Suppliers', 'admin.inventory.reports.supplier-purchase-history', 'inventory.stock.ledger.view'],
+                ['Total Stock Summary', 'admin.inventory.reports.total-stock-summary', 'inventory.stock.report.view'],
+                ['Central Store Summary', 'admin.inventory.reports.office-store-summary', 'inventory.stock.report.view'],
+                ['Project Store Summary', 'admin.inventory.reports.project-store-summary', 'inventory.stock.report.view'],
+                ['Product Stock Summary', 'admin.inventory.reports.product-stock-summary', 'inventory.stock.report.view'],
                 ['Low Stock', 'admin.inventory.reports.low-stock', 'inventory.stock.report.view'],
                 ['Out of Stock', 'admin.inventory.reports.out-of-stock', 'inventory.stock.report.view'],
                 ['Material Prices', 'admin.inventory.reports.product-cost', 'inventory.report.view'],
+                ['Store Stock Value', 'admin.inventory.reports.store-stock-value', ['inventory.stock.report.view', 'inventory.report.view']],
                 ['Stock Report', 'admin.reports.inventory.stocks-report', 'reports.inventory.stocks-report.view'],
                 ['Project List', 'admin.reports.projects.project-list', 'reports.projects.project-list.view'],
             ],
