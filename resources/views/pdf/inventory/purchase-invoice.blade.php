@@ -98,17 +98,17 @@
         <tr>
             <td>
                 <div class="info-section-title">Supplier</div>
-                <div class="info-row"><strong>{{ $invoice->supplier->name }}</strong></div>
-                @if($invoice->supplier->company_name)
+                <div class="info-row"><strong>{{ $invoice->supplier?->name ?? 'Not specified' }}</strong></div>
+                @if($invoice->supplier?->company_name)
                 <div class="info-row"><span class="info-label">Company:</span> {{ $invoice->supplier->company_name }}</div>
                 @endif
-                @if($invoice->supplier->phone)
+                @if($invoice->supplier?->phone)
                 <div class="info-row"><span class="info-label">Phone:</span> {{ $invoice->supplier->phone }}</div>
                 @endif
-                @if($invoice->supplier->email)
+                @if($invoice->supplier?->email)
                 <div class="info-row"><span class="info-label">Email:</span> {{ $invoice->supplier->email }}</div>
                 @endif
-                @if($invoice->supplier->address)
+                @if($invoice->supplier?->address)
                 <div class="info-row"><span class="info-label">Address:</span> {{ $invoice->supplier->address }}</div>
                 @endif
             </td>

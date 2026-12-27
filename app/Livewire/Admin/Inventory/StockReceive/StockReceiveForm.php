@@ -352,9 +352,6 @@ class StockReceiveForm extends Component
         $purchaseOrdersQuery = $this->selectablePurchaseOrdersQuery()
             ->whereIn('status', [PurchaseOrderStatus::APPROVED->value, PurchaseOrderStatus::PARTIALLY_RECEIVED->value]) // Include only approved POs
             ->with(['supplier:id,name', 'store:id,name,code'])
-            ->when($this->supplier_id, function (Builder $query): void {
-                $query->where('supplier_id', (int) $this->supplier_id);
-            })
             ->latest('order_date')
             ->latest('id');
 
@@ -765,8 +762,11 @@ class StockReceiveForm extends Component
                 }
             });
 
+        // An order made without a supplier can be received from any supplier
         if ($this->supplier_id) {
-            $query->where('supplier_id', (int) $this->supplier_id);
+            $query->where(fn (Builder $builder): Builder => $builder
+                ->where('supplier_id', (int) $this->supplier_id)
+                ->orWhereNull('supplier_id'));
         }
 
         if (! $this->canViewAllStores()) {

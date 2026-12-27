@@ -13,6 +13,7 @@ use App\Models\Employee;
 use App\Models\PurchaseFund;
 use App\Models\PurchaseInvoice;
 use App\Models\PurchaseOrder;
+use App\Models\StockReceive;
 use App\Models\Supplier;
 use App\Services\Accounts\PostingEngine;
 use Illuminate\Support\Facades\DB;
@@ -38,6 +39,7 @@ class FundReleaseService
      *   release_date: string,
      *   receiver_mode: string,    // 'supplier_direct' | 'via_employee'
      *   receiver_id: int,
+     *   supplier_id?: ?int,       // used only when the order has no supplier yet
      *   reference_no?: ?string,
      *   remarks?: ?string,
      * } $payload
@@ -80,6 +82,8 @@ class FundReleaseService
             $linkedBankAccountId = BankAccount::query()
                 ->where('account_id', $paymentAccount->id)
                 ->value('id');
+
+            $this->assignMissingSupplier($locked, (int) ($payload['supplier_id'] ?? 0));
 
             // Receiver: directly the PO supplier, or an employee intermediary.
             if ($receiverMode === 'via_employee') {
@@ -199,6 +203,28 @@ class FundReleaseService
             
             return $fund;
         });
+    }
+
+    /**
+     * An order can be made without a supplier, but an advance always belongs to one. The supplier chosen
+     * here also goes to the goods already received for the order without one, so the advance can be
+     * applied to their invoices.
+     */
+    private function assignMissingSupplier(PurchaseOrder $order, int $supplierId): void
+    {
+        if ($order->supplier_id || $supplierId <= 0) {
+            return;
+        }
+
+        Supplier::query()->active()->findOrFail($supplierId);
+        $order->update(['supplier_id' => $supplierId]);
+
+        foreach ([StockReceive::class, PurchaseInvoice::class] as $model) {
+            $model::query()
+                ->where('purchase_order_id', $order->id)
+                ->whereNull('supplier_id')
+                ->update(['supplier_id' => $supplierId]);
+        }
     }
 
     /**

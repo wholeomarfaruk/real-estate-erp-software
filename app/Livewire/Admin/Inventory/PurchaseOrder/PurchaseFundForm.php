@@ -8,6 +8,7 @@ use App\Models\Account;
 use App\Models\Employee;
 use App\Models\PurchaseFund;
 use App\Models\PurchaseOrder;
+use App\Models\Supplier;
 use App\Services\Inventory\FundReleaseService;
 use Illuminate\Contracts\View\View;
 use Illuminate\Validation\Rule;
@@ -30,6 +31,7 @@ class PurchaseFundForm extends Component
     public float   $amount             = 0;
     public string  $receiver_mode      = 'supplier_direct'; // supplier_direct | via_employee
     public ?int    $receiver_id        = null;              // employee id when via_employee
+    public ?int    $supplier_id        = null;              // asked only when the order has no supplier
     public ?string $reference_no       = null;              // optional voucher / reference
     public ?string $remarks            = null;
 
@@ -153,6 +155,9 @@ class PurchaseFundForm extends Component
             'accountTypes'   => ['cash' => 'Cash', 'bank' => 'Bank', 'mfs' => 'MFS', 'wallet' => 'Wallet'],
             'sourceAccounts' => $sourceAccounts,
             'employees'      => $employees,
+            'suppliers'      => $this->purchaseOrder->supplier_id
+                ? collect()
+                : Supplier::query()->active()->orderBy('name')->get(['id', 'name']),
             'totalCommitted' => round($totalCommitted, 2),
             'unreleased'     => round($unreleased, 2),
         ])->layout('layouts.admin.admin');
@@ -177,6 +182,10 @@ class PurchaseFundForm extends Component
             'receiver_mode' => ['required', Rule::in(['supplier_direct', 'via_employee'])],
             // Employee receiver is required only when paying through an employee.
             'receiver_id'   => ['nullable', 'required_if:receiver_mode,via_employee', 'integer', 'exists:employees,id'],
+            // An advance always belongs to a supplier, so an order made without one gets it here.
+            'supplier_id'   => $this->purchaseOrder->supplier_id
+                ? ['nullable']
+                : ['required', 'integer', Rule::exists('suppliers', 'id')->where('status', 1)->where('is_blocked', 0)],
             'reference_no'  => ['nullable', 'string', 'max:100'],
             'remarks'       => ['nullable', 'string', 'max:500'],
         ];
@@ -189,6 +198,7 @@ class PurchaseFundForm extends Component
             'account_type.required'      => 'Please select the account type.',
             'payment_account_id.required' => 'Please select the source account.',
             'method.required'            => 'Please select a payment method.',
+            'supplier_id.required'       => 'Please select the supplier this money is for.',
             'receiver_id.required_if'    => 'Please select the employee receiving the advance.',
         ];
     }

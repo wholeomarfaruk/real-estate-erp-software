@@ -90,7 +90,7 @@ class PurchaseInvoicePaymentService
             'amount'                  => $amount,
             'payment_date'            => $payload['payment_date'] ?? null,
             'description'             => 'Payment for Purchase Invoice #' . $invoice->invoice_no
-                . ' — ' . $invoice->supplier->name,
+                . ($invoice->supplier ? ' — ' . $invoice->supplier->name : ''),
             'account_id'              => $paymentAccountId,
             'bank_account_id'         => null,
             'notes'                   => $payload['notes'] ?? null,

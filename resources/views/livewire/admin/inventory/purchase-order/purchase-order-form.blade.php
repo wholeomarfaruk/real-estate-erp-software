@@ -63,10 +63,10 @@
                 </div>
 
                 <div>
-                    <label for="supplier_id" class="text-sm font-medium text-gray-700">Supplier</label>
+                    <label for="supplier_id" class="text-sm font-medium text-gray-700">Supplier <span class="font-normal text-gray-500">(optional)</span></label>
                     <select id="supplier_id" wire:model="supplier_id" @disabled($isLocked)
                         class="mt-1 h-11 w-full rounded-lg border border-gray-300 px-3 text-sm text-gray-800 focus:border-indigo-500 focus:outline-none disabled:bg-gray-50 disabled:text-gray-500">
-                        <option value="">Select supplier</option>
+                        <option value="">No supplier yet</option>
                         @foreach ($suppliers as $supplier)
                             <option value="{{ $supplier->id }}">{{ $supplier->name }}</option>
                         @endforeach

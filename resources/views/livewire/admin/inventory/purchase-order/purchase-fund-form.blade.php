@@ -152,6 +152,22 @@
                     <div class="rounded-xl border border-gray-100 bg-gray-50 p-4">
                         <p class="mb-3 text-xs font-semibold uppercase tracking-wide text-gray-500">3. Paid To</p>
 
+                        {{-- Supplier — only when the order was made without one --}}
+                        @if (! $purchaseOrder->supplier_id)
+                            <div class="mb-3">
+                                <label for="supplier_id" class="text-sm font-medium text-gray-700">Supplier <span class="text-red-500">*</span></label>
+                                <select id="supplier_id" wire:model="supplier_id"
+                                    class="mt-1 h-11 w-full rounded-lg border border-gray-300 px-3 text-sm text-gray-800 focus:border-indigo-500 focus:outline-none">
+                                    <option value="">Select supplier</option>
+                                    @foreach ($suppliers as $supplier)
+                                        <option value="{{ $supplier->id }}">{{ $supplier->name }}</option>
+                                    @endforeach
+                                </select>
+                                <p class="mt-1 text-xs text-gray-500">This order has no supplier yet. The one you select is saved on the order.</p>
+                                <x-input-error for="supplier_id" class="mt-1" />
+                            </div>
+                        @endif
+
                         {{-- Direct supplier vs through an employee --}}
                         <div class="grid grid-cols-1 gap-3 sm:grid-cols-2">
                             <label wire:click="$set('receiver_mode', 'supplier_direct')"
