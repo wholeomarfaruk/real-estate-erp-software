@@ -63,6 +63,9 @@ class TransactionService
         ?int $actorId = null,
         ?string $notes = null,
     ): Transaction {
+        // Lock the original, so two people cannot reverse it at the same moment.
+        Transaction::query()->whereKey($original->id)->lockForUpdate()->first();
+
         if (! $this->canBeReversed($original)) {
             throw new \DomainException('This transaction has already been reversed and cannot be reversed again.');
         }

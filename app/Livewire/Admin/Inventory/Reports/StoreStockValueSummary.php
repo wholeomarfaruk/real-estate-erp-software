@@ -7,6 +7,7 @@ use App\Livewire\Admin\Inventory\Concerns\InteractsWithInventoryAccess;
 use App\Models\Project;
 use App\Models\StockBalance;
 use App\Models\Store;
+use App\Support\UnitTotals;
 use Illuminate\Contracts\View\View;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Facades\DB;
@@ -60,9 +61,26 @@ class StoreStockValueSummary extends Component
 
         $rows = (clone $query)->orderBy('store_name')->paginate($this->perPage);
 
+        // A store holds products in different units, so its quantity is listed per unit
+        // and an average rate only makes sense when there is a single unit.
+        $quantities = UnitTotals::byStore($rows->pluck('store_id')->all());
+        $rows->each(function ($row) use ($quantities): void {
+            $row->setAttribute('qty_text', $quantities[$row->store_id]['text'] ?? '0');
+            $row->setAttribute('single_unit', ($quantities[$row->store_id]['units'] ?? 0) <= 1);
+        });
+
+        $qtyByUnit = StockBalance::query()
+            ->join('products', 'products.id', '=', 'stock_balances.product_id')
+            ->whereIn('stock_balances.store_id', DB::query()->fromSub($query, 'store_summary')->select('store_id'))
+            ->groupBy('products.unit')
+            ->orderBy('products.unit')
+            ->selectRaw('products.unit AS unit_label, SUM(stock_balances.quantity) AS total_qty')
+            ->toBase()
+            ->get();
+
         $summary = DB::query()
             ->fromSub($query, 'store_summary')
-            ->selectRaw('COALESCE(SUM(quantity), 0) AS total_qty, COALESCE(SUM(total_value), 0) AS total_value, COUNT(*) AS total_rows')
+            ->selectRaw('COALESCE(SUM(total_value), 0) AS total_value, COUNT(*) AS total_rows')
             ->first();
 
         $storesQuery = Store::query()->active()->orderBy('name');
@@ -81,7 +99,11 @@ class StoreStockValueSummary extends Component
                 ['value' => StoreType::OFFICE->value, 'label' => StoreType::OFFICE->label()],
                 ['value' => StoreType::PROJECT->value, 'label' => StoreType::PROJECT->label()],
             ],
-            'totalQty' => (float) ($summary->total_qty ?? 0),
+            'totalQty' => UnitTotals::format(
+                $qtyByUnit,
+                fn ($row): float => (float) $row->total_qty,
+                fn ($row): ?string => $row->unit_label
+            ),
             'totalValue' => (float) ($summary->total_value ?? 0),
             'totalRows' => (int) ($summary->total_rows ?? 0),
         ])->layout('layouts.admin.admin');

@@ -109,7 +109,7 @@ class TransactionList extends Component
      */
     public function reverse(): void
     {
-        $this->authorizePermission('accounts.transaction.view');
+        $this->authorizePermission('accounts.payment.edit');
 
         $transaction = $this->viewingId
             ? Transaction::with('lines')->find($this->viewingId)
@@ -123,6 +123,10 @@ class TransactionList extends Component
         try {
             $reversal = \Illuminate\Support\Facades\DB::transaction(function () use ($transaction) {
                 $service = app(TransactionService::class);
+
+                if ($transaction->advanceAdjustmentsGiven()->exists()) {
+                    throw new \DomainException('This advance is already used on an invoice. Reverse that invoice payment first.');
+                }
 
                 $reversal = $service->reverse($transaction, (int) auth()->id());
 
@@ -156,12 +160,34 @@ class TransactionList extends Component
      * Undo the source-module side effects a payment transaction applied, so a
      * reversal cancels the payment fully (not just in the ledger).
      *
-     * Currently handles property payment schedules: the original posting bumped
-     * the schedule's paid_amount, so reversing must subtract it back and re-sync
-     * the sale's payment status. Other reference types are left untouched.
+     * Handles property payment schedules (the original posting bumped the
+     * schedule's paid_amount, so reversing must subtract it back and re-sync the
+     * sale's payment status), purchase invoice payments, payroll payments,
+     * employee advances and their recovery from salary.
+     * Other reference types are left untouched.
      */
     protected function rollBackSourceEffects(Transaction $transaction): void
     {
+        if ($transaction->type === TransactionType::SUPPLIER_PAYMENT
+            && in_array($transaction->reference_type, \App\Models\PurchaseInvoice::LEDGER_REFERENCE_TYPES, true)) {
+            $this->rollBackInvoicePayment($transaction);
+
+            return;
+        }
+
+        if ($transaction->reference_type === \App\Models\PayrollPayment::class) {
+            $this->rollBackPayrollPayment($transaction);
+
+            return;
+        }
+
+        if ($transaction->reference_type === \App\Models\Employee::class) {
+            $this->rollBackEmployeeAdvance($transaction);
+            $this->rollBackAdvanceRecovery($transaction);
+
+            return;
+        }
+
         $isPaymentSchedule = $transaction->reference_type === \App\Models\PaymentSchedule::class
             || $transaction->reference_type === 'payment_schedule';
 
@@ -195,6 +221,125 @@ class TransactionList extends Component
         if ($schedule->propertySale) {
             app(\App\Services\Property\PaymentAllocationService::class)
                 ->syncSalePaymentStatus($schedule->propertySale);
+        }
+    }
+
+    /** The invoice becomes due again; an advance used for it becomes available again. */
+    protected function rollBackInvoicePayment(Transaction $transaction): void
+    {
+        $invoice = \App\Models\PurchaseInvoice::query()->lockForUpdate()->find($transaction->reference_id);
+
+        if (! $invoice) {
+            return;
+        }
+
+        $fromAdvance = (float) $transaction->advanceAdjustmentsReceived()->sum('amount');
+
+        if ($fromAdvance > 0) {
+            $transaction->advanceAdjustmentsReceived()->delete();
+            $invoice->update([
+                'advance_adjusted_amount' => round(max(0, (float) $invoice->advance_adjusted_amount - $fromAdvance), 3),
+            ]);
+        }
+
+        app(\App\Services\Inventory\PurchaseInvoiceService::class)->syncPaymentStatus($invoice);
+    }
+
+    /** The salary becomes unpaid again. */
+    protected function rollBackPayrollPayment(Transaction $transaction): void
+    {
+        $payment = \App\Models\PayrollPayment::query()
+            ->where('transaction_id', $transaction->id)
+            ->find($transaction->reference_id);
+
+        if (! $payment) {
+            return;
+        }
+
+        // The finished request must not keep counting as a committed payment.
+        $payment->bankingRequest()->update([
+            'status'           => 'rejected',
+            'rejection_reason' => 'Payment reversed (TXN-' . $transaction->id . ')',
+            'rejected_by'      => auth()->id(),
+            'rejected_at'      => now(),
+        ]);
+        $payment->transaction_id = null;
+        $payment->save();
+
+        app(\App\Services\Hrm\PayrollService::class)->recalculatePayrollPaymentStatus((int) $payment->payroll_id);
+    }
+
+    /** The advance money is back, so nothing may be recovered from salary any more. */
+    protected function rollBackEmployeeAdvance(Transaction $transaction): void
+    {
+        $advance = \App\Models\EmployeeAdvance::query()
+            ->where('transaction_id', $transaction->id)
+            ->lockForUpdate()
+            ->first();
+
+        if (! $advance) {
+            return;
+        }
+
+        if ((float) $advance->adjusted_amount > 0) {
+            throw new \DomainException('Part of this advance is already recovered from salary. Reverse that recovery first.');
+        }
+
+        $recoveryWaiting = \App\Models\BankingPaymentRequest::query()
+            ->where('sourceable_type', \App\Models\Employee::class)
+            ->where('sourceable_id', $advance->employee_id)
+            ->whereIn('status', ['pending', 'approved'])
+            ->get(['external_data'])
+            ->contains(fn ($request): bool => (int) ($request->external_data['advance_id'] ?? 0) === (int) $advance->id);
+
+        if ($recoveryWaiting) {
+            throw new \DomainException('A salary recovery of this advance is waiting in Banking. Reject that request first.');
+        }
+
+        $advance->cancel();
+    }
+
+    /** The recovered amount goes back on the advance, and that part of the salary is unpaid again. */
+    protected function rollBackAdvanceRecovery(Transaction $transaction): void
+    {
+        $request = \App\Models\BankingPaymentRequest::query()
+            ->where('transaction_id', $transaction->id)
+            ->where('sourceable_type', \App\Models\Employee::class)
+            ->first();
+        $advanceId = (int) ($request?->external_data['advance_id'] ?? 0);
+
+        if ($advanceId <= 0) {
+            return;
+        }
+
+        $advance = \App\Models\EmployeeAdvance::query()->lockForUpdate()->findOrFail($advanceId);
+        $amount  = round((float) $request->debit_amount, 2);
+        $payment = \App\Models\PayrollPayment::query()->find((int) ($request->external_data['payroll_payment_id'] ?? 0));
+
+        if ($payment) {
+            $advance->adjustments()
+                ->where('payroll_id', $payment->payroll_id)
+                ->where('amount', $amount)
+                ->first()
+                ?->delete();
+        }
+
+        $advance->adjusted_amount = round(max(0, (float) $advance->adjusted_amount - $amount), 2);
+        $advance->recalculateStatus();
+        $advance->save();
+
+        $request->update([
+            'status'           => 'rejected',
+            'rejection_reason' => 'Recovery reversed (TXN-' . $transaction->id . ')',
+            'rejected_by'      => auth()->id(),
+            'rejected_at'      => now(),
+        ]);
+
+        if ($payment) {
+            $payment->transaction_id = null;
+            $payment->save();
+
+            app(\App\Services\Hrm\PayrollService::class)->recalculatePayrollPaymentStatus((int) $payment->payroll_id);
         }
     }
 

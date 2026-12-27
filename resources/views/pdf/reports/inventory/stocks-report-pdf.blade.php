@@ -90,7 +90,7 @@
             <tfoot>
                 <tr>
                     <td class="t-left" colspan="5">Total ({{ $report['summary']['total_rows'] }} products)</td>
-                    <td class="t-right num">{{ rtrim(rtrim(number_format((float) $report['summary']['total_quantity'], 2), '0'), '.') }}</td>
+                    <td class="t-right">{{ $report['summary']['total_quantity'] }}</td>
                     <td></td>
                     <td class="t-right num">{{ number_format((float) $report['summary']['total_value'], 2) }}</td>
                 </tr>

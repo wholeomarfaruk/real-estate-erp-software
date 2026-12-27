@@ -125,10 +125,7 @@ class ProjectExpenseForm extends Component
 
         $expenseAccounts = $this->getAllEnabledChildrenForFeature(FeatureType::PROJECT_EXPENSE->value);
 
-        $paymentAccounts = Account::where('type', 'cash')
-            ->orWhere('type', 'bank')
-            ->orWhere('type', 'mfs')
-            ->orWhere('type', 'wallet')
+        $paymentAccounts = Account::whereIn('type', ['cash', 'bank', 'mfs', 'wallet'])
             ->where('is_active', true)
             ->orderBy('name')
             ->get(['id', 'name', 'type']);

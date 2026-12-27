@@ -11,6 +11,8 @@ class PurchaseInvoicePdfController extends Controller
 {
     public function download(PurchaseInvoice $purchaseInvoice): Response
     {
+        abort_unless(auth()->user()?->canAny(['inventory.purchase_invoice.view', 'supplier.view']), 403);
+
         $purchaseInvoice->load([
             'supplier',
             'purchaseOrder:id,po_no',

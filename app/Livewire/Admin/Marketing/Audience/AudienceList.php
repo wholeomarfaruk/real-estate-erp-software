@@ -216,6 +216,7 @@ class AudienceList extends Component
 
     public function refresh(int $id): void
     {
+        abort_unless(auth()->user()?->can('marketing.audience.view'), 403);
         $audience = MarketingAudience::findOrFail($id);
         $audience->syncMemberCount();
         $this->dispatch('toast', ['type' => 'success', 'message' => "Count refreshed: {$audience->member_count}"]);

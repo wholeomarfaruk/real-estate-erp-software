@@ -23,6 +23,11 @@ return new class extends Migration
 
         foreach ($copyFromProduct as $new => $source) {
             Permission::findOrCreate($new, 'web');
+            // On a new database the seeder has not created the source permission yet.
+            if (! Permission::query()->where('name', $source)->where('guard_name', 'web')->exists()) {
+                continue;
+            }
+
             foreach (Role::permission($source)->get() as $role) {
                 $role->givePermissionTo($new);
             }

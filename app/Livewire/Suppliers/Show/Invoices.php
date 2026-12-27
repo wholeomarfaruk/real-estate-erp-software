@@ -2,6 +2,7 @@
 
 namespace App\Livewire\Suppliers\Show;
 
+use App\Livewire\Admin\Supplier\Concerns\InteractsWithSupplierAccess;
 use App\Enums\Accounts\EntryMethod;
 use App\Enums\Accounts\TransactionType;
 use App\Models\Account;
@@ -15,14 +16,17 @@ use App\Livewire\Traits\WithMediaPicker;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Validation\Rule;
 use Livewire\Attributes\Computed;
+use Livewire\Attributes\Locked;
 use Livewire\Component;
 use Livewire\WithPagination;
 
 class Invoices extends Component
 {
+    use InteractsWithSupplierAccess;
     use WithPagination;
     use WithMediaPicker;
 
+    #[Locked]
     public Supplier $supplier;
 
     // Modal state
@@ -51,6 +55,7 @@ class Invoices extends Component
 
     public function mount(Supplier $supplier): void
     {
+        $this->authorizeSupplierView();
         $this->supplier = $supplier;
     }
 
@@ -68,7 +73,7 @@ class Invoices extends Component
     public function activeInvoice(): ?PurchaseInvoice
     {
         return $this->payInvoiceId
-            ? PurchaseInvoice::with([
+            ? $this->supplier->purchaseInvoices()->with([
                 'purchaseOrder:id,po_no',
                 'creator:id,name',
                 'approver:id,name',
@@ -120,7 +125,8 @@ class Invoices extends Component
         // Completed payments = posted supplier_payment transactions for this invoice
         // (covers both completed banking payments and advance applications).
         $transactions = Transaction::query()
-            ->where('reference_type', 'purchase_invoice')
+            ->whereIn('reference_type', PurchaseInvoice::LEDGER_REFERENCE_TYPES)
+            ->whereNull('adjusted_at')
             ->where('reference_id', $invoiceId)
             ->where('type', TransactionType::SUPPLIER_PAYMENT->value)
             ->with(['lines:id,transaction_id,debit,credit,account_id', 'lines.account:id,name,code', 'creator:id,name'])
@@ -263,7 +269,7 @@ class Invoices extends Component
 
     public function openPay(int $id): void
     {
-        $inv = PurchaseInvoice::find($id);
+        $inv = $this->supplier->purchaseInvoices()->find($id);
 
         if (! $inv) {
             return;
@@ -299,18 +305,20 @@ class Invoices extends Component
 
     public function fillFull(): void
     {
-        $inv = PurchaseInvoice::find($this->payInvoiceId);
+        $inv = $this->supplier->purchaseInvoices()->find($this->payInvoiceId);
         $this->payAmount = (string) ((float) ($inv?->due_amount ?? 0));
     }
 
     public function fillHalf(): void
     {
-        $inv = PurchaseInvoice::find($this->payInvoiceId);
+        $inv = $this->supplier->purchaseInvoices()->find($this->payInvoiceId);
         $this->payAmount = (string) round((float) ($inv?->due_amount ?? 0) / 2, 2);
     }
 
     public function recordPayment(): void
     {
+        $this->authorizePermission('accounts.payment.create');
+
         $this->validate([
             'payAmount'       => 'required|numeric|min:0.01',
             'payDate'         => 'required|date',
@@ -329,7 +337,7 @@ class Invoices extends Component
             'payAccountId.required'   => 'Select the source account.',
         ]);
 
-        $invoice = PurchaseInvoice::find($this->payInvoiceId);
+        $invoice = $this->supplier->purchaseInvoices()->find($this->payInvoiceId);
 
         if (! $invoice) {
             $this->addError('payAmount', 'Invoice not found.');
@@ -370,12 +378,14 @@ class Invoices extends Component
      */
     public function applyAdvancePayment(): void
     {
+        $this->authorizePermission('accounts.payment.create');
+
         if (! $this->payFundId) {
             $this->addError('payFundId', 'Select an advance to apply.');
             return;
         }
 
-        $invoice = PurchaseInvoice::find($this->payInvoiceId);
+        $invoice = $this->supplier->purchaseInvoices()->find($this->payInvoiceId);
 
         if (! $invoice) {
             $this->addError('payFundId', 'Invoice not found.');

@@ -18,11 +18,13 @@
             <h1 style="font-size:24px; font-weight:600; margin:0;">Lead Sources</h1>
             <p style="margin-top:4px; font-size:13px; color:var(--ink-2);">Manage where your leads come from.</p>
         </div>
+        @can('crm.lead_source.create')
         <button @click="$wire.openCreate()"
             style="background:var(--ink-1); color:var(--paper); border:none; padding:8px 16px; border-radius:7px; font:600 12px 'Inter',sans-serif; cursor:pointer; display:inline-flex; align-items:center; gap:6px;">
             <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M12 4.5v15m7.5-7.5h-15"/></svg>
             New Source
         </button>
+        @endcan
     </div>
 
     <div style="padding:20px 24px 80px;">
@@ -59,22 +61,28 @@
                         </td>
                         <td style="padding:12px 16px; text-align:right;">
                             <div style="display:flex; justify-content:flex-end; gap:6px;">
+                                @can('crm.lead_source.edit')
                                 <button wire:click="openEdit({{ $src->id }})"
                                     style="padding:5px 10px; border:1px solid var(--rule); border-radius:6px; font:12px 'Inter',sans-serif; color:var(--ink-2); background:var(--canvas); cursor:pointer;">
                                     Edit
                                 </button>
+                                @endcan
+                                @can('crm.lead_source.delete')
                                 <button x-data="livewireConfirm"
                                     @click="confirmAction({ id:{{ $src->id }}, method:'delete', title:'Delete source?', text:'All associated leads will lose this source.' })"
                                     style="padding:5px 10px; border:1px solid #FCA5A5; border-radius:6px; font:12px 'Inter',sans-serif; color:#991B1B; background:#FEF2F2; cursor:pointer;">
                                     Del
                                 </button>
+                                @endcan
                             </div>
                         </td>
                     </tr>
                     @empty
                     <tr>
                         <td colspan="5" style="padding:48px; text-align:center; color:var(--ink-3); font-size:14px;">
-                            No lead sources yet. <button @click="$wire.openCreate()" style="background:none; border:none; color:var(--accent); cursor:pointer; text-decoration:underline;">Add your first source.</button>
+                            No lead sources yet. @can('crm.lead_source.create')
+ <button @click="$wire.openCreate()" style="background:none; border:none; color:var(--accent); cursor:pointer; text-decoration:underline;">Add your first source.</button>
+ @endcan
                         </td>
                     </tr>
                     @endforelse

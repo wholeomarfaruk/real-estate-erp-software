@@ -9,6 +9,7 @@ use App\Models\Lead;
 use App\Models\LeadActivity;
 use App\Models\LeadFollowup;
 use App\Models\User;
+use Illuminate\Support\Arr;
 use Illuminate\Support\Facades\DB;
 use Livewire\Component;
 
@@ -62,6 +63,7 @@ class LeadShow extends Component
 
     public function logActivity(): void
     {
+        abort_unless(auth()->user()?->can('crm.lead.edit'), 403);
         $this->validate([
             'activityDesc' => 'required|string|min:3',
             'activityType' => 'required',
@@ -84,6 +86,7 @@ class LeadShow extends Component
 
     public function openFollowupCreate(): void
     {
+        abort_unless(auth()->user()?->can('crm.lead.edit'), 403);
         $this->editingFollowupId = null;
         $this->fuType        = 'call';
         $this->fuScheduledAt = now()->addDay()->format('Y-m-d\TH:i');
@@ -96,7 +99,8 @@ class LeadShow extends Component
 
     public function openFollowupEdit(int $id): void
     {
-        $fu = LeadFollowup::findOrFail($id);
+        abort_unless(auth()->user()?->can('crm.lead.edit'), 403);
+        $fu = $this->lead->followups()->findOrFail($id);
         $this->editingFollowupId = $fu->id;
         $this->fuType        = $fu->type;
         $this->fuScheduledAt = $fu->scheduled_at->format('Y-m-d\TH:i');
@@ -109,6 +113,7 @@ class LeadShow extends Component
 
     public function saveFollowup(): void
     {
+        abort_unless(auth()->user()?->can('crm.lead.edit'), 403);
         $this->validate([
             'fuScheduledAt' => 'required|date',
             'fuType'        => 'required',
@@ -127,7 +132,7 @@ class LeadShow extends Component
         ];
 
         if ($this->editingFollowupId) {
-            LeadFollowup::findOrFail($this->editingFollowupId)->update($data);
+            $this->lead->followups()->findOrFail($this->editingFollowupId)->update(Arr::except($data, 'created_by'));
             $this->dispatch('toast', ['type' => 'success', 'message' => 'Follow-up updated.']);
         } else {
             LeadFollowup::create($data);
@@ -146,7 +151,8 @@ class LeadShow extends Component
 
     public function deleteFollowup(int $id): void
     {
-        LeadFollowup::findOrFail($id)->delete();
+        abort_unless(auth()->user()?->can('crm.lead.edit'), 403);
+        $this->lead->followups()->findOrFail($id)->delete();
         $this->lead->refresh();
         $this->dispatch('toast', ['type' => 'success', 'message' => 'Follow-up deleted.']);
     }
@@ -155,6 +161,7 @@ class LeadShow extends Component
 
     public function openTaskCreate(): void
     {
+        abort_unless(auth()->user()?->can('crm.task.create'), 403);
         $this->editingTaskId = null;
         $this->tTitle       = '';
         $this->tType        = 'other';
@@ -168,7 +175,8 @@ class LeadShow extends Component
 
     public function openTaskEdit(int $id): void
     {
-        $task = CrmTask::findOrFail($id);
+        abort_unless(auth()->user()?->can('crm.task.edit'), 403);
+        $task = $this->lead->tasks()->findOrFail($id);
         $this->editingTaskId = $task->id;
         $this->tTitle       = $task->title;
         $this->tType        = $task->type;
@@ -182,6 +190,7 @@ class LeadShow extends Component
 
     public function saveTask(): void
     {
+        abort_unless(auth()->user()?->can($this->editingTaskId ? 'crm.task.edit' : 'crm.task.create'), 403);
         $this->validate(['tTitle' => 'required|string|max:255']);
 
         $data = [
@@ -199,7 +208,7 @@ class LeadShow extends Component
         ];
 
         if ($this->editingTaskId) {
-            CrmTask::findOrFail($this->editingTaskId)->update($data);
+            $this->lead->tasks()->findOrFail($this->editingTaskId)->update(Arr::except($data, 'created_by'));
             $this->dispatch('toast', ['type' => 'success', 'message' => 'Task updated.']);
         } else {
             CrmTask::create($data);
@@ -212,14 +221,16 @@ class LeadShow extends Component
 
     public function markDoneTask(int $id): void
     {
-        CrmTask::findOrFail($id)->update(['status' => 'done', 'completed_at' => now()]);
+        abort_unless(auth()->user()?->can('crm.task.edit'), 403);
+        $this->lead->tasks()->findOrFail($id)->update(['status' => 'done', 'completed_at' => now()]);
         $this->lead->refresh();
         $this->dispatch('toast', ['type' => 'success', 'message' => 'Task marked as done.']);
     }
 
     public function deleteTask(int $id): void
     {
-        CrmTask::findOrFail($id)->delete();
+        abort_unless(auth()->user()?->can('crm.task.delete'), 403);
+        $this->lead->tasks()->findOrFail($id)->delete();
         $this->lead->refresh();
         $this->dispatch('toast', ['type' => 'success', 'message' => 'Task deleted.']);
     }
@@ -228,6 +239,7 @@ class LeadShow extends Component
 
     public function attachSelectedFiles(): void
     {
+        abort_unless(auth()->user()?->can('crm.lead.edit'), 403);
         $existing = $this->lead->fileables()->pluck('file_id')->toArray();
 
         foreach ($this->leadFiles as $fileId) {
@@ -243,6 +255,7 @@ class LeadShow extends Component
 
     public function detachFile(int $fileableId): void
     {
+        abort_unless(auth()->user()?->can('crm.lead.edit'), 403);
         $this->lead->fileables()->where('id', $fileableId)->delete();
         $this->lead->refresh();
         $this->leadFiles = $this->lead->fileables()->pluck('file_id')->toArray();

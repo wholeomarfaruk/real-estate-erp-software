@@ -7,6 +7,7 @@ use App\Livewire\Admin\Supplier\Concerns\InteractsWithSupplierForm;
 use App\Livewire\Forms\SupplierForm;
 use App\Livewire\Traits\WithMediaPicker;
 use App\Models\Supplier;
+use Livewire\Attributes\Locked;
 use Livewire\Attributes\On;
 use Livewire\Component;
 
@@ -16,6 +17,7 @@ class Details extends Component
     use InteractsWithSupplierForm;
     use WithMediaPicker;
 
+    #[Locked]
     public Supplier $supplier;
 
     public SupplierForm $form;
@@ -25,6 +27,7 @@ class Details extends Component
 
     public function mount(Supplier $supplier): void
     {
+        $this->authorizeSupplierView();
         $this->supplier = $supplier;
         $this->refreshNextCode();
     }

@@ -371,16 +371,7 @@ class PurchaseInvoiceService
         // invoice approval. Approval credits accounts_payable_account_id; actual
         // payments credit a bank/cash account. Summing from lines (not the header
         // summary) keeps this correct under double-entry.
-        $paid = (float) \App\Models\TransactionLine::query()
-            ->whereHas('transaction', function ($q) use ($locked): void {
-                $q->where('reference_type', 'purchase_invoice')
-                    ->where('reference_id', $locked->id);
-            })
-            ->where('credit', '>', 0)
-            ->where('account_id', '!=', $locked->accounts_payable_account_id)
-            ->sum('credit');
-
-        $locked->paid_amount = round($paid, 3);
+        $locked->paid_amount = $this->paidFromLedger($locked);
         $locked->recalculatePaymentStatus();
         $locked->save();
     }
@@ -388,6 +379,21 @@ class PurchaseInvoiceService
     // -------------------------------------------------------------------------
     // Private helpers
     // -------------------------------------------------------------------------
+
+    /** Payments posted for the invoice. A reversed payment and its reversal entry do not count. */
+    public function paidFromLedger(PurchaseInvoice $invoice): float
+    {
+        return round((float) \App\Models\TransactionLine::query()
+            ->whereHas('transaction', function ($q) use ($invoice): void {
+                $q->whereIn('reference_type', PurchaseInvoice::LEDGER_REFERENCE_TYPES)
+                    ->where('reference_id', $invoice->id)
+                    ->whereNull('adjusted_at')
+                    ->where('type', '!=', TransactionType::REVERSE->value);
+            })
+            ->where('credit', '>', 0)
+            ->where('account_id', '!=', (int) $invoice->accounts_payable_account_id)
+            ->sum('credit'), 3);
+    }
 
     /** @param array<int, array{fund_id:int, amount:float}> $lines */
     private function resolveAdvanceAdjustments(array $lines): array

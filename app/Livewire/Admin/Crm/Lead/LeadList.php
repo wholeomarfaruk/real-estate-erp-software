@@ -243,6 +243,7 @@ class LeadList extends Component
 
     public function openAudienceModal(int $leadId): void
     {
+        abort_unless(auth()->user()?->can('marketing.audience.edit'), 403);
         $lead = Lead::findOrFail($leadId);
         $this->audienceLeadId      = $leadId;
         $this->audienceLeadName    = $lead->name;
@@ -260,6 +261,7 @@ class LeadList extends Component
 
     public function addToAudiences(): void
     {
+        abort_unless(auth()->user()?->can('marketing.audience.edit'), 403);
         if (! $this->audienceLeadId || empty($this->selectedAudienceIds)) {
             $this->dispatch('toast', ['type' => 'warning', 'message' => 'Select at least one audience.']);
             return;

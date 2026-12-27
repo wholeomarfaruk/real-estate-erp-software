@@ -62,7 +62,7 @@
             </div>
             <div class="bg-white rounded-xl shadow-sm border border-slate-200 p-6">
                 <p class="text-sm font-medium text-slate-600">Total Quantity</p>
-                <p class="text-3xl font-bold text-slate-900 mt-2">{{ rtrim(rtrim(number_format((float)$report['summary']['total_quantity'], 2), '0'), '.') }}</p>
+                <p class="text-lg font-bold text-slate-900 mt-2 break-words">{{ $report['summary']['total_quantity'] }}</p>
             </div>
             <div class="bg-white rounded-xl shadow-sm border border-slate-200 p-6">
                 <p class="text-sm font-medium text-slate-600">Total Value</p>
@@ -112,7 +112,7 @@
                                 {{-- cols 1-5 --}}
                                 <td class="px-3 py-2.5 text-left" colspan="5">Total ({{ $report['summary']['total_rows'] }} products)</td>
                                 {{-- col 6: Total Stock --}}
-                                <td class="px-3 py-2.5 text-right">{{ rtrim(rtrim(number_format((float)$report['summary']['total_quantity'], 2), '0'), '.') }}</td>
+                                <td class="px-3 py-2.5 text-right">{{ $report['summary']['total_quantity'] }}</td>
                                 {{-- col 7: Avg Unit Price --}}
                                 <td class="px-3 py-2.5"></td>
                                 {{-- col 8: Total Value --}}

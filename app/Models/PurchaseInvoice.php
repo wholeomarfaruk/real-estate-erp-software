@@ -10,6 +10,9 @@ use Illuminate\Database\Eloquent\Relations\MorphMany;
 
 class PurchaseInvoice extends Model
 {
+    /** Ledger entries of an invoice were saved under both names. */
+    public const LEDGER_REFERENCE_TYPES = ['purchase_invoice', self::class];
+
     protected $fillable = [
         'supplier_id',
         'purchase_order_id',

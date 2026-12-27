@@ -3,6 +3,7 @@
 namespace App\Livewire\Admin\Crm\LeadSource;
 
 use App\Models\LeadSource;
+use Illuminate\Support\Arr;
 use Livewire\Component;
 use Livewire\WithPagination;
 
@@ -23,6 +24,7 @@ class LeadSourceList extends Component
 
     public function openCreate(): void
     {
+        abort_unless(auth()->user()?->can('crm.lead_source.create'), 403);
         $this->editingId  = null;
         $this->fName      = '';
         $this->fColor     = '#6B7280';
@@ -32,6 +34,7 @@ class LeadSourceList extends Component
 
     public function openEdit(int $id): void
     {
+        abort_unless(auth()->user()?->can('crm.lead_source.edit'), 403);
         $src = LeadSource::findOrFail($id);
         $this->editingId  = $src->id;
         $this->fName      = $src->name;
@@ -42,6 +45,7 @@ class LeadSourceList extends Component
 
     public function save(): void
     {
+        abort_unless(auth()->user()?->can($this->editingId ? 'crm.lead_source.edit' : 'crm.lead_source.create'), 403);
         $this->validate(['fName' => 'required|string|max:100']);
 
         $data = [
@@ -52,7 +56,7 @@ class LeadSourceList extends Component
         ];
 
         if ($this->editingId) {
-            LeadSource::findOrFail($this->editingId)->update($data);
+            LeadSource::findOrFail($this->editingId)->update(Arr::except($data, 'created_by'));
             $this->dispatch('toast', ['type' => 'success', 'message' => 'Lead source updated.']);
         } else {
             LeadSource::create($data);
@@ -66,6 +70,7 @@ class LeadSourceList extends Component
 
     public function delete(int $id): void
     {
+        abort_unless(auth()->user()?->can('crm.lead_source.delete'), 403);
         LeadSource::findOrFail($id)->delete();
         $this->dispatch('toast', ['type' => 'success', 'message' => 'Lead source deleted.']);
         $this->resetPage();

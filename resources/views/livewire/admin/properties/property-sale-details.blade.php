@@ -848,6 +848,7 @@
                         <label style="display:block; font:600 10px 'Inter', sans-serif; letter-spacing:.08em; text-transform:uppercase; color:var(--ink-3); margin-bottom:5px;">Paid Amount</label>
                         <input wire:model="sPaidAmount" type="number" min="0" step="0.01" placeholder="0.00"
                             style="width:100%; appearance:none; outline:none; border:1px solid var(--rule); background:var(--paper); color:var(--ink-1); padding:9px 12px; border-radius:7px; font-family:'IBM Plex Mono', monospace; font-size:13px;" />
+                        @error('sPaidAmount') <p style="margin-top:4px; font-size:11px; color:var(--rj-fg);">{{ $message }}</p> @enderror
                     </div>
                 </div>
                 <div style="margin-top:10px; padding:10px 14px; background:var(--paper); border:1px solid var(--rule); border-radius:7px; font:11.5px 'Inter', sans-serif; color:var(--ink-3);">

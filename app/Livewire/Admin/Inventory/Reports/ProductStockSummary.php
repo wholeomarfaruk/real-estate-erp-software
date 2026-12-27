@@ -6,6 +6,7 @@ use App\Enums\Inventory\StoreType;
 use App\Livewire\Admin\Inventory\Concerns\InteractsWithInventoryAccess;
 use App\Models\Product;
 use App\Models\StockBalance;
+use App\Support\UnitTotals;
 use Illuminate\Contracts\View\View;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Facades\DB;
@@ -60,8 +61,15 @@ class ProductStockSummary extends Component
 
         $summary = DB::query()
             ->fromSub($query, 'product_summary')
-            ->selectRaw('COALESCE(SUM(quantity), 0) AS total_qty, COALESCE(SUM(total_value), 0) AS total_value, COUNT(*) AS total_rows')
+            ->selectRaw('COALESCE(SUM(total_value), 0) AS total_value, COUNT(*) AS total_rows')
             ->first();
+
+        $qtyByUnit = DB::query()
+            ->fromSub($query, 'product_summary')
+            ->groupBy('product_unit')
+            ->orderBy('product_unit')
+            ->selectRaw('product_unit, SUM(quantity) AS total_qty')
+            ->get();
 
         return view('livewire.admin.inventory.reports.product-stock-summary', [
             'pageTitle' => 'Product Stock Summary',
@@ -72,7 +80,11 @@ class ProductStockSummary extends Component
                 ['value' => StoreType::OFFICE->value, 'label' => StoreType::OFFICE->label()],
                 ['value' => StoreType::PROJECT->value, 'label' => StoreType::PROJECT->label()],
             ],
-            'totalQty' => (float) ($summary->total_qty ?? 0),
+            'totalQty' => UnitTotals::format(
+                $qtyByUnit,
+                fn ($row): float => (float) $row->total_qty,
+                fn ($row): ?string => $row->product_unit
+            ),
             'totalValue' => (float) ($summary->total_value ?? 0),
             'totalRows' => (int) ($summary->total_rows ?? 0),
         ])->layout('layouts.admin.admin');

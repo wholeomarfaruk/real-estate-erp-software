@@ -13,6 +13,7 @@ use App\Models\StockReceive;
 use App\Models\Store;
 use App\Models\TransferItem;
 use App\Models\TransferTransaction;
+use App\Support\UnitTotals;
 use Illuminate\Contracts\View\View;
 use Illuminate\Database\Eloquent\Builder;
 use Livewire\Component;
@@ -85,8 +86,16 @@ class InventoryDashboard extends Component
         }
 
         $totals = (clone $balanceQuery)->selectRaw(
-            'COALESCE(SUM(quantity), 0) AS total_qty, COALESCE(SUM(total_value), 0) AS total_value'
+            'COALESCE(SUM(total_value), 0) AS total_value'
         )->first();
+
+        $stockByUnit = (clone $balanceQuery)
+            ->join('products', 'products.id', '=', 'stock_balances.product_id')
+            ->groupBy('products.unit')
+            ->orderBy('products.unit')
+            ->selectRaw('products.unit AS unit_label, SUM(stock_balances.quantity) AS total_qty')
+            ->toBase()
+            ->get();
 
         $lowStockCount = (clone $balanceQuery)
             ->where('quantity', '>', 0)
@@ -104,7 +113,11 @@ class InventoryDashboard extends Component
             'totalStores' => (clone $storesQuery)->count(),
             'totalOfficeStores' => (clone $storesQuery)->where('type', StoreType::OFFICE->value)->count(),
             'totalProjectStores' => (clone $storesQuery)->where('type', StoreType::PROJECT->value)->count(),
-            'totalStockQty' => (float) ($totals->total_qty ?? 0),
+            'totalStockQty' => UnitTotals::format(
+                $stockByUnit,
+                fn ($row): float => (float) $row->total_qty,
+                fn ($row): ?string => $row->unit_label
+            ),
             'totalStockValue' => (float) ($totals->total_value ?? 0),
             'inTransitValue' => (float) TransferItem::query()
                 ->whereHas('transferTransaction', fn (Builder $query): Builder => $query->inTransit()
@@ -211,6 +224,8 @@ class InventoryDashboard extends Component
             ->where('movement_type', StockMovementType::CONSUMPTION->value)
             ->when($storeIds !== null, fn (Builder $query): Builder => $query->whereIn('store_id', $storeIds))
             ->groupBy('product_id')
+            // Ranked by value: quantities in different units cannot be compared.
+            ->orderByDesc('consumed_value')
             ->orderByDesc('consumed_qty')
             ->limit($this->topConsumedLimit)
             ->get();
@@ -221,11 +236,10 @@ class InventoryDashboard extends Component
      */
     private function officeStoreSummaries(?array $storeIds)
     {
-        return StockBalance::query()
+        $summaries = StockBalance::query()
             ->join('stores', 'stores.id', '=', 'stock_balances.store_id')
             ->selectRaw(
                 'stores.id AS store_id, stores.name AS store_name, stores.code AS store_code,
-                 COALESCE(SUM(stock_balances.quantity), 0) AS total_qty,
                  COALESCE(SUM(stock_balances.total_value), 0) AS total_value'
             )
             ->where('stores.type', StoreType::OFFICE->value)
@@ -234,6 +248,8 @@ class InventoryDashboard extends Component
             ->orderByDesc('total_value')
             ->limit($this->summaryLimit)
             ->get();
+
+        return $this->withQuantityPerUnit($summaries);
     }
 
     /**
@@ -241,12 +257,11 @@ class InventoryDashboard extends Component
      */
     private function projectStoreSummaries(?array $storeIds)
     {
-        return StockBalance::query()
+        $summaries = StockBalance::query()
             ->join('stores', 'stores.id', '=', 'stock_balances.store_id')
             ->leftJoin('projects', 'projects.id', '=', 'stores.project_id')
             ->selectRaw(
                 'stores.id AS store_id, stores.name AS store_name, stores.code AS store_code, projects.name AS project_name,
-                 COALESCE(SUM(stock_balances.quantity), 0) AS total_qty,
                  COALESCE(SUM(stock_balances.total_value), 0) AS total_value'
             )
             ->where('stores.type', StoreType::PROJECT->value)
@@ -255,5 +270,15 @@ class InventoryDashboard extends Component
             ->orderByDesc('total_value')
             ->limit($this->summaryLimit)
             ->get();
+
+        return $this->withQuantityPerUnit($summaries);
+    }
+
+    /** Adds `qty_text` ("10 bag, 2.5 kg") to each store row. */
+    private function withQuantityPerUnit($summaries)
+    {
+        $quantities = UnitTotals::byStore($summaries->pluck('store_id')->all());
+
+        return $summaries->each(fn ($row) => $row->setAttribute('qty_text', $quantities[$row->store_id]['text'] ?? '0'));
     }
 }

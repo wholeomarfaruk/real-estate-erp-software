@@ -10,6 +10,7 @@ use App\Models\Project;
 use App\Models\StockMovement;
 use App\Models\Store;
 use App\Models\Supplier;
+use App\Support\UnitTotals;
 use Illuminate\Contracts\View\View;
 use Illuminate\Database\Eloquent\Builder;
 use Livewire\Component;
@@ -92,12 +93,20 @@ abstract class BaseLedgerReport extends Component
 
         $query = $this->baseQuery();
 
-        $summary = (clone $query)->selectRaw(
-            'COALESCE(SUM(CASE WHEN direction = ? THEN quantity ELSE 0 END), 0) AS total_in_qty,
-             COALESCE(SUM(CASE WHEN direction = ? THEN quantity ELSE 0 END), 0) AS total_out_qty,
-             COALESCE(SUM(total_price), 0) AS total_value',
-            [StockMovementDirection::IN->value, StockMovementDirection::OUT->value]
-        )->first();
+        $summary = (clone $query)->selectRaw('COALESCE(SUM(total_price), 0) AS total_value')->first();
+
+        $qtyByProduct = (clone $query)
+            ->setEagerLoads([])
+            ->with('product:id,unit,product_unit_id')
+            ->groupBy('product_id')
+            ->selectRaw(
+                'product_id,
+                 SUM(CASE WHEN direction = ? THEN quantity ELSE 0 END) AS total_in_qty,
+                 SUM(CASE WHEN direction = ? THEN quantity ELSE 0 END) AS total_out_qty',
+                [StockMovementDirection::IN->value, StockMovementDirection::OUT->value]
+            )
+            ->get();
+        $unitOf = fn ($row): ?string => $row->product?->unit_name;
 
         $movements = (clone $query)
             ->orderBy('movement_date', $this->normalizedSortDirection())
@@ -121,8 +130,8 @@ abstract class BaseLedgerReport extends Component
             'movementTypes' => collect(StockMovementType::cases())
                 ->map(fn (StockMovementType $type): array => ['value' => $type->value, 'label' => $type->label()])
                 ->all(),
-            'totalInQty' => (float) ($summary->total_in_qty ?? 0),
-            'totalOutQty' => (float) ($summary->total_out_qty ?? 0),
+            'totalInQty' => UnitTotals::format($qtyByProduct, fn ($row): float => (float) $row->total_in_qty, $unitOf),
+            'totalOutQty' => UnitTotals::format($qtyByProduct, fn ($row): float => (float) $row->total_out_qty, $unitOf),
             'totalValue' => (float) ($summary->total_value ?? 0),
         ])->layout('layouts.admin.admin');
     }

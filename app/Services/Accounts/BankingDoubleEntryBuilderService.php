@@ -47,8 +47,7 @@ class BankingDoubleEntryBuilderService
     {
         // For now, we'll use a default expense account
         // In production, this would come from settings or accounting event configuration
-        $expenseAccount = Account::where('name', 'Expenses')
-            ->orWhere('code', 'like', 'EXP%')
+        $expenseAccount = Account::where(fn ($q) => $q->where('name', 'Expenses')->orWhere('code', 'like', 'EXP%'))
             ->where('is_active', true)
             ->first();
 
@@ -81,8 +80,7 @@ class BankingDoubleEntryBuilderService
     {
         $paymentAccount = $this->resolvePaymentAccount($request);
 
-        $incomeAccount = Account::where('name', 'Opening Balance / Income')
-            ->orWhere('code', 'OBI%')
+        $incomeAccount = Account::where(fn ($q) => $q->where('name', 'Opening Balance / Income')->orWhere('code', 'like', 'OBI%'))
             ->where('is_active', true)
             ->first();
 
@@ -110,8 +108,7 @@ class BankingDoubleEntryBuilderService
      */
     private function buildAdvanceEntry(BankingPaymentRequest $request): void
     {
-        $advanceAccount = Account::where('name', 'like', '%Advance%')
-            ->orWhere('code', 'like', 'ADV%')
+        $advanceAccount = Account::where(fn ($q) => $q->where('name', 'like', '%Advance%')->orWhere('code', 'like', 'ADV%'))
             ->where('is_active', true)
             ->first();
 
@@ -141,8 +138,7 @@ class BankingDoubleEntryBuilderService
      */
     private function buildPayrollEntry(BankingPaymentRequest $request): void
     {
-        $salaryAccount = Account::where('name', 'like', '%Salary%')
-            ->orWhere('code', 'like', 'SAL%')
+        $salaryAccount = Account::where(fn ($q) => $q->where('name', 'like', '%Salary%')->orWhere('code', 'like', 'SAL%'))
             ->where('is_active', true)
             ->first();
 
@@ -172,8 +168,7 @@ class BankingDoubleEntryBuilderService
      */
     private function buildSupplierEntry(BankingPaymentRequest $request): void
     {
-        $apAccount = Account::where('name', 'like', '%Payable%')
-            ->orWhere('code', 'like', 'AP%')
+        $apAccount = Account::where(fn ($q) => $q->where('name', 'like', '%Payable%')->orWhere('code', 'like', 'AP%'))
             ->where('is_active', true)
             ->first();
 

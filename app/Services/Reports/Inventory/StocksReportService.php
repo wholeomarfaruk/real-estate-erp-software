@@ -4,6 +4,7 @@ namespace App\Services\Reports\Inventory;
 
 use App\Models\Product;
 use App\Models\StockBalance;
+use App\Support\UnitTotals;
 use Illuminate\Support\Collection;
 
 /**
@@ -60,7 +61,11 @@ class StocksReportService
 
         $summary = [
             'total_rows'     => count($rows),
-            'total_quantity' => collect($rows)->sum('quantity'),
+            'total_quantity' => UnitTotals::format(
+                $balances,
+                fn ($b): float => (float) $b->quantity,
+                fn ($b): ?string => $b->product_unit
+            ),
             'total_value'    => collect($rows)->sum('total_value'),
         ];
 

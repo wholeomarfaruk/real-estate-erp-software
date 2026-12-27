@@ -132,12 +132,23 @@ class Dashboard extends Component
         }
 
         if ($isStore) {
-            $totalStock  = (float) StockBalance::sum('quantity');
+            // Bags and kilograms cannot be added together, so the total is per unit.
+            $totalStock = \App\Support\UnitTotals::format(
+                StockBalance::query()
+                    ->join('products', 'products.id', '=', 'stock_balances.product_id')
+                    ->groupBy('products.unit')
+                    ->orderBy('products.unit')
+                    ->selectRaw('products.unit AS unit_label, SUM(stock_balances.quantity) AS total_qty')
+                    ->toBase()
+                    ->get(),
+                fn ($row): float => (float) $row->total_qty,
+                fn ($row): ?string => $row->unit_label
+            );
             $lowStock    = StockBalance::whereRaw('quantity <= 5')->count();
 
             $kpis[] = [
-                'label' => 'Total Stock (Units)',
-                'value' => number_format($totalStock, 0),
+                'label' => 'Total Stock',
+                'value' => $totalStock,
                 'sub'   => $lowStock . ' items low / out of stock',
                 'color' => $lowStock > 0 ? 'amber' : 'emerald',
                 'icon'  => 'stock',

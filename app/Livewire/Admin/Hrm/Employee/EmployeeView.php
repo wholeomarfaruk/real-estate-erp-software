@@ -257,7 +257,7 @@ class EmployeeView extends Component
             'summary' => [
                 'total_payrolls' => $payrolls->count(),
                 'total_net_salary' => round((float) $payrolls->sum('net_salary'), 2),
-                'total_advances' => round((float) $advances->sum('amount'), 2),
+                'total_advances' => round((float) $advances->where('status', '!=', 'cancelled')->sum('amount'), 2),
                 'total_advance_remaining' => round((float) $advances->sum('remaining_amount'), 2),
                 'total_paid_salary' => $totalPaidSalary,
             ],

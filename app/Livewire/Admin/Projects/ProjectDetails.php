@@ -7,6 +7,7 @@ use App\Models\File;
 use App\Models\Project;
 use App\Models\TimelinePhase;
 use App\Models\User;
+use Livewire\Attributes\Locked;
 use Livewire\Component;
 
 class ProjectDetails extends Component
@@ -16,6 +17,7 @@ class ProjectDetails extends Component
     public Project $project;
     public $documents = [];
     public $documentFiles = [];
+    #[Locked]
     public bool $canEdit = false;
 
     // ── Edit project modal ──────────────────────────────
@@ -104,9 +106,11 @@ class ProjectDetails extends Component
 
     public function removePhase(int $index): void
     {
+        if (!$this->canEdit) abort(403);
+
         // Delete from DB if it has an id
         if (!empty($this->phases[$index]['id'])) {
-            TimelinePhase::find($this->phases[$index]['id'])?->delete();
+            TimelinePhase::where('project_id', $this->project->id)->find($this->phases[$index]['id'])?->delete();
         }
         array_splice($this->phases, $index, 1);
     }
@@ -142,7 +146,7 @@ class ProjectDetails extends Component
             ];
 
             if (!empty($row['id'])) {
-                TimelinePhase::find($row['id'])?->update($data);
+                TimelinePhase::where('project_id', $this->project->id)->find($row['id'])?->update($data);
                 $keptIds[] = $row['id'];
             } else {
                 $phase = TimelinePhase::create($data);

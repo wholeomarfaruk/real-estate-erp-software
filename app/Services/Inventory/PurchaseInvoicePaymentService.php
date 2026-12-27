@@ -28,6 +28,9 @@ class PurchaseInvoicePaymentService
      */
     public function requestPayment(PurchaseInvoice $invoice, array $payload, int $userId): BankingPaymentRequest
     {
+        app(PurchaseInvoiceService::class)->syncPaymentStatus($invoice);
+        $invoice->refresh();
+
         $due    = round((float) $invoice->due_amount, 3);
         $amount = round((float) ($payload['amount'] ?? 0), 3);
 
@@ -37,6 +40,20 @@ class PurchaseInvoicePaymentService
 
         if ($amount > $due + 0.001) {
             throw new \DomainException("Payment amount (৳ {$amount}) exceeds due amount (৳ {$due}).");
+        }
+
+        // Money already requested for this invoice but not paid out yet.
+        $requested = round((float) BankingPaymentRequest::query()
+            ->where('sourceable_type', PurchaseInvoice::class)
+            ->where('sourceable_id', $invoice->id)
+            ->whereIn('status', ['pending', 'approved'])
+            ->sum('amount'), 3);
+
+        if ($requested > 0 && $amount > $due - $requested + 0.001) {
+            throw new \DomainException(
+                'Payment requests of ৳ '.number_format($requested, 2).' are already waiting for this invoice. '
+                .'You can request ৳ '.number_format(max(0, $due - $requested), 2).' more.'
+            );
         }
 
         // Resolve payment account (CR account for payment)
@@ -113,6 +130,9 @@ class PurchaseInvoicePaymentService
             if (! $locked->status->isPosted()) {
                 throw new \DomainException('Invoice is not in a posted state.');
             }
+
+            app(PurchaseInvoiceService::class)->syncPaymentStatus($locked);
+            $locked->refresh();
 
             $due = round((float) $locked->due_amount, 3);
             if ($due <= 0) {

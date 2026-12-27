@@ -123,6 +123,8 @@ class PropertyCatalog extends Component
 
     public function save(): void
     {
+        abort_unless(auth()->user()?->can($this->editingId ? 'property.edit' : 'property.create'), 403);
+
         $validTypeValues = implode(',', array_map(fn ($type) => $type->value, PropertyType::cases()));
 
         $rules = [

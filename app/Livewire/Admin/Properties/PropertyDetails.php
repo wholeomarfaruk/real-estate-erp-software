@@ -5,6 +5,7 @@ namespace App\Livewire\Admin\Properties;
 use App\Livewire\Traits\WithMediaPicker;
 use App\Models\File;
 use App\Models\Property;
+use Livewire\Attributes\Locked;
 use Livewire\Component;
 
 class PropertyDetails extends Component
@@ -14,6 +15,7 @@ class PropertyDetails extends Component
     public Property $property;
     public $documents = [];
     public $documentFiles = [];
+    #[Locked]
     public bool $canEdit = false;
 
     public function mount(Property $property)
@@ -41,8 +43,8 @@ class PropertyDetails extends Component
         }
         $property->documents = $this->documents;
         $property->save();
+        $this->documentFiles = $this->documents ? File::whereIn('id', $this->documents)->get() : [];
         $this->dispatch('toast', ['type' => 'success', 'message' => 'Documents updated successfully.']);
-        $this->resetPage();
     }
 
     public function render()

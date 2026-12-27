@@ -5,6 +5,7 @@ namespace App\Livewire\Admin\Projects;
 use App\Enums\Projects\EstimateStatus;
 use App\Models\Project;
 use App\Models\StockConsumption;
+use App\Support\UnitTotals;
 use Livewire\Component;
 
 class ProjectConsumption extends Component
@@ -126,15 +127,15 @@ class ProjectConsumption extends Component
                 'status'      => $status,
             ];
 
-            // Accumulate totals
+            if (trim($this->search) !== '' && mb_stripos($row['name'], trim($this->search)) === false) continue;
+            if ($this->filterPhase && $row['work_phase'] !== $this->filterPhase) continue;
+            if ($this->filterStatus && $row['status'] !== $this->filterStatus) continue;
+
+            // Added after the filters, so the amounts match the quantities on the same card.
             $totalEstimatedValue += $estValue;
             $totalConsumedValue += $consumedValue;
             $totalRemainingValue += $remainingValue;
             $totalOverValue += $extraValue;
-
-            if (trim($this->search) !== '' && mb_stripos($row['name'], trim($this->search)) === false) continue;
-            if ($this->filterPhase && $row['work_phase'] !== $this->filterPhase) continue;
-            if ($this->filterStatus && $row['status'] !== $this->filterStatus) continue;
 
             $rows[] = $row;
         }
@@ -143,15 +144,23 @@ class ProjectConsumption extends Component
         usort($rows, fn($a, $b) => ($a['work_phase'] <=> $b['work_phase']) ?: ($a['name'] <=> $b['name']));
         $rowsByPhase = collect($rows)->groupBy('work_phase');
 
-        $totalEstimated = array_sum(array_column($rows, 'est_qty'));
-        $totalConsumed  = array_sum(array_column($rows, 'consumed'));
-        $totalOver      = array_sum(array_column($rows, 'extra'));
+        $perUnit = fn (string $key): string => UnitTotals::format(
+            $rows,
+            fn (array $r): float => (float) $r[$key],
+            fn (array $r): string => $r['unit'] === '—' ? '' : (string) $r['unit']
+        );
+        $totalEstimated = $perUnit('est_qty');
+        $totalConsumed  = $perUnit('consumed');
+        $totalRemaining = $perUnit('remaining');
+        $totalOver      = $perUnit('extra');
+        // Different units cannot be compared by quantity, so progress is by value.
+        $consumedPct    = $totalEstimatedValue > 0 ? round(($totalConsumedValue / $totalEstimatedValue) * 100, 1) : null;
         $overCount      = count(array_filter($rows, fn($r) => $r['status'] === 'over_consumed'));
 
         $project = $this->project;
         $showEditButton = false;
         return view('livewire.admin.projects.project-consumption', compact(
-            'project', 'consumptions', 'rowsByPhase', 'totalEstimated', 'totalConsumed', 'totalOver', 'overCount',
+            'project', 'consumptions', 'rowsByPhase', 'totalEstimated', 'totalConsumed', 'totalRemaining', 'totalOver', 'consumedPct', 'overCount',
             'totalEstimatedValue', 'totalConsumedValue', 'totalRemainingValue', 'totalOverValue', 'showEditButton'
         ))->layout('layouts.admin.admin');
     }

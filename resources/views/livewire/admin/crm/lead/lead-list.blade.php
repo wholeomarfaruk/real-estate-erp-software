@@ -205,12 +205,14 @@
                                 </button>
                                 @endcan
                                 @can('marketing.audience.edit')
+                                @can('marketing.audience.edit')
                                 <button wire:click="openAudienceModal({{ $lead->id }})"
                                     style="padding:5px 10px; border:1px solid var(--rule); border-radius:6px; font:12px 'Inter',sans-serif;
                                            color:var(--accent); background:var(--canvas); cursor:pointer;"
                                     title="Add to Audience">
                                     + Audience
                                 </button>
+                                @endcan
                                 @endcan
                                 @can('crm.lead.delete')
                                 <button x-data="livewireConfirm"

@@ -126,6 +126,12 @@ class PayrollService
                     throw new \DomainException('Recovery amount exceeds advance remaining balance.');
                 }
 
+                $unpaidSalary = round(max(0, (float) $payroll->net_salary - $this->committedPayrollAmount($payroll->id)), 2);
+
+                if ($amount > $unpaidSalary) {
+                    throw new \DomainException('Recovery amount cannot exceed unpaid salary amount.');
+                }
+
                 $salaryPayableAccount = Account::query()
                     ->where('code', 'LIAB-SAL-PAY')
                     ->where('is_active', true)
@@ -346,10 +352,22 @@ class PayrollService
 
     protected function committedPayrollAmount(int $payrollId): float
     {
+        // Advance recovery requests belong to the employee, so they are matched by payment id.
+        $recoveryPaymentIds = BankingPaymentRequest::query()
+            ->where('sourceable_type', Employee::class)
+            ->where('sourceable_id', Payroll::query()->whereKey($payrollId)->value('employee_id'))
+            ->where('source_type', PaymentRequestSourceType::PAYROLL->value)
+            ->whereIn('status', ['pending', 'approved'])
+            ->get(['external_data'])
+            ->map(fn (BankingPaymentRequest $request): int => (int) ($request->external_data['payroll_payment_id'] ?? 0))
+            ->filter()
+            ->all();
+
         return round((float) PayrollPayment::query()
             ->where('payroll_id', $payrollId)
-            ->where(function (Builder $query): void {
+            ->where(function (Builder $query) use ($recoveryPaymentIds): void {
                 $query->whereNotNull('transaction_id')
+                    ->orWhereIn('id', $recoveryPaymentIds)
                     ->orWhereHas('bankingRequest', function (Builder $requestQuery): void {
                         $requestQuery->whereIn('status', ['pending', 'approved', 'completed']);
                     });

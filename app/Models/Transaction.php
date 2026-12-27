@@ -161,7 +161,8 @@ class Transaction extends Model
     /** Remaining unadjusted advance balance. */
     public function remainingAdvance(): float
     {
-        if (! $this->isAdvance()) {
+        // A reversed advance has no money left in it.
+        if (! $this->isAdvance() || $this->adjusted_at) {
             return 0.0;
         }
 

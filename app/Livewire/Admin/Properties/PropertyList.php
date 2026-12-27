@@ -51,9 +51,9 @@ class PropertyList extends Component
                 $query->where('status', $this->selectedStatus);
             })
             ->when($this->search, function ($query) {
-                $query->where('name', 'like', '%' . $this->search . '%')
+                $query->where(fn ($q) => $q->where('name', 'like', '%' . $this->search . '%')
                     ->orWhere('code', 'like', '%' . $this->search . '%')
-                    ->orWhere('address', 'like', '%' . $this->search . '%');
+                    ->orWhere('address', 'like', '%' . $this->search . '%'));
             })
             ->with('project')
             ->orderBy('created_at', 'desc')

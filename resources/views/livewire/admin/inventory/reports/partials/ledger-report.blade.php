@@ -23,11 +23,11 @@
         </div>
         <div class="rounded-2xl border border-gray-200 bg-white px-4 py-3">
             <p class="text-xs text-gray-500">Total In Qty</p>
-            <p class="mt-1 text-xl font-semibold text-emerald-700">{{ number_format($totalInQty, 3) }}</p>
+            <p class="mt-1 break-words text-lg font-semibold text-emerald-700">{{ $totalInQty }}</p>
         </div>
         <div class="rounded-2xl border border-gray-200 bg-white px-4 py-3">
             <p class="text-xs text-gray-500">Total Out Qty</p>
-            <p class="mt-1 text-xl font-semibold text-rose-700">{{ number_format($totalOutQty, 3) }}</p>
+            <p class="mt-1 break-words text-lg font-semibold text-rose-700">{{ $totalOutQty }}</p>
         </div>
         <div class="rounded-2xl border border-gray-200 bg-white px-4 py-3">
             <p class="text-xs text-gray-500">Total Value</p>

@@ -330,7 +330,7 @@ class PropertySaleDetails extends Component
     public function openEditSchedule(int $id): void
     {
         abort_unless(Auth::user()?->can('property_sale.edit'), 403);
-        $schedule = PaymentSchedule::findOrFail($id);
+        $schedule = $this->sale->paymentSchedules()->findOrFail($id);
         $this->editingScheduleId  = $id;
         $this->sPaymentCategory   = $schedule->payment_category;
         $this->sSequenceNo        = (string) ($schedule->sequence_no ?? '');
@@ -357,11 +357,14 @@ class PropertySaleDetails extends Component
             'sPaymentCategory' => $this->sPaymentCategory,
             'sDueDate'         => $this->sDueDate,
             'sAmount'          => $this->sAmount,
+            'sPaidAmount'      => $this->sPaidAmount === '' ? 0 : $this->sPaidAmount,
         ], [
             'sPaymentCategory' => 'required|in:down_payment,installment,monthly_rent,security_deposit',
             'sDueDate'         => 'required|date',
             'sAmount'          => 'required|numeric|min:0',
+            'sPaidAmount'      => 'numeric|min:0|lte:sAmount',
         ], [
+            'sPaidAmount.lte'           => 'Paid amount cannot be more than the amount.',
             'sPaymentCategory.required' => 'Payment category is required.',
             'sDueDate.required'         => 'Due date is required.',
             'sAmount.required'          => 'Amount is required.',
@@ -393,12 +396,14 @@ class PropertySaleDetails extends Component
         ];
 
         if ($this->editingScheduleId) {
-            PaymentSchedule::findOrFail($this->editingScheduleId)->update($data);
+            $this->sale->paymentSchedules()->findOrFail($this->editingScheduleId)->update($data);
             $this->dispatch('toast', ['type' => 'success', 'message' => 'Schedule entry updated.']);
         } else {
             PaymentSchedule::create($data);
             $this->dispatch('toast', ['type' => 'success', 'message' => 'Schedule entry added.']);
         }
+
+        $this->syncPaymentStatusFromSchedules();
 
         $this->sale = $this->sale->fresh([
             'propertyUnit.property', 'saleUnits.propertyUnit.property', 'customer', 'createdByUser', 'updatedByUser',
@@ -407,10 +412,26 @@ class PropertySaleDetails extends Component
         $this->closeScheduleDrawer();
     }
 
+    /** Keep the sale's payment status in step after a schedule is added, edited or removed. */
+    protected function syncPaymentStatusFromSchedules(): void
+    {
+        if ($this->sale->payment_status !== 'cancelled') {
+            app(PaymentAllocationService::class)->syncSalePaymentStatus($this->sale);
+        }
+    }
+
     public function deleteSchedule(int $id): void
     {
         abort_unless(Auth::user()?->can('property_sale.edit'), 403);
-        PaymentSchedule::findOrFail($id)->delete();
+        $schedule = $this->sale->paymentSchedules()->findOrFail($id);
+
+        if ((float) $schedule->paid_amount > 0) {
+            $this->dispatch('toast', ['type' => 'error', 'message' => 'This schedule has a payment and cannot be removed. Reverse the payment first.']);
+            return;
+        }
+
+        $schedule->delete();
+        $this->syncPaymentStatusFromSchedules();
         $this->sale = $this->sale->fresh([
             'propertyUnit.property', 'saleUnits.propertyUnit.property', 'customer', 'createdByUser', 'updatedByUser',
             'paymentSchedules',
@@ -418,27 +439,11 @@ class PropertySaleDetails extends Component
         $this->dispatch('toast', ['type' => 'success', 'message' => 'Schedule entry removed.']);
     }
 
-    public function markSchedulePaid(int $id): void
-    {
-        abort_unless(Auth::user()?->can('property_sale.edit'), 403);
-        $schedule = PaymentSchedule::findOrFail($id);
-        $schedule->update([
-            'paid_amount' => $schedule->amount,
-            'due_amount'  => 0,
-            'status'      => 'paid',
-        ]);
-        $this->sale = $this->sale->fresh([
-            'propertyUnit.property', 'saleUnits.propertyUnit.property', 'customer', 'createdByUser', 'updatedByUser',
-            'paymentSchedules',
-        ]);
-        $this->dispatch('toast', ['type' => 'success', 'message' => 'Marked as paid.']);
-    }
-
     // ── Pay Now modal ────────────────────────────────────────────────────────
     public function OpenPayNowModal(int $id): void
     {
         abort_unless(Auth::user()?->can('property_sale.edit'), 403);
-        $schedule = PaymentSchedule::findOrFail($id);
+        $schedule = $this->sale->paymentSchedules()->findOrFail($id);
         $this->payNowScheduleId    = $id;
         $this->payNowAccountType   = '';
         $this->payNowAccountId     = '';
@@ -486,51 +491,66 @@ class PropertySaleDetails extends Component
             return;
         }
 
-        $schedule = PaymentSchedule::findOrFail($this->payNowScheduleId);
-        $amount   = round((float) $this->payNowAmount, 2);
+        $amount = round((float) $this->payNowAmount, 2);
 
-        if ($amount > $schedule->due_amount) {
-            $this->dispatch('toast', ['type' => 'error', 'message' => 'Amount is greater than due amount.']);
+        // The lock makes a second click wait, and it then sees the reduced due amount.
+        try {
+            $schedule = \Illuminate\Support\Facades\DB::transaction(function () use ($amount): ?PaymentSchedule {
+                $schedule = $this->sale->paymentSchedules()->lockForUpdate()->findOrFail($this->payNowScheduleId);
+
+                if ($amount > (float) $schedule->due_amount) {
+                    return null;
+                }
+
+                // Auto-post the balanced double-entry via the configured accounting event:
+                //   rent  → Dr [user payment account] / Cr Rent Revenue
+                //   sale  → Dr [user payment account] / Cr Customer Advance
+                $eventKey = $this->sale->sale_type === 'rent'
+                    ? 'property.rent_collection'
+                    : 'property.down_payment';
+
+                $transaction = app(\App\Services\Accounts\PostingEngine::class)->record(
+                    $eventKey,
+                    new \App\Accounting\PostingContext(
+                        amount: $amount,
+                        datetime: $this->payNowDate,
+                        paymentAccountId: (int) $this->payNowAccountId,
+                        referenceType: PaymentSchedule::class,
+                        referenceId: (int) $schedule->id,
+                        referenceNo: $this->payNowReferenceNo ?: null,
+                        method: $this->payNowPaymentMethod,
+                        name: $this->payNowPayerName ?: null,
+                        phone: $this->payNowPhone ?: null,
+                        notes: $this->payNowNotes ?: null,
+                        actorId: Auth::id(),
+                    ),
+                );
+
+                if (! empty($this->payNowAttachmentIds)) {
+                    $transaction->update(['attachments' => $this->payNowAttachmentIds]);
+                }
+
+                $newPaid = round((float) $schedule->paid_amount + $amount, 2);
+                $newDue  = round(max(0, (float) $schedule->amount - $newPaid), 2);
+                $schedule->update([
+                    'paid_amount' => $newPaid,
+                    'due_amount'  => $newDue,
+                    'status'      => $newPaid <= 0 ? 'pending' : ($newDue <= 0 ? 'paid' : 'partial'),
+                ]);
+
+                app(PaymentAllocationService::class)->syncSalePaymentStatus($this->sale);
+
+                return $schedule;
+            });
+        } catch (\DomainException $e) {
+            $this->dispatch('toast', ['type' => 'error', 'message' => $e->getMessage()]);
             return;
         }
 
-        // Auto-post the balanced double-entry via the configured accounting event:
-        //   rent  → Dr [user payment account] / Cr Rent Revenue
-        //   sale  → Dr [user payment account] / Cr Customer Advance
-        $eventKey = $this->sale->sale_type === 'rent'
-            ? 'property.rent_collection'
-            : 'property.down_payment';
-
-        $transaction = app(\App\Services\Accounts\PostingEngine::class)->record(
-            $eventKey,
-            new \App\Accounting\PostingContext(
-                amount: $amount,
-                datetime: $this->payNowDate,
-                paymentAccountId: (int) $this->payNowAccountId,
-                referenceType: PaymentSchedule::class,
-                referenceId: (int) $schedule->id,
-                referenceNo: $this->payNowReferenceNo ?: null,
-                method: $this->payNowPaymentMethod,
-                name: $this->payNowPayerName ?: null,
-                phone: $this->payNowPhone ?: null,
-                notes: $this->payNowNotes ?: null,
-                actorId: Auth::id(),
-            ),
-        );
-
-        if (! empty($this->payNowAttachmentIds)) {
-            $transaction->update(['attachments' => $this->payNowAttachmentIds]);
+        if (! $schedule) {
+            $this->dispatch('toast', ['type' => 'error', 'message' => 'Amount is greater than due amount.']);
+            return;
         }
-
-        $newPaid = round((float) $schedule->paid_amount + $amount, 2);
-        $newDue  = round(max(0, (float) $schedule->amount - $newPaid), 2);
-        $schedule->update([
-            'paid_amount' => $newPaid,
-            'due_amount'  => $newDue,
-            'status'      => $newPaid <= 0 ? 'pending' : ($newDue <= 0 ? 'paid' : 'partial'),
-        ]);
-
-        app(PaymentAllocationService::class)->syncSalePaymentStatus($this->sale);
 
         $this->payTransactions = $this->loadPayTransactions($schedule);
 
@@ -539,7 +559,7 @@ class PropertySaleDetails extends Component
             'paymentSchedules',
         ]);
 
-        $this->payNowAmount        = (string) $newDue;
+        $this->payNowAmount        = (string) (float) $schedule->due_amount;
         $this->payNowNotes         = '';
         $this->payNowAttachmentIds = [];
         $this->resetValidation();
@@ -698,45 +718,57 @@ class PropertySaleDetails extends Component
         // only meaningful once the payment actually spans more than one schedule.
         $batchId = count($allocation) > 1 ? (string) \Illuminate\Support\Str::uuid() : null;
 
-        \Illuminate\Support\Facades\DB::transaction(function () use ($allocation, $eventKey, $postingEngine, $batchId, &$transactionIds): void {
-            foreach ($allocation as $row) {
-                $schedule = PaymentSchedule::findOrFail($row['schedule_id']);
+        try {
+            \Illuminate\Support\Facades\DB::transaction(function () use ($allocation, $eventKey, $postingEngine, $batchId, &$transactionIds): void {
+                foreach ($allocation as $row) {
+                    $schedule = $this->sale->paymentSchedules()->lockForUpdate()->findOrFail($row['schedule_id']);
 
-                $transaction = $postingEngine->record(
-                    $eventKey,
-                    new \App\Accounting\PostingContext(
-                        amount: $row['allocated'],
-                        datetime: $this->bulkPayDate,
-                        paymentAccountId: (int) $this->bulkPayAccountId,
-                        referenceType: PaymentSchedule::class,
-                        referenceId: (int) $schedule->id,
-                        referenceNo: $this->bulkPayReferenceNo ?: null,
-                        method: $this->bulkPayPaymentMethod,
-                        name: $this->bulkPayPayerName ?: null,
-                        phone: $this->bulkPayPhone ?: null,
-                        notes: $this->bulkPayNotes ?: null,
-                        actorId: Auth::id(),
-                    ),
-                );
+                    // Paid by another click or another user since the split was worked out.
+                    if ($row['allocated'] > (float) $schedule->due_amount) {
+                        throw \Illuminate\Validation\ValidationException::withMessages([
+                            'bulkPayAmount' => 'The dues have changed. Check the amount and try again.',
+                        ]);
+                    }
 
-                if ($batchId) {
-                    $transaction->update(['external_data' => array_merge(
-                        $transaction->external_data ?? [],
-                        ['bulk_payment_batch_id' => $batchId],
-                    )]);
+                    $transaction = $postingEngine->record(
+                        $eventKey,
+                        new \App\Accounting\PostingContext(
+                            amount: $row['allocated'],
+                            datetime: $this->bulkPayDate,
+                            paymentAccountId: (int) $this->bulkPayAccountId,
+                            referenceType: PaymentSchedule::class,
+                            referenceId: (int) $schedule->id,
+                            referenceNo: $this->bulkPayReferenceNo ?: null,
+                            method: $this->bulkPayPaymentMethod,
+                            name: $this->bulkPayPayerName ?: null,
+                            phone: $this->bulkPayPhone ?: null,
+                            notes: $this->bulkPayNotes ?: null,
+                            actorId: Auth::id(),
+                        ),
+                    );
+
+                    if ($batchId) {
+                        $transaction->update(['external_data' => array_merge(
+                            $transaction->external_data ?? [],
+                            ['bulk_payment_batch_id' => $batchId],
+                        )]);
+                    }
+
+                    $transactionIds[] = $transaction->id;
+
+                    $newPaid = round((float) $schedule->paid_amount + $row['allocated'], 2);
+                    $newDue  = round(max(0, (float) $schedule->amount - $newPaid), 2);
+                    $schedule->update([
+                        'paid_amount' => $newPaid,
+                        'due_amount'  => $newDue,
+                        'status'      => $newPaid <= 0 ? 'pending' : ($newDue <= 0 ? 'paid' : 'partial'),
+                    ]);
                 }
-
-                $transactionIds[] = $transaction->id;
-
-                $newPaid = round((float) $schedule->paid_amount + $row['allocated'], 2);
-                $newDue  = round(max(0, (float) $schedule->amount - $newPaid), 2);
-                $schedule->update([
-                    'paid_amount' => $newPaid,
-                    'due_amount'  => $newDue,
-                    'status'      => $newPaid <= 0 ? 'pending' : ($newDue <= 0 ? 'paid' : 'partial'),
-                ]);
-            }
-        });
+            });
+        } catch (\DomainException $e) {
+            $this->dispatch('toast', ['type' => 'error', 'message' => $e->getMessage()]);
+            return;
+        }
 
         if (! empty($this->bulkPayAttachmentIds) && ! empty($transactionIds)) {
             \App\Models\Transaction::whereIn('id', $transactionIds)
@@ -833,6 +865,10 @@ class PropertySaleDetails extends Component
 
         try {
             \Illuminate\Support\Facades\DB::transaction(function () use ($sale, $collected): void {
+                if (PropertySale::query()->lockForUpdate()->findOrFail($sale->id)->isHandedOver()) {
+                    throw new \DomainException('This sale has already been handed over.');
+                }
+
                 $transaction = app(\App\Services\Accounts\PostingEngine::class)->record(
                     'property.handover',
                     new \App\Accounting\PostingContext(

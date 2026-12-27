@@ -18,11 +18,13 @@
             <h1 style="font-size:24px; font-weight:600; margin:0;">CRM Tasks</h1>
             <p style="margin-top:4px; font-size:13px; color:var(--ink-2);">All tasks across leads and customers.</p>
         </div>
+        @can('crm.task.create')
         <button @click="$wire.openCreate()"
             style="background:var(--ink-1); color:var(--paper); border:none; padding:8px 16px; border-radius:7px; font:600 12px 'Inter',sans-serif; cursor:pointer; display:inline-flex; align-items:center; gap:6px;">
             <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M12 4.5v15m7.5-7.5h-15"/></svg>
             New Task
         </button>
+        @endcan
     </div>
 
     <div style="padding:20px 24px 80px;">
@@ -82,9 +84,11 @@
                 <div style="display:flex; align-items:flex-start; justify-content:space-between; gap:12px;">
                     <div style="display:flex; gap:12px; flex:1; align-items:flex-start;">
                         @if($task->status !== 'done')
+                        @can('crm.task.edit')
                         <button wire:click="markDone({{ $task->id }})"
                             style="margin-top:2px; width:20px; height:20px; border:2px solid var(--rule); border-radius:5px; background:none; cursor:pointer; flex-shrink:0; transition:.15s;"
                             title="Mark done"></button>
+                        @endcan
                         @else
                         <div style="margin-top:2px; width:20px; height:20px; border-radius:5px; background:#10B981; flex-shrink:0; display:flex; align-items:center; justify-content:center;">
                             <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="3"><path d="m20 6-11 11-5-5"/></svg>
@@ -106,11 +110,15 @@
                         </div>
                     </div>
                     <div style="display:flex; gap:6px; flex-shrink:0;">
+                        @can('crm.task.edit')
                         <button wire:click="openEdit({{ $task->id }})"
                             style="padding:5px 10px; border:1px solid var(--rule); border-radius:6px; font:12px 'Inter',sans-serif; color:var(--ink-2); background:var(--canvas); cursor:pointer;">Edit</button>
+                        @endcan
+                        @can('crm.task.delete')
                         <button x-data="livewireConfirm"
                             @click="confirmAction({ id:{{ $task->id }}, method:'delete', title:'Delete task?', text:'This cannot be undone.' })"
                             style="padding:5px 10px; border:1px solid #FCA5A5; border-radius:6px; font:12px 'Inter',sans-serif; color:#991B1B; background:#FEF2F2; cursor:pointer;">Del</button>
+                        @endcan
                     </div>
                 </div>
             </div>

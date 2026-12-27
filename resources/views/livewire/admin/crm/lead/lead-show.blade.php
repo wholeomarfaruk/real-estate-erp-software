@@ -63,14 +63,18 @@
                         ✅ View Customer
                     </a>
                 @endif
+                @can('crm.lead.edit')
                 <button @click="$wire.openFollowupCreate()"
                     style="background:var(--accent); color:white; border:none; padding:8px 16px; border-radius:7px; font:600 12px 'Inter',sans-serif; cursor:pointer;">
                     + Follow-up
                 </button>
+                @endcan
+                @can('crm.task.create')
                 <button @click="$wire.openTaskCreate()"
                     style="background:var(--canvas); color:var(--ink-2); border:1px solid var(--rule); padding:8px 16px; border-radius:7px; font:600 12px 'Inter',sans-serif; cursor:pointer;">
                     + Task
                 </button>
+                @endcan
             </div>
         </div>
     </div>
@@ -155,10 +159,12 @@
                     <textarea wire:model="activityDesc" rows="3" placeholder="What happened? Notes, call outcome, email summary..."
                         style="width:100%; padding:9px 12px; border:1px solid var(--rule); border-radius:7px; font:13px 'Inter',sans-serif; background:var(--paper); color:var(--ink-1); outline:none; resize:vertical; box-sizing:border-box; margin-bottom:10px;"></textarea>
                     @error('activityDesc') <p style="color:#EF4444; font-size:11px; margin-bottom:8px;">{{ $message }}</p> @enderror
+                    @can('crm.lead.edit')
                     <button wire:click="logActivity" wire:loading.attr="disabled"
                         style="background:var(--ink-1); color:white; border:none; padding:7px 18px; border-radius:7px; font:600 12px 'Inter',sans-serif; cursor:pointer;">
                         Log Activity
                     </button>
+                    @endcan
                 </div>
 
                 {{-- Activity list --}}
@@ -190,11 +196,13 @@
             <div x-show="activeTab === 'followups'">
                 <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:14px;">
                     <p style="font:600 10px 'Inter',sans-serif; color:var(--ink-3); letter-spacing:.07em; text-transform:uppercase; margin:0;">Scheduled Follow-ups</p>
+                    @can('crm.lead.edit')
                     <button @click="$wire.openFollowupCreate()"
                         style="background:var(--accent); color:white; border:none; padding:6px 14px; border-radius:7px; font:600 11px 'Inter',sans-serif; cursor:pointer; display:inline-flex; align-items:center; gap:5px;">
                         <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M12 4.5v15m7.5-7.5h-15"/></svg>
                         Schedule
                     </button>
+                    @endcan
                 </div>
                 @forelse($lead->followups->sortBy('scheduled_at') as $fu)
                 <div style="background:var(--canvas); border:1px solid {{ $fu->isOverdue() ? '#FCA5A5' : 'var(--rule)' }}; border-left:3px solid {{ $fu->isOverdue() ? '#EF4444' : 'var(--accent)' }}; border-radius:8px; padding:14px 16px; margin-bottom:10px;">
@@ -212,11 +220,15 @@
                             @if($fu->outcome) <div style="font-size:11px; color:var(--ink-3); margin-top:4px; font-style:italic;">Outcome: {{ $fu->outcome }}</div> @endif
                         </div>
                         <div style="display:flex; gap:5px; flex-shrink:0;">
+                            @can('crm.lead.edit')
                             <button @click="$wire.openFollowupEdit({{ $fu->id }})"
                                 style="padding:4px 10px; border:1px solid var(--rule); border-radius:6px; font:11px 'Inter',sans-serif; color:var(--ink-2); background:var(--paper); cursor:pointer;">Edit</button>
+                            @endcan
+                            @can('crm.lead.edit')
                             <button x-data="livewireConfirm"
                                 @click="confirmAction({ id:{{ $fu->id }}, method:'deleteFollowup', title:'Delete follow-up?', text:'This cannot be undone.' })"
                                 style="padding:4px 10px; border:1px solid #FCA5A5; border-radius:6px; font:11px 'Inter',sans-serif; color:#991B1B; background:#FEF2F2; cursor:pointer;">Del</button>
+                            @endcan
                         </div>
                     </div>
                 </div>
@@ -231,20 +243,24 @@
             <div x-show="activeTab === 'tasks'">
                 <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:14px;">
                     <p style="font:600 10px 'Inter',sans-serif; color:var(--ink-3); letter-spacing:.07em; text-transform:uppercase; margin:0;">Task List</p>
+                    @can('crm.task.create')
                     <button @click="$wire.openTaskCreate()"
                         style="background:var(--accent); color:white; border:none; padding:6px 14px; border-radius:7px; font:600 11px 'Inter',sans-serif; cursor:pointer; display:inline-flex; align-items:center; gap:5px;">
                         <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M12 4.5v15m7.5-7.5h-15"/></svg>
                         Add Task
                     </button>
+                    @endcan
                 </div>
                 @forelse($lead->tasks->sortBy('due_at') as $task)
                 @php $prioStyles = ['urgent'=>'background:#FEE2E2;color:#991B1B;','high'=>'background:#FEF3C7;color:#92400E;','medium'=>'background:#EFF6FF;color:#1E40AF;','low'=>'background:#F3F4F6;color:#374151;']; @endphp
                 <div style="background:var(--canvas); border:1px solid {{ $task->isOverdue() ? '#FCA5A5' : 'var(--rule)' }}; border-radius:8px; padding:12px 14px; margin-bottom:8px; display:flex; align-items:flex-start; gap:12px;">
                     {{-- Checkbox --}}
                     @if($task->status !== 'done')
+                    @can('crm.task.edit')
                     <button wire:click="markDoneTask({{ $task->id }})"
                         style="margin-top:2px; width:18px; height:18px; border:2px solid var(--rule); border-radius:4px; background:var(--paper); cursor:pointer; flex-shrink:0;"
                         title="Mark done"></button>
+                    @endcan
                     @else
                     <div style="margin-top:2px; width:18px; height:18px; border:2px solid #10B981; border-radius:4px; background:#10B981; flex-shrink:0; display:flex; align-items:center; justify-content:center;">
                         <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="3"><path d="m20 6-11 11-5-5"/></svg>
@@ -264,11 +280,15 @@
                     </div>
                     {{-- Actions --}}
                     <div style="display:flex; gap:5px; flex-shrink:0; margin-top:1px;">
+                        @can('crm.task.edit')
                         <button @click="$wire.openTaskEdit({{ $task->id }})"
                             style="padding:4px 10px; border:1px solid var(--rule); border-radius:6px; font:11px 'Inter',sans-serif; color:var(--ink-2); background:var(--paper); cursor:pointer;">Edit</button>
+                        @endcan
+                        @can('crm.task.delete')
                         <button x-data="livewireConfirm"
                             @click="confirmAction({ id:{{ $task->id }}, method:'deleteTask', title:'Delete task?', text:'This cannot be undone.' })"
                             style="padding:4px 10px; border:1px solid #FCA5A5; border-radius:6px; font:11px 'Inter',sans-serif; color:#991B1B; background:#FEF2F2; cursor:pointer;">Del</button>
+                        @endcan
                     </div>
                 </div>
                 @empty
@@ -290,11 +310,13 @@
                         :multiple="true"
                         type="any"
                     />
+                    @can('crm.lead.edit')
                     <button wire:click="attachSelectedFiles" wire:loading.attr="disabled"
                         style="margin-top:12px; background:var(--ink-1); color:white; border:none; padding:8px 18px; border-radius:7px; font:600 12px 'Inter',sans-serif; cursor:pointer; display:inline-flex; align-items:center; gap:6px;">
                         <span wire:loading.remove wire:target="attachSelectedFiles">Attach Selected</span>
                         <span wire:loading wire:target="attachSelectedFiles">Attaching…</span>
                     </button>
+                    @endcan
                 </div>
 
                 <div style="display:grid; grid-template-columns:repeat(auto-fill,minmax(200px,1fr)); gap:12px;">
@@ -329,11 +351,13 @@
                                    style="flex:1; text-align:center; padding:4px 8px; border:1px solid var(--rule); border-radius:5px; font:12px 'Inter',sans-serif; color:var(--accent); text-decoration:none; background:var(--canvas);">
                                     View
                                 </a>
+                                @can('crm.lead.edit')
                                 <button x-data="livewireConfirm"
                                     @click="confirmAction({ id:{{ $fileable->id }}, method:'detachFile', title:'Remove file?', text:'This removes the attachment from this lead.' })"
                                     style="padding:4px 8px; border:1px solid #FCA5A5; border-radius:5px; font:12px 'Inter',sans-serif; color:#991B1B; background:#FEF2F2; cursor:pointer;">
                                     Remove
                                 </button>
+                                @endcan
                             </div>
                         </div>
                     </div>

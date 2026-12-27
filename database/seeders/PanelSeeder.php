@@ -2,34 +2,18 @@
 
 namespace Database\Seeders;
 
-use Illuminate\Database\Console\Seeds\WithoutModelEvents;
+use App\Models\Panel;
 use Illuminate\Database\Seeder;
 
 class PanelSeeder extends Seeder
 {
     /**
-     * Run the database seeds.
+     * Panels are matched by slug, because the ids differ between databases.
      */
     public function run(): void
     {
-        $panels= [
-            ['id' => 1, 'name' => 'Admin', 'slug' => 'admin'],
-            ['id' => 2, 'name' => 'Engineer', 'slug' => 'engineers'],
-            ['id' => 3, 'name' => 'Vendor', 'slug' => 'suppliers'],
-            ['id' => 6, 'name' => 'Managing Director', 'slug' => 'managingdirector'],
-            ['id' => 7, 'name' => 'Chairman', 'slug' => 'chairman'],
-        ];
-        foreach ($panels as $panel) {
-            \App\Models\Panel::updateOrCreate(
-                [
-                    'id' => $panel['id'],
-                ],
-                [
-                    'name' => $panel['name'],
-                    'slug' => $panel['slug'],
-                ]
-            );
+        foreach (config('panels') as $slug => $panel) {
+            Panel::updateOrCreate(['slug' => $slug], ['name' => $panel['name']]);
         }
     }
 }
-

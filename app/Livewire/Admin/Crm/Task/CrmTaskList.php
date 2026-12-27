@@ -6,6 +6,7 @@ use App\Models\CrmTask;
 use App\Models\Lead;
 use App\Models\User;
 use Livewire\Attributes\Url;
+use Illuminate\Support\Arr;
 use Livewire\Component;
 use Livewire\WithPagination;
 
@@ -45,9 +46,11 @@ class CrmTaskList extends Component
     public function updatedSearch(): void        { $this->resetPage(); }
     public function updatedFilterStatus(): void  { $this->resetPage(); }
     public function updatedFilterPriority(): void { $this->resetPage(); }
+    public function updatedFilterAssigned(): void { $this->resetPage(); }
 
     public function openCreate(): void
     {
+        abort_unless(auth()->user()?->can('crm.task.create'), 403);
         $this->editingId    = null;
         $this->tTitle       = '';
         $this->tType        = 'other';
@@ -63,6 +66,7 @@ class CrmTaskList extends Component
 
     public function openEdit(int $id): void
     {
+        abort_unless(auth()->user()?->can('crm.task.edit'), 403);
         $task = CrmTask::findOrFail($id);
         $this->editingId    = $task->id;
         $this->tTitle       = $task->title;
@@ -79,6 +83,7 @@ class CrmTaskList extends Component
 
     public function save(): void
     {
+        abort_unless(auth()->user()?->can($this->editingId ? 'crm.task.edit' : 'crm.task.create'), 403);
         $this->validate(['tTitle' => 'required|string|max:255']);
 
         $data = [
@@ -96,7 +101,7 @@ class CrmTaskList extends Component
         ];
 
         if ($this->editingId) {
-            CrmTask::findOrFail($this->editingId)->update($data);
+            CrmTask::findOrFail($this->editingId)->update(Arr::except($data, 'created_by'));
             $this->dispatch('toast', ['type' => 'success', 'message' => 'Task updated.']);
         } else {
             CrmTask::create($data);
@@ -109,12 +114,14 @@ class CrmTaskList extends Component
 
     public function markDone(int $id): void
     {
+        abort_unless(auth()->user()?->can('crm.task.edit'), 403);
         CrmTask::findOrFail($id)->update(['status' => 'done', 'completed_at' => now()]);
         $this->dispatch('toast', ['type' => 'success', 'message' => 'Task marked as done.']);
     }
 
     public function delete(int $id): void
     {
+        abort_unless(auth()->user()?->can('crm.task.delete'), 403);
         CrmTask::findOrFail($id)->delete();
         $this->dispatch('toast', ['type' => 'success', 'message' => 'Task deleted.']);
         $this->resetPage();
@@ -133,7 +140,7 @@ class CrmTaskList extends Component
             ->with(['assignedUser'])
             ->when($this->search, function ($q) {
                 $s = '%' . $this->search . '%';
-                $q->where('title', 'like', $s)->orWhere('description', 'like', $s);
+                $q->where(fn ($q) => $q->where('title', 'like', $s)->orWhere('description', 'like', $s));
             })
             ->when($this->filterStatus !== 'all', fn ($q) => $q->where('status', $this->filterStatus))
             ->when($this->filterPriority !== 'all', fn ($q) => $q->where('priority', $this->filterPriority))

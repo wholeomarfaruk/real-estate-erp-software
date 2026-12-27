@@ -2,21 +2,26 @@
 
 namespace App\Livewire\Suppliers\Show;
 
+use App\Livewire\Admin\Supplier\Concerns\InteractsWithSupplierAccess;
 use App\Models\BankingPaymentRequest;
 use App\Models\PurchaseOrder;
 use App\Models\Supplier;
 use Livewire\Attributes\Computed;
+use Livewire\Attributes\Locked;
 use Livewire\Component;
 use Livewire\WithPagination;
 
 class Advances extends Component
 {
+    use InteractsWithSupplierAccess;
     use WithPagination;
 
+    #[Locked]
     public Supplier $supplier;
 
     public function mount(Supplier $supplier): void
     {
+        $this->authorizeSupplierView();
         $this->supplier = $supplier;
     }
 

@@ -67,8 +67,20 @@ class EmployeeAdvance extends Model
             ->first();
     }
 
+    /** The money came back (the payment was reversed), so nothing is left to recover. */
+    public function cancel(): void
+    {
+        $this->remaining_amount = 0;
+        $this->status = 'cancelled';
+        $this->save();
+    }
+
     public function recalculateStatus(): void
     {
+        if ($this->status === 'cancelled') {
+            return;
+        }
+
         $amount = round(max(0, (float) $this->amount), 2);
         $adjusted = round(max(0, min((float) $this->adjusted_amount, $amount)), 2);
         $remaining = round(max(0, $amount - $adjusted), 2);

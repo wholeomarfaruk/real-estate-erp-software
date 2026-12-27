@@ -40,7 +40,7 @@
             <tr></tr>
             <tr>
                 <td colspan="5" style="font-weight:bold;">Total ({{ $report['summary']['total_rows'] }} products)</td>
-                <td style="font-weight:bold;">{{ rtrim(rtrim(number_format((float) $report['summary']['total_quantity'], 2, '.', ''), '0'), '.') }}</td>
+                <td style="font-weight:bold;">{{ $report['summary']['total_quantity'] }}</td>
                 <td></td>
                 <td style="font-weight:bold;">{{ number_format((float) $report['summary']['total_value'], 2, '.', '') }}</td>
             </tr>

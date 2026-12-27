@@ -86,9 +86,21 @@ class StockRequestView extends Component
             $this->dispatch('toast', ['type' => 'error', 'message' => $throwable->getMessage()]);
         }
     }
-    public function makePending(){
-        $this->stockRequest->status = StockRequestStatus::PENDING;
-        $this->stockRequest->save();
+
+    public function makePending(): void
+    {
+        $this->authorizePermission('inventory.stock_request.make_pending');
+
+        // Only an approved request with nothing sent yet can go back to pending.
+        $changed = StockRequest::query()
+            ->whereKey($this->stockRequest->id)
+            ->where('status', StockRequestStatus::APPROVED->value)
+            ->update(['status' => StockRequestStatus::PENDING->value]);
+
+        $this->reloadStockRequest();
+        $this->dispatch('toast', $changed
+            ? ['type' => 'success', 'message' => 'Stock request moved back to pending.']
+            : ['type' => 'error', 'message' => 'Only approved stock request can be made pending.']);
     }
 
     public function rejectRequest(): void

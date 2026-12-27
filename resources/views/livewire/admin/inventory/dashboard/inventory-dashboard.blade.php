@@ -52,7 +52,7 @@
         </div>
         <div class="rounded-2xl border border-gray-200 bg-white px-4 py-3 shadow-sm">
             <p class="text-xs text-gray-500">Total Stock Quantity</p>
-            <p class="mt-1 text-2xl font-semibold text-emerald-700">{{ number_format($totalStockQty, 3) }}</p>
+            <p class="mt-1 break-words text-lg font-semibold text-emerald-700">{{ $totalStockQty }}</p>
         </div>
         <div class="rounded-2xl border border-gray-200 bg-white px-4 py-3 shadow-sm">
             <p class="text-xs text-gray-500">Total Stock Value</p>
@@ -318,7 +318,7 @@
                                     <p class="text-sm font-medium text-gray-700">{{ $row->store_name }}</p>
                                     <p class="text-xs text-gray-500">{{ $row->store_code ?: 'N/A' }}</p>
                                 </td>
-                                <td class="px-4 py-3 text-right text-sm text-gray-700">{{ number_format((float) ($row->total_qty ?? 0), 3) }}</td>
+                                <td class="px-4 py-3 text-right text-sm text-gray-700">{{ $row->qty_text }}</td>
                                 <td class="px-4 py-3 text-right text-sm text-gray-700">{{ number_format((float) ($row->total_value ?? 0), 2) }}</td>
                             </tr>
                         @empty
@@ -354,7 +354,7 @@
                                     <p class="text-xs text-gray-500">{{ $row->store_code ?: 'N/A' }}</p>
                                 </td>
                                 <td data-label="Project" class="px-4 py-3 text-sm text-gray-700">{{ $row->project_name ?: 'N/A' }}</td>
-                                <td data-label="Qty" class="px-4 py-3 text-right text-sm text-gray-700">{{ number_format((float) ($row->total_qty ?? 0), 3) }}</td>
+                                <td data-label="Qty" class="px-4 py-3 text-right text-sm text-gray-700">{{ $row->qty_text }}</td>
                                 <td data-label="Value" class="px-4 py-3 text-right text-sm text-gray-700">{{ number_format((float) ($row->total_value ?? 0), 2) }}</td>
                             </tr>
                         @empty

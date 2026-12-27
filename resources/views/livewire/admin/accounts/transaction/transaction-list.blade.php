@@ -605,6 +605,7 @@
                             Reversed
                         </button>
                     @else
+                        @can('accounts.payment.edit')
                         <button type="button"
                             wire:click="reverse"
                             wire:confirm="Reverse this transaction? A mirror-image entry will be posted to cancel it out."
@@ -618,6 +619,7 @@
                             <span wire:loading.remove wire:target="reverse">Reverse</span>
                             <span wire:loading wire:target="reverse">Reversing…</span>
                         </button>
+                        @endcan
                     @endif
                     <button type="button"
                         class="inline-flex flex-1 items-center justify-center gap-1.5 rounded-lg border border-gray-200 bg-white px-3 py-2 text-xs font-medium text-gray-600 transition hover:bg-gray-50">

@@ -105,28 +105,28 @@ td.extra .none { color:var(--muted-2); }
   <div class="kpis">
     <div class="kpi estimated">
       <div class="label">Estimated Material</div>
-      <div class="value">{{ number_format($totalEstimated, 2) }}</div>
-      <div class="meta">Units from approved estimate</div>
+      <div class="value" style="font-size:18px;line-height:1.25;">{{ $totalEstimated }}</div>
+      <div class="meta">From approved estimate</div>
       <div style="margin-top:6px;font-size:11px;color:var(--muted);padding-top:8px;border-top:1px solid var(--rule-soft);">BDT {{ number_format($totalEstimatedValue, 0) }}</div>
     </div>
     <div class="kpi consumed">
       <div class="label">Consumed</div>
-      <div class="value">{{ number_format($totalConsumed, 2) }}</div>
-      @if($totalEstimated > 0)
-        <div class="bar"><div class="fill" style="width:{{ min(100, round(($totalConsumed/$totalEstimated)*100)) }}%"></div></div>
-        <div class="meta">{{ round(($totalConsumed/$totalEstimated)*100, 1) }}% of estimate consumed</div>
+      <div class="value" style="font-size:18px;line-height:1.25;">{{ $totalConsumed }}</div>
+      @if($consumedPct !== null)
+        <div class="bar"><div class="fill" style="width:{{ min(100, $consumedPct) }}%"></div></div>
+        <div class="meta">{{ $consumedPct }}% of estimated value consumed</div>
       @endif
       <div style="margin-top:6px;font-size:11px;color:var(--muted);padding-top:8px;border-top:1px solid var(--rule-soft);">BDT {{ number_format($totalConsumedValue, 0) }}</div>
     </div>
     <div class="kpi remaining">
       <div class="label">Remaining</div>
-      <div class="value">{{ number_format(max(0, $totalEstimated - $totalConsumed), 2) }}</div>
-      <div class="meta">Units available</div>
+      <div class="value" style="font-size:18px;line-height:1.25;">{{ $totalRemaining }}</div>
+      <div class="meta">Left from estimate</div>
       <div style="margin-top:6px;font-size:11px;color:var(--muted);padding-top:8px;border-top:1px solid var(--rule-soft);">BDT {{ number_format($totalRemainingValue, 0) }}</div>
     </div>
     <div class="kpi over">
       <div class="label">Over Consumption</div>
-      <div class="value">{{ number_format($totalOver, 2) }}</div>
+      <div class="value" style="font-size:18px;line-height:1.25;">{{ $totalOver }}</div>
       <div class="meta">From {{ $overCount }} over-consumed material{{ $overCount !== 1 ? 's' : '' }}</div>
       <div style="margin-top:6px;font-size:11px;color:var(--danger);padding-top:8px;border-top:1px solid var(--danger-bd);">BDT {{ number_format($totalOverValue, 0) }}</div>
     </div>

@@ -8,6 +8,7 @@ use App\Models\Product;
 use App\Models\Project;
 use App\Models\StockBalance;
 use App\Models\Store;
+use App\Support\UnitTotals;
 use Illuminate\Contracts\View\View;
 use Illuminate\Database\Eloquent\Builder;
 use Livewire\Component;
@@ -75,10 +76,16 @@ abstract class BaseBalanceReport extends Component
         $query = $this->baseQuery();
 
         $summary = (clone $query)->selectRaw(
-            'COALESCE(SUM(quantity), 0) AS total_qty,
-             COALESCE(SUM(total_value), 0) AS total_value,
+            'COALESCE(SUM(total_value), 0) AS total_value,
              COUNT(*) AS total_rows'
         )->first();
+
+        $qtyByProduct = (clone $query)
+            ->setEagerLoads([])
+            ->with('product:id,unit,product_unit_id')
+            ->groupBy('product_id')
+            ->selectRaw('product_id, SUM(quantity) AS total_qty')
+            ->get();
 
         $balances = (clone $query)
             ->orderByDesc('quantity')
@@ -102,7 +109,11 @@ abstract class BaseBalanceReport extends Component
                 ['value' => StoreType::OFFICE->value, 'label' => StoreType::OFFICE->label()],
                 ['value' => StoreType::PROJECT->value, 'label' => StoreType::PROJECT->label()],
             ],
-            'totalQty' => (float) ($summary->total_qty ?? 0),
+            'totalQty' => UnitTotals::format(
+                $qtyByProduct,
+                fn ($row): float => (float) $row->total_qty,
+                fn ($row): ?string => $row->product?->unit_name
+            ),
             'totalValue' => (float) ($summary->total_value ?? 0),
             'totalRows' => (int) ($summary->total_rows ?? 0),
         ])->layout('layouts.admin.admin');

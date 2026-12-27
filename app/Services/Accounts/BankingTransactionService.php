@@ -64,6 +64,10 @@ class BankingTransactionService
         int $userId
     ): Transaction {
         return DB::transaction(function () use ($request, $userId): Transaction {
+            // Lock and re-read, so a double click cannot post the same payment twice.
+            BankingPaymentRequest::query()->whereKey($request->id)->lockForUpdate()->firstOrFail();
+            $request->refresh();
+
             $this->validatePaymentRequest($request);
 
             $sourceType = $request->source_type;
@@ -374,6 +378,12 @@ class BankingTransactionService
             ->with(['payroll.employee:id,name'])
             ->findOrFail($paymentId);
 
+        $advance = EmployeeAdvance::query()->lockForUpdate()->findOrFail($advanceId);
+
+        if ((float) $request->debit_amount > (float) $advance->remaining_amount + 0.001) {
+            throw new \DomainException('Recovery amount exceeds the remaining balance of this advance.');
+        }
+
         // Create balanced double-entry using stored amounts
         $transaction = $this->ledger->post(
             [
@@ -418,8 +428,6 @@ class BankingTransactionService
         ]);
 
         // Record the advance adjustment and update advance status
-        $advance = EmployeeAdvance::query()->lockForUpdate()->findOrFail($advanceId);
-
         EmployeeAdvanceAdjustment::query()->create([
             'employee_advance_id' => $advance->id,
             'payroll_id' => $payment->payroll_id,
@@ -544,14 +552,31 @@ class BankingTransactionService
 
         $invoice = PurchaseInvoice::query()
             ->with(['supplier:id,name'])
+            ->lockForUpdate()
             ->findOrFail($request->sourceable_id);
+
+        if (! $invoice->status->isPosted()) {
+            throw new \DomainException('Invoice is not in a posted state.');
+        }
+
+        // Another payment may have been completed since this one was requested. Work out
+        // the due from the ledger, because a stored due can be out of date.
+        $invoiceService = app(\App\Services\Inventory\PurchaseInvoiceService::class);
+        $invoiceService->syncPaymentStatus($invoice);
+        $invoice->refresh();
+
+        if ((float) $request->amount > (float) $invoice->due_amount + 0.001) {
+            throw new \DomainException(
+                'Payment amount exceeds the invoice due amount (৳ '.number_format((float) $invoice->due_amount, 2).').'
+            );
+        }
 
         // Create balanced double-entry using stored amounts
         $transaction = $this->ledger->post(
             [
                 'datetime' => now()->format('Y-m-d H:i:s'),
                 'type' => TransactionType::SUPPLIER_PAYMENT->value,
-                'reference_type' => $request->sourceable_type,
+                'reference_type' => 'purchase_invoice',
                 'reference_id' => $request->sourceable_id,
                 'reference_no' => $request->reference_no ?? $invoice->invoice_no,
                 'voucher_no' => $request->voucher_no,
@@ -586,7 +611,7 @@ class BankingTransactionService
         ]);
 
         // Recalculate the invoice's paid/due/status from its payment ledger lines.
-        app(\App\Services\Inventory\PurchaseInvoiceService::class)->syncPaymentStatus($invoice);
+        $invoiceService->syncPaymentStatus($invoice);
 
         return $transaction;
     }

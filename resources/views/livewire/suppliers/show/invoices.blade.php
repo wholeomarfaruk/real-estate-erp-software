@@ -349,7 +349,7 @@
                 </span>
                 <div class="right">
                     <button class="btn" wire:click="closePay">{{ $isDue ? 'Cancel' : 'Close' }}</button>
-                    @if ($isDue)
+                    @if ($isDue && auth()->user()?->can('accounts.payment.create'))
                         @if ($payMode === 'advance')
                             <button class="btn btn-primary" wire:click="applyAdvancePayment" wire:loading.attr="disabled" wire:target="applyAdvancePayment"
                                 @disabled(! $payFundId)>
