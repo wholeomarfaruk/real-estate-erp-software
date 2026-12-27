@@ -848,22 +848,22 @@ Route::prefix('reports/projects')->name('reports.projects.')->group(function () 
 
     Route::get('/property-list/pdf',
         [App\Http\Controllers\Admin\Reports\PropertyListExportController::class, 'pdf'])
-        ->middleware('can:reports.projects.export')
+        ->middleware(['can:reports.projects.property-list.view', 'can:reports.projects.export'])
         ->name('property-list.pdf');
 
     Route::get('/property-list/excel',
         [App\Http\Controllers\Admin\Reports\PropertyListExportController::class, 'excel'])
-        ->middleware('can:reports.projects.export')
+        ->middleware(['can:reports.projects.property-list.view', 'can:reports.projects.export'])
         ->name('property-list.excel');
 
     Route::get('/property-list/print',
         [App\Http\Controllers\Admin\Reports\PropertyListExportController::class, 'print'])
-        ->middleware('can:reports.projects.export')
+        ->middleware(['can:reports.projects.property-list.view', 'can:reports.projects.export'])
         ->name('property-list.print');
 
     Route::get('/property-list/print-standalone',
         [App\Http\Controllers\Admin\Reports\PropertyListExportController::class, 'printStandalone'])
-        ->middleware('can:reports.projects.export')
+        ->middleware(['can:reports.projects.property-list.view', 'can:reports.projects.export'])
         ->name('property-list.print-standalone');
 });
 

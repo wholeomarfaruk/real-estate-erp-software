@@ -25,10 +25,12 @@
             <p class="text-xs text-gray-500">Total Qty</p>
             <p class="mt-1 break-words text-lg font-semibold text-emerald-700">{{ $totalQty }}</p>
         </div>
+        @if ($showValue)
         <div class="rounded-2xl border border-gray-200 bg-white px-4 py-3">
             <p class="text-xs text-gray-500">Total Value</p>
             <p class="mt-1 text-xl font-semibold text-indigo-700">{{ number_format($totalValue, 2) }}</p>
         </div>
+        @endif
     </div>
 
     <div class="inv-filter-box mt-4 rounded-2xl border border-gray-200 bg-white p-5" x-data="invFilters">
@@ -112,8 +114,12 @@
                         <th class="px-4 py-3 text-left text-xs font-medium text-gray-500">Type</th>
                         <th class="px-4 py-3 text-left text-xs font-medium text-gray-500">Project</th>
                         <th class="px-4 py-3 text-right text-xs font-medium text-gray-500">Qty</th>
+                        @if ($showValue)
                         <th class="px-4 py-3 text-right text-xs font-medium text-gray-500">Avg Rate</th>
+                        @endif
+                        @if ($showValue)
                         <th class="px-4 py-3 text-right text-xs font-medium text-gray-500">Total Value</th>
+                        @endif
                         <th class="px-4 py-3 text-right text-xs font-medium text-gray-500">Min Stock</th>
                     </tr>
                 </thead>
@@ -138,8 +144,12 @@
                             </td>
                             <td data-label="Project" class="px-4 py-3 text-sm text-gray-700">{{ $balance->store?->project?->name ?? 'N/A' }}</td>
                             <td data-label="Qty" class="px-4 py-3 text-right text-sm text-gray-700">{{ number_format((float) $balance->quantity, 3) }} <x-unit :of="$balance->product?->unit_name" /></td>
+                            @if ($showValue)
                             <td data-label="Avg Rate" class="px-4 py-3 text-right text-sm text-gray-700">{{ number_format((float) $balance->avg_unit_price, 2) }}</td>
+                            @endif
+                            @if ($showValue)
                             <td data-label="Total Value" class="px-4 py-3 text-right text-sm text-gray-700">{{ number_format((float) $balance->total_value, 2) }}</td>
+                            @endif
                             <td data-label="Min Stock" class="px-4 py-3 text-right text-sm text-gray-700">{{ number_format((float) ($balance->product?->minimum_stock_level ?? 0), 3) }} <x-unit :of="$balance->product?->unit_name" /></td>
                         </tr>
                     @empty

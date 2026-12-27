@@ -132,6 +132,12 @@ trait InteractsWithInventoryAccess
         return $this->hasInventoryWideAccess($this->inventoryGlobalAccessPermissions());
     }
 
+    /** Site engineers work with quantities of their own stores; purchase prices are not shown to them in reports. */
+    protected function canSeeStockValue(): bool
+    {
+        return $this->canViewAllStores();
+    }
+
     /**
      * @return int[]
      */

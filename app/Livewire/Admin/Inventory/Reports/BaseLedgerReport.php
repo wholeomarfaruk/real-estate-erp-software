@@ -125,7 +125,8 @@ abstract class BaseLedgerReport extends Component
             'movements' => $movements,
             'products' => Product::query()->active()->orderBy('name')->get(['id', 'name', 'sku', 'unit']),
             'stores' => $storesQuery->get(['id', 'name', 'code']),
-            'projects' => Project::query()->orderBy('name')->get(['id', 'name']),
+            'showValue' => $this->canSeeStockValue(),
+            'projects' => Project::query()->when(! $this->canViewAllStores(), fn (Builder $query): Builder => $query->visibleTo(auth()->user()))->orderBy('name')->get(['id', 'name']),
             'suppliers' => Supplier::query()->active()->orderBy('name')->get(['id', 'name']),
             'movementTypes' => collect(StockMovementType::cases())
                 ->map(fn (StockMovementType $type): array => ['value' => $type->value, 'label' => $type->label()])

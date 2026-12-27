@@ -117,6 +117,16 @@ return [
                 ['Stock Receive', 'admin.inventory.stock-receives.index', 'inventory.stock.receive.view'],
                 ['Stores', 'admin.inventory.stores.index', 'inventory.store.view'],
             ],
+            'Reports' => [
+                ['Stock In & Out', 'admin.inventory.reports.stock-movement', 'inventory.stock.ledger.view'],
+                ['Project Ledger', 'admin.inventory.reports.project-ledger', 'inventory.stock.ledger.view'],
+                ['Received from Suppliers', 'admin.inventory.reports.supplier-purchase-history', 'inventory.stock.ledger.view'],
+                ['Low Stock', 'admin.inventory.reports.low-stock', 'inventory.stock.report.view'],
+                ['Out of Stock', 'admin.inventory.reports.out-of-stock', 'inventory.stock.report.view'],
+                ['Material Prices', 'admin.inventory.reports.product-cost', 'inventory.report.view'],
+                ['Stock Report', 'admin.reports.inventory.stocks-report', 'reports.inventory.stocks-report.view'],
+                ['Project List', 'admin.reports.projects.project-list', 'reports.projects.project-list.view'],
+            ],
         ],
     ],
 

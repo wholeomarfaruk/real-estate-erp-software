@@ -937,7 +937,8 @@
 
                                             @if (auth()->user()?->can('inventory.stock.report.view') || auth()->user()?->can('inventory.report.view'))
                                                 @foreach ($summaryReportRoutes as $label => $routeName)
-                                                    @if (Route::has($routeName) && auth()->user()?->can($routeName === 'admin.inventory.reports.product-cost' ? 'inventory.report.view' : 'inventory.stock.report.view'))
+                                                    @if (Route::has($routeName) && auth()->user()?->can($routeName === 'admin.inventory.reports.product-cost' ? 'inventory.report.view' : 'inventory.stock.report.view')
+                                                        && ! ($routeName === 'admin.inventory.reports.store-stock-value' && auth()->user()->seesOnlyOwnProjects()))
                                                         <a href="{{ route($routeName) }}"
                                                             class="hover:text-gray-200 cursor-pointer block text-xs pl-2">
                                                             {{ $label }}

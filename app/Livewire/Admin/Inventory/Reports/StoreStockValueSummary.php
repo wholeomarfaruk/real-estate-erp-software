@@ -34,6 +34,7 @@ class StoreStockValueSummary extends Component
     public function mount(): void
     {
         $this->authorizePermission('inventory.stock.report.view');
+        abort_unless($this->canSeeStockValue(), 403, 'Unauthorized action.');
     }
 
     public function updated(string $name): void
@@ -56,6 +57,7 @@ class StoreStockValueSummary extends Component
     public function render(): View
     {
         $this->authorizePermission('inventory.stock.report.view');
+        abort_unless($this->canSeeStockValue(), 403, 'Unauthorized action.');
 
         $query = $this->baseQuery();
 

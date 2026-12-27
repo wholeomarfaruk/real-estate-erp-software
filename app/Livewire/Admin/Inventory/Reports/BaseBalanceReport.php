@@ -104,7 +104,8 @@ abstract class BaseBalanceReport extends Component
             'balances' => $balances,
             'products' => Product::query()->active()->orderBy('name')->get(['id', 'name', 'sku', 'unit']),
             'stores' => $storesQuery->get(['id', 'name', 'code', 'type', 'project_id']),
-            'projects' => Project::query()->orderBy('name')->get(['id', 'name']),
+            'showValue' => $this->canSeeStockValue(),
+            'projects' => Project::query()->when(! $this->canViewAllStores(), fn (Builder $query): Builder => $query->visibleTo(auth()->user()))->orderBy('name')->get(['id', 'name']),
             'storeTypes' => [
                 ['value' => StoreType::OFFICE->value, 'label' => StoreType::OFFICE->label()],
                 ['value' => StoreType::PROJECT->value, 'label' => StoreType::PROJECT->label()],

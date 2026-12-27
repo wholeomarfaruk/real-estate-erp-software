@@ -29,10 +29,12 @@
             <p class="text-xs text-gray-500">Total Out Qty</p>
             <p class="mt-1 break-words text-lg font-semibold text-rose-700">{{ $totalOutQty }}</p>
         </div>
+        @if ($showValue)
         <div class="rounded-2xl border border-gray-200 bg-white px-4 py-3">
             <p class="text-xs text-gray-500">Total Value</p>
             <p class="mt-1 text-xl font-semibold text-indigo-700">{{ number_format($totalValue, 2) }}</p>
         </div>
+        @endif
     </div>
 
     <div class="inv-filter-box mt-4 rounded-2xl border border-gray-200 bg-white p-5" x-data="invFilters">
@@ -139,8 +141,12 @@
                         <th class="px-4 py-3 text-left text-xs font-medium text-gray-500">Movement</th>
                         <th class="px-4 py-3 text-right text-xs font-medium text-gray-500">In Qty</th>
                         <th class="px-4 py-3 text-right text-xs font-medium text-gray-500">Out Qty</th>
+                        @if ($showValue)
                         <th class="px-4 py-3 text-right text-xs font-medium text-gray-500">Rate</th>
+                        @endif
+                        @if ($showValue)
                         <th class="px-4 py-3 text-right text-xs font-medium text-gray-500">Total</th>
+                        @endif
                         <th class="px-4 py-3 text-left text-xs font-medium text-gray-500">Remarks</th>
                     </tr>
                 </thead>
@@ -183,8 +189,12 @@
                             <td data-label="Out Qty" class="px-4 py-3 text-right text-sm text-rose-700">
                                 {{ $direction === 'out' ? number_format((float) $movement->quantity, 3) : '-' }} <x-unit :of="$direction === 'out' ? $movement->product?->unit_name : null" />
                             </td>
+                            @if ($showValue)
                             <td data-label="Rate" class="px-4 py-3 text-right text-sm text-gray-700">{{ number_format((float) $movement->unit_price, 2) }}</td>
+                            @endif
+                            @if ($showValue)
                             <td data-label="Total" class="px-4 py-3 text-right text-sm text-gray-700">{{ number_format((float) $movement->total_price, 2) }}</td>
+                            @endif
                             <td data-label="Remarks" class="px-4 py-3 text-sm text-gray-700">{{ $movement->remarks ?: 'N/A' }}</td>
                         </tr>
                     @empty

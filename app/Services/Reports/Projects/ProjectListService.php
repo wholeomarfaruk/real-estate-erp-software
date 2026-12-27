@@ -18,6 +18,7 @@ class ProjectListService
     public function build(array $filters): array
     {
         $query = Project::query()
+            ->when(auth()->user(), fn ($query, $user) => $query->visibleTo($user))
             ->with(['chiefEngineer:id,name', 'siteEngineer:id,name'])
             ->withCount('units')
             ->addSelect([

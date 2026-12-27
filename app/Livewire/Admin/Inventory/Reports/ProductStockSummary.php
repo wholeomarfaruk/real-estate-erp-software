@@ -74,6 +74,7 @@ class ProductStockSummary extends Component
         return view('livewire.admin.inventory.reports.product-stock-summary', [
             'pageTitle' => 'Product Stock Summary',
             'pageDescription' => 'Aggregated quantity and value by product across stores.',
+            'showValue' => $this->canSeeStockValue(),
             'rows' => $rows,
             'products' => Product::query()->active()->orderBy('name')->get(['id', 'name', 'sku', 'unit']),
             'storeTypes' => [

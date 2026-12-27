@@ -461,6 +461,13 @@ class AssignPermissionSeeder extends Seeder
                 'project.view',
                 'project.estimate.create',
                 'inventory.site_engineer.stock.view',
+                'inventory.stock.ledger.view',
+                'inventory.stock.report.view',
+                'inventory.report.view',
+                'reports.inventory.stocks-report.view',
+                'reports.inventory.export',
+                'reports.projects.project-list.view',
+                'reports.projects.export',
             ])
             ->get();
 
@@ -559,6 +566,8 @@ class AssignPermissionSeeder extends Seeder
                 'inventory.stock.consumption.view',
                 'inventory.stock.consumption.create',
                 'inventory.stock.consumption.update',
+                'inventory.stock.ledger.view',
+                'inventory.stock.report.view',
             ])
             ->get();
 

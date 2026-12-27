@@ -1,0 +1,55 @@
+<?php
+
+namespace Database\Seeders;
+
+use Illuminate\Database\Seeder;
+use Spatie\Permission\Models\Permission;
+use Spatie\Permission\Models\Role;
+use Spatie\Permission\PermissionRegistrar;
+
+/**
+ * Gives existing roles their new permissions on a database that is already in use:
+ *
+ *     php artisan db:seed --class=NewRolePermissionSeeder --force
+ *
+ * Only adds, so permissions set by hand on the Roles page stay, and it can run any number of times.
+ * (AssignPermissionSeeder resets every role to its defaults; it is for new installs.)
+ * Add new permissions here instead of writing a migration, and to AssignPermissionSeeder too.
+ * Take a line out once it is live if the role may lose that permission by hand later.
+ */
+class NewRolePermissionSeeder extends Seeder
+{
+    /** @var array<string, string[]> role => permissions */
+    private const GRANTS = [
+        // Reports of their own project stores, without prices.
+        'engineer' => [
+            'inventory.stock.ledger.view',
+            'inventory.stock.report.view',
+        ],
+        // Reports of every store, with prices, and of the projects assigned to them.
+        'chiefengineer' => [
+            'inventory.stock.ledger.view',
+            'inventory.stock.report.view',
+            'inventory.report.view',
+            'reports.inventory.stocks-report.view',
+            'reports.inventory.export',
+            'reports.projects.project-list.view',
+            'reports.projects.export',
+        ],
+    ];
+
+    public function run(): void
+    {
+        app(PermissionRegistrar::class)->forgetCachedPermissions();
+
+        foreach (self::GRANTS as $roleName => $permissions) {
+            foreach ($permissions as $permission) {
+                Permission::findOrCreate($permission, 'web');
+            }
+
+            Role::query()->where('name', $roleName)->where('guard_name', 'web')->first()?->givePermissionTo($permissions);
+        }
+
+        app(PermissionRegistrar::class)->forgetCachedPermissions();
+    }
+}

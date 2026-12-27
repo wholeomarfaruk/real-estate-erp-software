@@ -18,6 +18,7 @@
                 <h1 class="text-4xl font-bold text-slate-900">Project List</h1>
                 <p class="text-slate-600 mt-2">All projects with type, location, area, budget, progress and counts.</p>
             </div>
+            @can('reports.category.view')
             <a href="{{ route('admin.reports.category', 'project') }}"
                class="flex items-center gap-2 px-4 py-2 text-slate-600 hover:text-slate-900 hover:bg-white rounded-lg transition">
                 <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -25,6 +26,7 @@
                 </svg>
                 Back
             </a>
+            @endcan
         </div>
 
         {{-- Filters --}}
@@ -84,11 +86,13 @@
         </div>
 
         {{-- Export Buttons --}}
+        @can('reports.projects.export')
         <div class="flex gap-3 mb-6">
             <a href="{{ $printUrl }}" target="_blank" class="inline-flex items-center gap-2 px-4 py-2 bg-white text-slate-700 border border-slate-200 rounded-lg hover:bg-slate-50 font-medium text-sm transition">Print</a>
             <a href="{{ $pdfUrl }}" class="inline-flex items-center gap-2 px-4 py-2 bg-white text-slate-700 border border-slate-200 rounded-lg hover:bg-slate-50 font-medium text-sm transition">PDF</a>
             <a href="{{ $excelUrl }}" class="inline-flex items-center gap-2 px-4 py-2 bg-white text-slate-700 border border-slate-200 rounded-lg hover:bg-slate-50 font-medium text-sm transition">Excel</a>
         </div>
+        @endcan
 
         {{-- Table --}}
         <div class="bg-white rounded-xl shadow-sm border border-slate-200 overflow-hidden">

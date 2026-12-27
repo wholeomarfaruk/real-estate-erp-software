@@ -25,10 +25,12 @@
             <p class="text-xs text-gray-500">Total Qty</p>
             <p class="mt-1 break-words text-lg font-semibold text-emerald-700">{{ $totalQty }}</p>
         </div>
+        @if ($showValue)
         <div class="rounded-2xl border border-gray-200 bg-white px-4 py-3">
             <p class="text-xs text-gray-500">Total Value</p>
             <p class="mt-1 text-xl font-semibold text-indigo-700">{{ number_format($totalValue, 2) }}</p>
         </div>
+        @endif
     </div>
 
     <div class="inv-filter-box mt-4 rounded-2xl border border-gray-200 bg-white p-5" x-data="invFilters">
@@ -91,8 +93,12 @@
                     <tr class="border-b border-gray-100 bg-gray-50">
                         <th class="px-4 py-3 text-left text-xs font-medium text-gray-500">Product</th>
                         <th class="px-4 py-3 text-right text-xs font-medium text-gray-500">Qty</th>
+                        @if ($showValue)
                         <th class="px-4 py-3 text-right text-xs font-medium text-gray-500">Avg Rate</th>
+                        @endif
+                        @if ($showValue)
                         <th class="px-4 py-3 text-right text-xs font-medium text-gray-500">Total Value</th>
+                        @endif
                     </tr>
                 </thead>
                 <tbody class="divide-y divide-gray-100">
@@ -103,8 +109,12 @@
                                 <p class="text-xs text-gray-500">{{ $row->product_sku ?: 'No SKU' }}</p>
                             </td>
                             <td data-label="Qty" class="px-4 py-3 text-right text-sm text-gray-700">{{ number_format((float) $row->quantity, 3) }} <x-unit :of="$row->product_unit" /></td>
+                            @if ($showValue)
                             <td data-label="Avg Rate" class="px-4 py-3 text-right text-sm text-gray-700">{{ number_format((float) $row->avg_unit_price, 2) }}</td>
+                            @endif
+                            @if ($showValue)
                             <td data-label="Total Value" class="px-4 py-3 text-right text-sm text-gray-700">{{ number_format((float) $row->total_value, 2) }}</td>
+                            @endif
                         </tr>
                     @empty
                         <tr>
