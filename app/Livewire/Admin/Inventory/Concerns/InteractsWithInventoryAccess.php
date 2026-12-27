@@ -26,6 +26,11 @@ trait InteractsWithInventoryAccess
             return true;
         }
 
+        // Site engineers stay on their own project stores, whatever else their role allows.
+        if ($user->seesOnlyOwnProjects() && ! $user->hasRole('storemanager')) {
+            return false;
+        }
+
         return $permissions !== [] && $user->canAny($permissions);
     }
 

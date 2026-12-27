@@ -105,6 +105,7 @@ return [
         'menu'        => [
             'Work' => [
                 ['Dashboard', 'admin.dashboard', null],
+                ['My Store Stock', 'admin.inventory.site_engineer.stock', 'inventory.site_engineer.stock.view'],
                 ['My Stock Requests', 'admin.inventory.site_engineer.stock-requests.index', 'inventory.site_engineer.stock_request.view'],
                 ['Projects', 'admin.projects.list', 'project.view'],
             ],

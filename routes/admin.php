@@ -398,6 +398,9 @@ Route::get('/inventory/stock-requests/{stockRequest}/view', App\Livewire\Admin\I
 Route::get('/inventory/stock-requests/{stockRequest}/edit', App\Livewire\Admin\Inventory\StockRequest\StockRequestForm::class)->name('inventory.stock-requests.edit');
 //for site engineer
 // inventory stock requests
+Route::get('/inventory/site-engineer/stock', App\Livewire\Admin\Inventory\SiteEngineer\MyStoreStock::class)
+    ->middleware('can:inventory.site_engineer.stock.view')
+    ->name('inventory.site_engineer.stock');
 Route::get('/inventory/site-engineer/stock-requests', App\Livewire\Admin\Inventory\SiteEngineer\StockRequest\StockRequestList::class)->name('inventory.site_engineer.stock-requests.index');
 Route::get('/inventory/site-engineer/stock-requests/create', App\Livewire\Admin\Inventory\SiteEngineer\StockRequest\StockRequestForm::class)->name('inventory.site_engineer.stock-requests.create');
 Route::get('/inventory/site-engineer/stock-requests/{stockRequest}/view', App\Livewire\Admin\Inventory\SiteEngineer\StockRequest\StockRequestView::class)->name('inventory.site_engineer.stock-requests.view');

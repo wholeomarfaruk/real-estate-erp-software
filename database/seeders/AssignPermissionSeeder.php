@@ -544,11 +544,18 @@ class AssignPermissionSeeder extends Seeder
                 // 'inventory.stock_request.delete',
                 'section.general.access',
 
+                'project.view',
+                'inventory.site_engineer.stock.view',
                 'inventory.site_engineer.stock_request.create',
                 'inventory.site_engineer.stock_request.update',
                 'inventory.site_engineer.stock_request.view',
                 'inventory.site_engineer.stock_request.delete',
                 'inventory.site_engineer.stock_request.submit',
+                'inventory.stock.transfer.view',
+                'inventory.stock.transfer.complete',
+                'inventory.stock.consumption.view',
+                'inventory.stock.consumption.create',
+                'inventory.stock.consumption.update',
             ])
             ->get();
 

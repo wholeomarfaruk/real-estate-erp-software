@@ -243,6 +243,7 @@ class PermissionSeeder extends Seeder
             ['name' => 'accounts.reports.statement.export'],
             ['name' => 'accounts.report.view'],
             ['name' => 'inventory.report.view'],
+            ['name' => 'inventory.site_engineer.stock.view'],
             ['name' => 'inventory.site_engineer.stock_request.received'],
             ['name' => 'inventory.site_engineer.stock_request.reject'],
             ['name' => 'inventory.site_engineer.stock_request.create'],
