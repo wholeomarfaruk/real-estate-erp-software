@@ -21,6 +21,16 @@ class StockRequestService
         return 'SRQ-'.str_pad((string) ($lastId + 1), 6, '0', STR_PAD_LEFT);
     }
 
+    /** The number shown on a new form may be taken by someone else before the form is saved. */
+    public function freeRequestNo(string $requestNo): string
+    {
+        $isGenerated = (bool) preg_match('/^SRQ-\d+$/', $requestNo);
+
+        return $isGenerated && StockRequest::query()->where('request_no', $requestNo)->exists()
+            ? $this->generateRequestNo()
+            : $requestNo;
+    }
+
     public function submitRequest(StockRequest $stockRequest, ?int $userId = null): StockRequest
     {
         $actorId = $this->resolveActorId($userId);
@@ -43,6 +53,8 @@ class StockRequestService
                 'status' => StockRequestStatus::PENDING->value,
                 'requested_by' => $actorId,
             ]);
+
+            DB::afterCommit(fn () => app(StockRequestNotifier::class)->requestSubmitted($lockedRequest));
 
             return $lockedRequest->refresh();
         });

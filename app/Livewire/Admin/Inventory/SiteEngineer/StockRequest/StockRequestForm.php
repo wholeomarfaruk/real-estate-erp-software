@@ -254,6 +254,10 @@ class StockRequestForm extends Component
 
         $this->normalizeItems();
 
+        if (! $this->editMode) {
+            $this->request_no = app(StockRequestService::class)->freeRequestNo($this->request_no);
+        }
+
         $validated = $this->validate($this->rules(), $this->messages());
 
         $this->ensureNoDuplicateItems($validated['items']);

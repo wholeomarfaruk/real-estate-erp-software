@@ -222,6 +222,10 @@ class StockRequestForm extends Component
             $this->ensureStoreAccessible((int) $this->requester_store_id);
         }
 
+        if (! $this->editMode) {
+            $this->request_no = app(StockRequestService::class)->freeRequestNo($this->request_no);
+        }
+
         $validated = $this->validate($this->rules(), $this->messages());
 
         $this->ensureStoreAccessible((int) $validated['requester_store_id']);
