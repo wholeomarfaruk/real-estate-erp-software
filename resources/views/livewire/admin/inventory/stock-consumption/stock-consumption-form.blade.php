@@ -117,7 +117,7 @@
                             @foreach ($items as $index => $item)
                                 <tr>
                                     <td data-label="Product *" class="px-4 py-3 min-w-[280px]">
-                                        <select wire:model="items.{{ $index }}.product_id" class="h-10 w-full rounded-lg border border-gray-300 px-3 text-sm text-gray-800 focus:border-indigo-500 focus:outline-none">
+                                        <select wire:model.live="items.{{ $index }}.product_id" class="h-10 w-full rounded-lg border border-gray-300 px-3 text-sm text-gray-800 focus:border-indigo-500 focus:outline-none">
                                             <option value="">Select product</option>
                                             @foreach ($products as $product)
                                                 <option value="{{ $product->id }}">{{ $product->name }}{{ $product->sku ? ' ('.$product->sku.')' : '' }}</option>
@@ -128,6 +128,7 @@
 
                                     <td data-label="Qty *" class="px-4 py-3 min-w-[130px]">
                                         <input type="number" min="0.001" step="0.001" wire:model.live="items.{{ $index }}.quantity" class="h-10 w-full rounded-lg border border-gray-300 px-3 text-sm text-gray-800 focus:border-indigo-500 focus:outline-none">
+                                        <x-unit :of="$products->firstWhere('id', (int) ($item['product_id'] ?? 0))?->unit_name" />
                                         <x-input-error for="items.{{ $index }}.quantity" class="mt-1" />
                                     </td>
 

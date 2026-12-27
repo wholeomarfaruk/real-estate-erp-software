@@ -151,7 +151,7 @@
             <tr>
                 <td class="text-center">{{ $i + 1 }}</td>
                 <td>{{ $item->product?->name ?? '—' }}</td>
-                <td class="text-right">{{ number_format((float)$item->qty, 2) }}</td>
+                <td class="text-right">{{ number_format((float)$item->qty, 2) }} {{ $item->product?->unit_name }}</td>
                 <td class="text-right">{{ number_format((float)$item->unit_price, 2) }}</td>
                 <td class="text-right">{{ (float)$item->discount_amount > 0 ? number_format((float)$item->discount_amount, 2) : '—' }}</td>
                 <td class="text-right">{{ number_format((float)$item->total_amount, 2) }}</td>

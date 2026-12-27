@@ -208,7 +208,7 @@ class Dashboard extends Component
 
         // ── Stock low alert ────────────────────────────────────────────────
         $lowStockItems = ($isStore || $isAdmin)
-            ? StockBalance::with(['product:id,name', 'store:id,name'])
+            ? StockBalance::with(['product:id,name,unit', 'store:id,name'])
                 ->whereRaw('quantity <= 5')
                 ->orderBy('quantity')
                 ->limit(6)

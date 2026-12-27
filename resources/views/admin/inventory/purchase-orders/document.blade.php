@@ -203,7 +203,7 @@
                             </span>
                         </td>
                         <td>{{ number_format((float) $item->quantity, 3) }}</td>
-                        <td>{{ $item->unit ?: 'N/A' }}</td>
+                        <td>{{ $item->unit_name ?? 'N/A' }}</td>
                         <td>
                             {{ $item->supplier?->name ?? $purchaseOrder->supplier?->name ?? 'N/A' }}<br>
                             <span class="muted">

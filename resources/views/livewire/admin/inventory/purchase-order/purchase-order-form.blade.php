@@ -301,7 +301,7 @@
                         @if ($selectedProduct->sku) ({{ $selectedProduct->sku }}) @endif
                     </p>
                     <p class="mt-1 text-sm text-gray-600">
-                        <span class="font-medium">Quantity:</span> {{ number_format((float) ($selectedItem['quantity'] ?? 0), 3) }}
+                        <span class="font-medium">Quantity:</span> {{ number_format((float) ($selectedItem['quantity'] ?? 0), 3) }} <x-unit :of="$selectedProduct->unit_name" />
                     </p>
                 </div>
             @endif
@@ -316,7 +316,7 @@
                             $totalRequested = $matchingItems->sum('approved_quantity') ?: $matchingItems->sum('quantity');
                         @endphp
                         <option value="{{ $request->id }}">
-                            {{ $request->request_no }} — {{ $request->requesterStore?->name }} ({{ number_format($totalRequested, 3) }} {{ $selectedProduct?->unit }})
+                            {{ $request->request_no }} — {{ $request->requesterStore?->name }} ({{ number_format($totalRequested, 3) }} {{ $selectedProduct?->unit_name }})
                         </option>
                     @endforeach
                 </select>
@@ -400,15 +400,15 @@
                                 <div class="mt-3 grid grid-cols-3 gap-2">
                                     <div class="rounded-lg bg-blue-50 px-3 py-2">
                                         <p class="text-xs text-blue-700">Requested</p>
-                                        <p class="mt-1 text-sm font-semibold text-blue-800">{{ number_format($requestedQty, 3) }}</p>
+                                        <p class="mt-1 text-sm font-semibold text-blue-800">{{ number_format($requestedQty, 3) }} <x-unit :of="$qProduct->unit_name" /></p>
                                     </div>
                                     <div class="rounded-lg bg-emerald-50 px-3 py-2">
                                         <p class="text-xs text-emerald-700">Fulfilled</p>
-                                        <p class="mt-1 text-sm font-semibold text-emerald-800">{{ number_format($fulfilledQty, 3) }}</p>
+                                        <p class="mt-1 text-sm font-semibold text-emerald-800">{{ number_format($fulfilledQty, 3) }} <x-unit :of="$qProduct->unit_name" /></p>
                                     </div>
                                     <div class="rounded-lg bg-amber-50 px-3 py-2">
                                         <p class="text-xs text-amber-700">Remaining</p>
-                                        <p class="mt-1 text-sm font-semibold text-amber-800">{{ number_format($remainingQty, 3) }}</p>
+                                        <p class="mt-1 text-sm font-semibold text-amber-800">{{ number_format($remainingQty, 3) }} <x-unit :of="$qProduct->unit_name" /></p>
                                     </div>
                                 </div>
                             </div>
@@ -420,15 +420,15 @@
                         <div class="grid grid-cols-3 gap-3 text-center">
                             <div>
                                 <p class="text-xs text-gray-500">Total Remaining</p>
-                                <p class="mt-1 text-base font-bold text-gray-800">{{ number_format($qTotalRemaining, 3) }}</p>
+                                <p class="mt-1 text-base font-bold text-gray-800">{{ number_format($qTotalRemaining, 3) }} <x-unit :of="$qProduct->unit_name" /></p>
                             </div>
                             <div>
                                 <p class="text-xs text-gray-500">Central Stock</p>
-                                <p class="mt-1 text-base font-bold text-gray-800">{{ number_format($qOfficeStock, 3) }}</p>
+                                <p class="mt-1 text-base font-bold text-gray-800">{{ number_format($qOfficeStock, 3) }} <x-unit :of="$qProduct->unit_name" /></p>
                             </div>
                             <div>
                                 <p class="text-xs font-semibold text-indigo-700">Need to Purchase</p>
-                                <p class="mt-1 text-xl font-bold text-indigo-800">{{ number_format($qNeedToPurchase, 3) }}</p>
+                                <p class="mt-1 text-xl font-bold text-indigo-800">{{ number_format($qNeedToPurchase, 3) }} <x-unit :of="$qProduct->unit_name" /></p>
                             </div>
                         </div>
                         <p class="mt-3 text-center text-xs text-indigo-600">
@@ -436,7 +436,7 @@
                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/>
                             </svg>
                             Confirming will auto-fill quantity with
-                            <strong>{{ number_format($qNeedToPurchase, 3) }} {{ $qProduct->unit }}</strong>
+                            <strong>{{ number_format($qNeedToPurchase, 3) }} {{ $qProduct->unit_name }}</strong>
                             — you can edit it on the form.
                         </p>
                     </div>
@@ -487,25 +487,25 @@
                     <div class="grid gap-3 sm:grid-cols-2">
                         <div class="rounded-lg bg-blue-50 px-4 py-3">
                             <p class="text-xs font-medium text-blue-700">Total Requested</p>
-                            <p class="mt-1 text-lg font-semibold text-blue-900">{{ number_format($linkedRequestDetails['total_requested'] ?? 0, 3) }}</p>
+                            <p class="mt-1 text-lg font-semibold text-blue-900">{{ number_format($linkedRequestDetails['total_requested'] ?? 0, 3) }} <x-unit :of="$linkedRequestDetails['product_unit'] ?? null" /></p>
                         </div>
                         <div class="rounded-lg bg-emerald-50 px-4 py-3">
                             <p class="text-xs font-medium text-emerald-700">Already Fulfilled</p>
-                            <p class="mt-1 text-lg font-semibold text-emerald-900">{{ number_format($linkedRequestDetails['total_fulfilled'] ?? 0, 3) }}</p>
+                            <p class="mt-1 text-lg font-semibold text-emerald-900">{{ number_format($linkedRequestDetails['total_fulfilled'] ?? 0, 3) }} <x-unit :of="$linkedRequestDetails['product_unit'] ?? null" /></p>
                         </div>
                         <div class="rounded-lg bg-amber-50 px-4 py-3">
                             <p class="text-xs font-medium text-amber-700">Remaining Qty</p>
-                            <p class="mt-1 text-lg font-semibold text-amber-900">{{ number_format($linkedRequestDetails['total_remaining'] ?? 0, 3) }}</p>
+                            <p class="mt-1 text-lg font-semibold text-amber-900">{{ number_format($linkedRequestDetails['total_remaining'] ?? 0, 3) }} <x-unit :of="$linkedRequestDetails['product_unit'] ?? null" /></p>
                         </div>
                         <div class="rounded-lg bg-slate-100 px-4 py-3">
                             <p class="text-xs font-medium text-slate-600">Central Stock</p>
-                            <p class="mt-1 text-lg font-semibold text-slate-800">{{ number_format($linkedRequestDetails['office_stock'] ?? 0, 3) }}</p>
+                            <p class="mt-1 text-lg font-semibold text-slate-800">{{ number_format($linkedRequestDetails['office_stock'] ?? 0, 3) }} <x-unit :of="$linkedRequestDetails['product_unit'] ?? null" /></p>
                         </div>
                     </div>
 
                     <div class="rounded-lg bg-indigo-50 px-4 py-3">
                         <p class="text-xs font-medium text-indigo-700">Need to Purchase</p>
-                        <p class="mt-1 text-2xl font-bold text-indigo-900">{{ number_format($linkedRequestDetails['need_to_purchase'] ?? 0, 3) }}</p>
+                        <p class="mt-1 text-2xl font-bold text-indigo-900">{{ number_format($linkedRequestDetails['need_to_purchase'] ?? 0, 3) }} <x-unit :of="$linkedRequestDetails['product_unit'] ?? null" /></p>
                     </div>
 
                     {{-- Per-request breakdown --}}
@@ -522,15 +522,15 @@
                                         <div class="mt-3 grid grid-cols-3 gap-2">
                                             <div class="rounded-lg bg-blue-50 px-3 py-2">
                                                 <p class="text-xs text-blue-700">Requested</p>
-                                                <p class="mt-0.5 text-sm font-semibold text-blue-900">{{ number_format($request['requested_quantity'], 3) }}</p>
+                                                <p class="mt-0.5 text-sm font-semibold text-blue-900">{{ number_format($request['requested_quantity'], 3) }} <x-unit :of="$linkedRequestDetails['product_unit'] ?? null" /></p>
                                             </div>
                                             <div class="rounded-lg bg-emerald-50 px-3 py-2">
                                                 <p class="text-xs text-emerald-700">Fulfilled</p>
-                                                <p class="mt-0.5 text-sm font-semibold text-emerald-900">{{ number_format($request['fulfilled_quantity'], 3) }}</p>
+                                                <p class="mt-0.5 text-sm font-semibold text-emerald-900">{{ number_format($request['fulfilled_quantity'], 3) }} <x-unit :of="$linkedRequestDetails['product_unit'] ?? null" /></p>
                                             </div>
                                             <div class="rounded-lg bg-amber-50 px-3 py-2">
                                                 <p class="text-xs text-amber-700">Remaining</p>
-                                                <p class="mt-0.5 text-sm font-semibold text-amber-900">{{ number_format($request['remaining_quantity'], 3) }}</p>
+                                                <p class="mt-0.5 text-sm font-semibold text-amber-900">{{ number_format($request['remaining_quantity'], 3) }} <x-unit :of="$linkedRequestDetails['product_unit'] ?? null" /></p>
                                             </div>
                                         </div>
                                     </div>

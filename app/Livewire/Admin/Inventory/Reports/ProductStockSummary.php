@@ -67,7 +67,7 @@ class ProductStockSummary extends Component
             'pageTitle' => 'Product Stock Summary',
             'pageDescription' => 'Aggregated quantity and value by product across stores.',
             'rows' => $rows,
-            'products' => Product::query()->active()->orderBy('name')->get(['id', 'name', 'sku']),
+            'products' => Product::query()->active()->orderBy('name')->get(['id', 'name', 'sku', 'unit']),
             'storeTypes' => [
                 ['value' => StoreType::OFFICE->value, 'label' => StoreType::OFFICE->label()],
                 ['value' => StoreType::PROJECT->value, 'label' => StoreType::PROJECT->label()],
@@ -101,6 +101,7 @@ class ProductStockSummary extends Component
             'stock_balances.product_id,
              products.name AS product_name,
              products.sku AS product_sku,
+             products.unit AS product_unit,
              COALESCE(SUM(stock_balances.quantity), 0) AS quantity,
              CASE
                  WHEN SUM(stock_balances.quantity) > 0
@@ -108,6 +109,6 @@ class ProductStockSummary extends Component
                  ELSE 0
              END AS avg_unit_price,
              COALESCE(SUM(stock_balances.total_value), 0) AS total_value'
-        )->groupBy('stock_balances.product_id', 'products.name', 'products.sku');
+        )->groupBy('stock_balances.product_id', 'products.name', 'products.sku', 'products.unit');
     }
 }

@@ -223,7 +223,7 @@ class StockAdjustmentForm extends Component
 
         return view('livewire.admin.inventory.stock-adjustment.stock-adjustment-form', [
             'stores' => $storesQuery->get(['id', 'name', 'code', 'type']),
-            'products' => Product::query()->active()->orderBy('name')->get(['id', 'name', 'sku']),
+            'products' => Product::query()->active()->orderBy('name')->get(['id', 'name', 'sku', 'unit']),
             'isLocked' => $this->isLocked,
             'isAdjustmentOut' => $this->adjustment_type === StockAdjustmentType::OUT->value,
             'grandTotal' => $this->grandTotal,

@@ -14,7 +14,7 @@ class PurchaseInvoicePdfController extends Controller
         $purchaseInvoice->load([
             'supplier',
             'purchaseOrder:id,po_no',
-            'items.product:id,name',
+            'items.product:id,name,unit',
             'creator:id,name',
             'approver:id,name',
             'bankingPaymentRequests' => fn ($q) => $q

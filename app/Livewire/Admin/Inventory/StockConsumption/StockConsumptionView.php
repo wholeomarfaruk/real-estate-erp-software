@@ -24,7 +24,7 @@ class StockConsumptionView extends Component
             'project:id,name,code',
             'creator:id,name',
             'poster:id,name',
-            'items.product:id,name,sku',
+            'items.product:id,name,sku,unit',
         ]);
 
         $this->ensureStoreAccessible((int) $this->stockConsumption->store_id);

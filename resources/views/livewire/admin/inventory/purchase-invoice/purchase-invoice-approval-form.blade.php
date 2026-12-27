@@ -88,7 +88,7 @@
                                         @endif
                                     </td>
                                     <td data-label="Qty" class="px-5 py-3 text-right text-sm text-gray-700">
-                                        {{ number_format($item['qty'], 3) }}
+                                        {{ number_format($item['qty'], 3) }} <x-unit :of="$item['product_unit']" />
                                     </td>
                                     <td data-label="Unit Price" class="px-5 py-3 text-right">
                                         @if ($isEditable)

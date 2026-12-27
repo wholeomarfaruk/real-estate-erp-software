@@ -184,7 +184,7 @@ class InventoryDashboard extends Component
     {
         return StockBalance::query()
             ->with([
-                'product:id,name,sku,minimum_stock_level',
+                'product:id,name,sku,minimum_stock_level,unit',
                 'store:id,name,code,type',
             ])
             ->where('quantity', '>', 0)
@@ -204,7 +204,7 @@ class InventoryDashboard extends Component
     private function topConsumedProducts(?array $storeIds)
     {
         return StockMovement::query()
-            ->with('product:id,name,sku')
+            ->with('product:id,name,sku,unit')
             ->selectRaw(
                 'product_id, COALESCE(SUM(quantity), 0) AS consumed_qty, COALESCE(SUM(total_price), 0) AS consumed_value'
             )

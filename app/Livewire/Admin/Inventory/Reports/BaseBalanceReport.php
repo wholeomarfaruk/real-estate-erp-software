@@ -95,7 +95,7 @@ abstract class BaseBalanceReport extends Component
             'pageTitle' => $this->pageTitle,
             'pageDescription' => $this->pageDescription,
             'balances' => $balances,
-            'products' => Product::query()->active()->orderBy('name')->get(['id', 'name', 'sku']),
+            'products' => Product::query()->active()->orderBy('name')->get(['id', 'name', 'sku', 'unit']),
             'stores' => $storesQuery->get(['id', 'name', 'code', 'type', 'project_id']),
             'projects' => Project::query()->orderBy('name')->get(['id', 'name']),
             'storeTypes' => [
@@ -112,7 +112,7 @@ abstract class BaseBalanceReport extends Component
     {
         $query = StockBalance::query()
             ->with([
-                'product:id,name,sku,minimum_stock_level',
+                'product:id,name,sku,minimum_stock_level,unit',
                 'store:id,name,code,type,project_id',
                 'store.project:id,name',
             ])

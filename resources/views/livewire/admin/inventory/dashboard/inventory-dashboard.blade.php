@@ -246,8 +246,8 @@
                                     <p class="text-sm text-gray-700">{{ $row->store?->name ?? 'N/A' }}</p>
                                     <p class="text-xs text-gray-500">{{ $row->store?->code ?? 'N/A' }}</p>
                                 </td>
-                                <td data-label="Qty" class="px-4 py-3 text-right text-sm text-orange-700">{{ number_format((float) $row->quantity, 3) }}</td>
-                                <td data-label="Min" class="px-4 py-3 text-right text-sm text-gray-700">{{ number_format((float) ($row->product?->minimum_stock_level ?? 0), 3) }}</td>
+                                <td data-label="Qty" class="px-4 py-3 text-right text-sm text-orange-700">{{ number_format((float) $row->quantity, 3) }} <x-unit :of="$row->product?->unit_name" /></td>
+                                <td data-label="Min" class="px-4 py-3 text-right text-sm text-gray-700">{{ number_format((float) ($row->product?->minimum_stock_level ?? 0), 3) }} <x-unit :of="$row->product?->unit_name" /></td>
                                 <td data-label="Avg Rate" class="px-4 py-3 text-right text-sm text-gray-700">{{ number_format((float) $row->avg_unit_price, 2) }}</td>
                                 <td data-label="Value" class="px-4 py-3 text-right text-sm text-gray-700">{{ number_format((float) $row->total_value, 2) }}</td>
                             </tr>
@@ -282,7 +282,7 @@
                                     <p class="text-sm font-medium text-gray-700">{{ $row->product?->name ?? 'N/A' }}</p>
                                     <p class="text-xs text-gray-500">{{ $row->product?->sku ?: 'No SKU' }}</p>
                                 </td>
-                                <td class="px-4 py-3 text-right text-sm text-rose-700">{{ number_format((float) ($row->consumed_qty ?? 0), 3) }}</td>
+                                <td class="px-4 py-3 text-right text-sm text-rose-700">{{ number_format((float) ($row->consumed_qty ?? 0), 3) }} <x-unit :of="$row->product?->unit_name" /></td>
                                 <td class="px-4 py-3 text-right text-sm text-gray-700">{{ number_format((float) ($row->consumed_value ?? 0), 2) }}</td>
                             </tr>
                         @empty

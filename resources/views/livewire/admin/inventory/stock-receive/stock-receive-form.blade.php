@@ -235,7 +235,7 @@
                                         <input type="hidden" wire:model="items.{{ $index }}.id">
                                         <input type="hidden"
                                             wire:model="items.{{ $index }}.purchase_order_item_id">
-                                        <select wire:model="items.{{ $index }}.product_id"
+                                        <select wire:model.live="items.{{ $index }}.product_id"
                                             @disabled($isLocked || $isStructureLocked || $poLinked)
                                             class="h-10 w-full rounded-lg border border-gray-300 px-3 text-sm text-gray-800 focus:border-indigo-500 focus:outline-none disabled:bg-gray-50 disabled:text-gray-500">
                                             <option value="">Select product</option>
@@ -250,7 +250,7 @@
 
                                     @if ($poLinked)
                                         <td data-label="{{ $isPostedAdjustmentMode ? 'Max Qty' : 'PO Pending' }}" class="px-4 py-3 min-w-[130px]">
-                                            <p class="text-sm text-gray-700">{{ number_format($pendingQty, 3) }}</p>
+                                            <p class="text-sm text-gray-700">{{ number_format($pendingQty, 3) }} <x-unit :of="$products->firstWhere('id', (int) ($item['product_id'] ?? 0))?->unit_name" /></p>
                                         </td>
                                     @endif
 
@@ -259,6 +259,7 @@
                                             wire:model.live="items.{{ $index }}.quantity"
                                             @disabled($isLocked)
                                             class="h-10 w-full rounded-lg border border-gray-300 px-3 text-sm text-gray-800 focus:border-indigo-500 focus:outline-none disabled:bg-gray-50 disabled:text-gray-500">
+                                        <x-unit :of="$products->firstWhere('id', (int) ($item['product_id'] ?? 0))?->unit_name" />
                                         <x-input-error for="items.{{ $index }}.quantity" class="mt-1" />
                                     </td>
 

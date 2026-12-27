@@ -169,8 +169,8 @@
                                     <p>SR Item #{{ $item->stock_receive_item_id ?? 'N/A' }}</p>
                                     <p class="text-xs text-gray-500">PO Item: {{ $item->purchase_order_item_id ?? 'N/A' }}</p>
                                 </td>
-                                <td data-label="Original Received Qty" class="px-5 py-4 text-sm text-gray-700">{{ number_format((float) ($item->stockReceiveItem?->quantity ?? 0), 3) }}</td>
-                                <td data-label="Return Qty" class="px-5 py-4 text-sm text-gray-700">{{ number_format((float) $item->quantity, 3) }}</td>
+                                <td data-label="Original Received Qty" class="px-5 py-4 text-sm text-gray-700">{{ number_format((float) ($item->stockReceiveItem?->quantity ?? 0), 3) }} <x-unit :of="$item->product?->unit_name" /></td>
+                                <td data-label="Return Qty" class="px-5 py-4 text-sm text-gray-700">{{ number_format((float) $item->quantity, 3) }} <x-unit :of="$item->product?->unit_name" /></td>
                                 <td data-label="Rate" class="px-5 py-4 text-sm text-gray-700">{{ number_format((float) $item->unit_price, 2) }}</td>
                                 <td data-label="Total" class="px-5 py-4 text-sm text-gray-700">{{ number_format((float) $item->total_price, 2) }}</td>
                                 <td data-label="Remarks" class="px-5 py-4 text-sm text-gray-700">{{ $item->remarks ?: 'N/A' }}</td>

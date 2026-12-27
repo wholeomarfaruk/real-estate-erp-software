@@ -31,6 +31,40 @@ class Product extends Model
         'status' => ProductStatus::class,
     ];
 
+    /** Keep the unit name and product_unit_id in step, whichever one a form fills. */
+    protected static function booted(): void
+    {
+        static::saving(function (Product $product): void {
+            $attributes = $product->getAttributes();
+            $name = trim((string) ($attributes['unit'] ?? ''));
+
+            if ($product->isDirty('unit') && $name !== '') {
+                $product->product_unit_id = ProductUnit::query()
+                    ->whereRaw('LOWER(name) = ?', [mb_strtolower($name)])
+                    ->value('id');
+            } elseif ($product->isDirty('product_unit_id')) {
+                $product->setAttribute('unit', ProductUnit::query()->whereKey($attributes['product_unit_id'] ?? null)->value('name'));
+            } elseif ($product->isDirty('unit')) {
+                $product->product_unit_id = null;
+            }
+        });
+    }
+
+    /**
+     * Unit name for display. Use this instead of `$product->unit`: the `unit`
+     * column hides the unit() relation of the same name.
+     */
+    public function getUnitNameAttribute(): ?string
+    {
+        $attributes = $this->getAttributes();
+
+        if (filled($attributes['unit'] ?? null)) {
+            return (string) $attributes['unit'];
+        }
+
+        return empty($attributes['product_unit_id']) ? null : $this->getRelationValue('unit')?->name;
+    }
+
     public function category(): BelongsTo
     {
         return $this->belongsTo(ProductCategory::class, 'category_id');

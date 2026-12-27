@@ -28,7 +28,8 @@ document.addEventListener('alpine:init', () => {
         },
 
         onType() {
-            // Typing breaks the link to a previously chosen product
+            // Typing breaks the link to a previously chosen product, so its unit no longer applies
+            if (this.productId) this.unit = null;
             this.productId = null;
             this.open = true;
             clearTimeout(this.timer);

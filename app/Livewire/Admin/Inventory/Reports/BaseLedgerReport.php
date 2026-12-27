@@ -114,7 +114,7 @@ abstract class BaseLedgerReport extends Component
             'pageTitle' => $this->pageTitle,
             'pageDescription' => $this->pageDescription,
             'movements' => $movements,
-            'products' => Product::query()->active()->orderBy('name')->get(['id', 'name', 'sku']),
+            'products' => Product::query()->active()->orderBy('name')->get(['id', 'name', 'sku', 'unit']),
             'stores' => $storesQuery->get(['id', 'name', 'code']),
             'projects' => Project::query()->orderBy('name')->get(['id', 'name']),
             'suppliers' => Supplier::query()->active()->orderBy('name')->get(['id', 'name']),
@@ -131,7 +131,7 @@ abstract class BaseLedgerReport extends Component
     {
         $query = StockMovement::query()
             ->with([
-                'product:id,name,sku',
+                'product:id,name,sku,unit',
                 'store:id,name,code,type,project_id',
                 'project:id,name',
                 'supplier:id,name',

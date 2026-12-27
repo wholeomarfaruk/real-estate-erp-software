@@ -129,7 +129,7 @@
             <div class="space-y-1">
                 <div class="flex justify-between gap-2">
 
-                    <label class="text-xs text-gray-500">Unit</label>
+                    <label class="text-xs text-gray-500">Unit *</label>
                     <button type="button" wire:click="addUnitModalOpen = true"
                         class="text-xs  text-gray-500 px-2 py-1 border border-gray-300 rounded flex items-center gap-1 hover:text-gray-800 cursor-pointer">
                         <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5"

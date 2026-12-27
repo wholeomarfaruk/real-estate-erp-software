@@ -80,7 +80,7 @@ class StockRequestForm extends Component
                 ->map(fn($item): array => [
                     'product_id' => $item->product_id,
                     'product_name' => $item->product?->name ?? $item->product_name,
-                    'unit' => $item->product?->unit ?? $item->unit,
+                    'unit' => $item->unit_name,
                     'quantity' => (float) $item->quantity,
                     'approved_quantity' => $item->approved_quantity !== null ? (float) $item->approved_quantity : null,
                     'fulfilled_quantity' => (float) $item->fulfilled_quantity,
@@ -328,7 +328,7 @@ class StockRequestForm extends Component
             'items' => ['required', 'array', 'min:1'],
             'items.*.product_id' => ['nullable', 'integer', 'exists:products,id', 'distinct'],
             'items.*.product_name' => ['required_without:items.*.product_id', 'nullable', 'string', 'max:255'],
-            'items.*.unit' => ['nullable', 'string', 'max:50'],
+            'items.*.unit' => ['required_without:items.*.product_id', 'nullable', 'string', 'max:50'],
             'items.*.quantity' => ['required', 'numeric', 'min:0.001'],
             'items.*.remarks' => ['nullable', 'string'],
         ];
@@ -339,6 +339,7 @@ class StockRequestForm extends Component
         return [
             'source_store_id.different' => 'Source store must be different from requester store.',
             'items.*.product_name.required_without' => 'Type or select a product for each row.',
+            'items.*.unit.required_without' => 'Enter the unit (pcs, bag, kg…) for an item not in the product list.',
             'items.*.product_id.distinct' => 'Same product cannot be added multiple times.',
             'items.*.quantity.min' => 'Requested quantity must be at least 0.001.',
         ];
@@ -355,24 +356,26 @@ class StockRequestForm extends Component
             $productId = ($item['product_id'] ?? null) ?: null;
 
             if ($productId) {
-                $product = Product::query()->find($productId, ['id', 'name']);
+                $product = Product::query()->find($productId, ['id', 'name', 'unit']);
 
                 // The text was edited after picking a product → treat it as typed text
                 if (! $product || ($name !== '' && mb_strtolower($name) !== mb_strtolower($product->name))) {
                     $productId = null;
                 } else {
                     $name = $product->name;
+                    $this->items[$i]['unit'] = $product->unit_name;
                 }
             }
 
             if (! $productId && $name !== '') {
                 $match = Product::query()->active()
                     ->whereRaw('LOWER(name) = ?', [mb_strtolower($name)])
-                    ->first(['id', 'name']);
+                    ->first(['id', 'name', 'unit']);
 
                 if ($match) {
                     $productId = $match->id;
                     $name = $match->name;
+                    $this->items[$i]['unit'] = $match->unit_name;
                 }
             }
 

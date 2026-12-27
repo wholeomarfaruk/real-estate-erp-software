@@ -99,7 +99,7 @@ class Products extends Component
             'name' => 'required|string|max:255',
             'category_id' => 'required|exists:product_categories,id',
             'brand_id' => 'nullable|exists:product_brands,id',
-            'unit' => 'nullable|string|max:50',
+            'unit' => 'required|string|max:50',
             'description' => 'nullable|string',
             'image_id' => 'nullable|exists:files,id',
         ];

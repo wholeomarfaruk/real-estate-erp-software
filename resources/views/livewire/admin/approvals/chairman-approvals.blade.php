@@ -51,7 +51,7 @@
                         <li class="flex items-start justify-between gap-3 py-2 text-sm">
                             <span class="min-w-0">
                                 <span class="block text-gray-800">{{ $item->product?->name ?? 'N/A' }}</span>
-                                <span class="block text-xs text-gray-500">{{ rtrim(rtrim(number_format($item->chairmanQuantity(), 3), '0'), '.') }} {{ $item->unit }} × {{ number_format($item->chairmanUnitPrice(), 2) }}</span>
+                                <span class="block text-xs text-gray-500">{{ rtrim(rtrim(number_format($item->chairmanQuantity(), 3), '0'), '.') }} {{ $item->unit_name }} × {{ number_format($item->chairmanUnitPrice(), 2) }}</span>
                             </span>
                             <span class="shrink-0 font-medium text-gray-800">{{ number_format($item->chairmanQuantity() * $item->chairmanUnitPrice(), 2) }}</span>
                         </li>

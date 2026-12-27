@@ -232,12 +232,10 @@ class StockRequestList extends Component
                 'requesterStore:id,name,code,type',
                 'sourceStore:id,name,code,type',
                 'project:id,name,code',
+                'items.product:id,name,unit',
                 'requester:id,name',
             ])
             ->withCount('transfers')
-            ->withSum('items as total_requested_qty', 'quantity')
-            ->withSum('items as total_approved_qty', 'approved_quantity')
-            ->withSum('items as total_fulfilled_qty', 'fulfilled_quantity')
             ->when($this->search !== '', function (Builder $builder): void {
                 $builder->where(function (Builder $subQuery): void {
                     $subQuery->where('request_no', 'like', '%'.$this->search.'%')

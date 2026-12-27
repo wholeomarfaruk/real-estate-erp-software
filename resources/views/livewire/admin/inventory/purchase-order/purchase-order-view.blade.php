@@ -399,7 +399,7 @@
                                     </p>
                                 </td>
                                 <td data-label="Estimated" class="px-5 py-4 text-sm text-gray-700">
-                                    {{ number_format((float) $item->quantity, 3) }} x
+                                    {{ number_format((float) $item->quantity, 3) }} <x-unit :of="$item->unit_name" /> x
                                     {{ number_format((float) $item->estimated_unit_price, 2) }}
                                     <p class="text-xs text-gray-500">
                                         {{ number_format((float) $item->estimated_total_price, 2) }}</p>
@@ -416,21 +416,21 @@
                                                 <input type="number" step="0.01" min="0"
                                                     wire:model.live.debounce.300ms="engineerItemApprovals.{{ $item->id }}.approved_unit_price"
                                                     class="w-24 rounded border-gray-300 px-2 py-1 text-xs"
-                                                    placeholder="Unit">
+                                                    placeholder="Unit price">
                                                 <input type="number" step="0.01" min="0"
                                                     wire:model.live.debounce.300ms="engineerItemApprovals.{{ $item->id }}.approved_total_price"
                                                     class="w-24 rounded border-gray-300 bg-gray-50 px-2 py-1 text-xs"
                                                     placeholder="Total" readonly>
                                             </div>
                                         @else
-                                            {{ number_format((float) ($item->eng_approved_quantity ?? 0.0), 3) }} x
+                                            {{ number_format((float) ($item->eng_approved_quantity ?? 0.0), 3) }} <x-unit :of="$item->unit_name" /> x
                                             {{ number_format((float) ($item->eng_approved_unit_price ?? 0.0), 2) }}
                                             <p class="text-xs text-gray-500">
                                                 {{ number_format((float) ($item->eng_approved_total_price ?? 0.0), 2) }}
                                             </p>
                                         @endif
                                     @else
-                                        {{ number_format((float) ($item->eng_approved_quantity ?? 0.0), 3) }} x
+                                        {{ number_format((float) ($item->eng_approved_quantity ?? 0.0), 3) }} <x-unit :of="$item->unit_name" /> x
                                         {{ number_format((float) ($item->eng_approved_unit_price ?? 0.0), 2) }}
                                         <p class="text-xs text-gray-500">
                                             {{ number_format((float) ($item->eng_approved_total_price ?? 0.0), 2) }}</p>
@@ -448,32 +448,32 @@
                                                 <input type="number" step="0.01" min="0"
                                                     wire:model.live.debounce.300ms="chairmanItemApprovals.{{ $item->id }}.approved_unit_price"
                                                     class="w-24 rounded border-gray-300 px-2 py-1 text-xs"
-                                                    placeholder="Unit">
+                                                    placeholder="Unit price">
                                                 <input type="number" step="0.01" min="0"
                                                     wire:model.live.debounce.300ms="chairmanItemApprovals.{{ $item->id }}.approved_total_price"
                                                     class="w-24 rounded border-gray-300 bg-gray-50 px-2 py-1 text-xs"
                                                     placeholder="Total" readonly>
                                             </div>
                                         @else
-                                            {{ number_format((float) ($item->approved_quantity ?? 0.0), 3) }} x
+                                            {{ number_format((float) ($item->approved_quantity ?? 0.0), 3) }} <x-unit :of="$item->unit_name" /> x
                                             {{ number_format((float) ($item->approved_unit_price ?? 0.0), 2) }}
                                             <p class="text-xs text-gray-500">
                                                 {{ number_format((float) ($item->approved_total_price ?? 0.0), 2) }}</p>
                                         @endif
                                     @else
-                                        {{ number_format((float) ($item->approved_quantity ?? 0.0), 3) }} x
+                                        {{ number_format((float) ($item->approved_quantity ?? 0.0), 3) }} <x-unit :of="$item->unit_name" /> x
                                         {{ number_format((float) ($item->approved_unit_price ?? 0.0), 2) }}
                                         <p class="text-xs text-gray-500">
                                             {{ number_format((float) ($item->approved_total_price ?? 0.0), 2) }}</p>
                                     @endcan
                                 </td>
                                 <td data-label="Required Qty" class="px-5 py-4 text-sm text-gray-700">
-                                    {{ number_format($summary['required_qty'], 3) }}</td>
+                                    {{ number_format($summary['required_qty'], 3) }} <x-unit :of="$item->unit_name" /></td>
                                 <td data-label="Received Qty" class="px-5 py-4 text-sm text-emerald-700">
-                                    {{ number_format($summary['received_qty'], 3) }}</td>
+                                    {{ number_format($summary['received_qty'], 3) }} <x-unit :of="$item->unit_name" /></td>
                                 <td data-label="Remaining Qty"
                                     class="px-5 py-4 text-sm {{ $summary['remaining_qty'] > 0 ? 'text-amber-700' : 'text-emerald-700' }}">
-                                    {{ number_format($summary['remaining_qty'], 3) }}
+                                    {{ number_format($summary['remaining_qty'], 3) }} <x-unit :of="$item->unit_name" />
                                 </td>
                             </tr>
                         @empty
@@ -623,29 +623,29 @@
                         <div class="rounded-lg bg-blue-50 px-4 py-3">
                             <p class="text-xs font-medium text-blue-700">Total Requested</p>
                             <p class="mt-1 text-lg font-semibold text-blue-900">
-                                {{ number_format($linkedRequestDetails['total_requested'] ?? 0, 3) }}</p>
+                                {{ number_format($linkedRequestDetails['total_requested'] ?? 0, 3) }} <x-unit :of="$linkedRequestDetails['product_unit'] ?? null" /></p>
                         </div>
                         <div class="rounded-lg bg-emerald-50 px-4 py-3">
                             <p class="text-xs font-medium text-emerald-700">Already Fulfilled</p>
                             <p class="mt-1 text-lg font-semibold text-emerald-900">
-                                {{ number_format($linkedRequestDetails['total_fulfilled'] ?? 0, 3) }}</p>
+                                {{ number_format($linkedRequestDetails['total_fulfilled'] ?? 0, 3) }} <x-unit :of="$linkedRequestDetails['product_unit'] ?? null" /></p>
                         </div>
                         <div class="rounded-lg bg-amber-50 px-4 py-3">
                             <p class="text-xs font-medium text-amber-700">Remaining Qty</p>
                             <p class="mt-1 text-lg font-semibold text-amber-900">
-                                {{ number_format($linkedRequestDetails['total_remaining'] ?? 0, 3) }}</p>
+                                {{ number_format($linkedRequestDetails['total_remaining'] ?? 0, 3) }} <x-unit :of="$linkedRequestDetails['product_unit'] ?? null" /></p>
                         </div>
                         <div class="rounded-lg bg-slate-50 px-4 py-3">
                             <p class="text-xs font-medium text-slate-700">Central Stock</p>
                             <p class="mt-1 text-lg font-semibold text-slate-900">
-                                {{ number_format($linkedRequestDetails['office_stock'] ?? 0, 3) }}</p>
+                                {{ number_format($linkedRequestDetails['office_stock'] ?? 0, 3) }} <x-unit :of="$linkedRequestDetails['product_unit'] ?? null" /></p>
                         </div>
                     </div>
 
                     <div class="rounded-lg bg-indigo-50 px-4 py-3">
                         <p class="text-xs font-medium text-indigo-700">Need to Purchase</p>
                         <p class="mt-1 text-2xl font-semibold text-indigo-900">
-                            {{ number_format($linkedRequestDetails['need_to_purchase'] ?? 0, 3) }}</p>
+                            {{ number_format($linkedRequestDetails['need_to_purchase'] ?? 0, 3) }} <x-unit :of="$linkedRequestDetails['product_unit'] ?? null" /></p>
                     </div>
 
                     <div class="rounded-xl border border-gray-200 bg-gray-50 p-4">
@@ -662,17 +662,17 @@
                                         <div class="rounded-lg bg-blue-50 px-3 py-2">
                                             <p class="text-xs text-blue-700">Requested</p>
                                             <p class="mt-1 text-sm font-semibold text-blue-900">
-                                                {{ number_format($request['requested_quantity'], 3) }}</p>
+                                                {{ number_format($request['requested_quantity'], 3) }} <x-unit :of="$linkedRequestDetails['product_unit'] ?? null" /></p>
                                         </div>
                                         <div class="rounded-lg bg-emerald-50 px-3 py-2">
                                             <p class="text-xs text-emerald-700">Fulfilled</p>
                                             <p class="mt-1 text-sm font-semibold text-emerald-900">
-                                                {{ number_format($request['fulfilled_quantity'], 3) }}</p>
+                                                {{ number_format($request['fulfilled_quantity'], 3) }} <x-unit :of="$linkedRequestDetails['product_unit'] ?? null" /></p>
                                         </div>
                                         <div class="rounded-lg bg-amber-50 px-3 py-2">
                                             <p class="text-xs text-amber-700">Remaining</p>
                                             <p class="mt-1 text-sm font-semibold text-amber-900">
-                                                {{ number_format($request['remaining_quantity'], 3) }}</p>
+                                                {{ number_format($request['remaining_quantity'], 3) }} <x-unit :of="$linkedRequestDetails['product_unit'] ?? null" /></p>
                                         </div>
                                     </div>
                                 </div>

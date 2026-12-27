@@ -58,7 +58,7 @@
                         <td style="border:1px solid #e5e7eb; padding:6px;">{{ $item->product?->name ?? 'N/A' }}</td>
                         <td style="border:1px solid #e5e7eb; padding:6px;">{{ $item->remarks ?: 'N/A' }}</td>
                         <td style="border:1px solid #e5e7eb; padding:6px; text-align:right;">{{ number_format((float) $item->quantity, 3) }}</td>
-                        <td style="border:1px solid #e5e7eb; padding:6px; text-align:center;">{{ $item->product?->unit?->code ?? $item->unit ?? 'N/A' }}</td>
+                        <td style="border:1px solid #e5e7eb; padding:6px; text-align:center;">{{ $item->unit_name ?? 'N/A' }}</td>
                         <td style="border:1px solid #e5e7eb; padding:6px; text-align:right;">{{ number_format((float) $item->estimated_unit_price, 2) }}</td>
                         <td style="border:1px solid #e5e7eb; padding:6px; text-align:right;">{{ number_format((float) $item->estimated_total_price, 2) }}</td>
                     </tr>

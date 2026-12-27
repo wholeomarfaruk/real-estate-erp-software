@@ -160,7 +160,7 @@ class PurchaseInvoiceApprovalForm extends Component
         $this->items = $this->invoice->items->map(fn ($item) => [
             'id'              => $item->id,
             'product_name'    => $item->product?->name ?? '—',
-            'product_unit'    => $item->product?->unit ?? '',
+            'product_unit'    => $item->product?->unit_name ?? '',
             'qty'             => (float) $item->qty,
             'unit_price'      => (float) $item->unit_price,
             'discount_amount' => (float) $item->discount_amount,

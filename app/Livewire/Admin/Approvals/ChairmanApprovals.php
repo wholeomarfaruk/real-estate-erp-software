@@ -72,7 +72,7 @@ class ChairmanApprovals extends Component
         return $this->applyStoreRestriction(
             PurchaseOrder::query()
                 ->where('status', PurchaseOrderStatus::PENDING_CHAIRMAN->value)
-                ->with(['requester:id,name', 'supplier:id,name', 'store:id,name', 'items.product:id,name'])
+                ->with(['requester:id,name', 'supplier:id,name', 'store:id,name', 'items.product:id,name,unit'])
         );
     }
 

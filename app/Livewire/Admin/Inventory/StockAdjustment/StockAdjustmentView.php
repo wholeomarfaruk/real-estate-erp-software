@@ -24,7 +24,7 @@ class StockAdjustmentView extends Component
             'creator:id,name',
             'poster:id,name',
             'transaction.lines.account:id,name',
-            'items.product:id,name,sku',
+            'items.product:id,name,sku,unit',
         ]);
 
         $this->ensureStoreAccessible((int) $this->stockAdjustment->store_id);
@@ -84,7 +84,7 @@ class StockAdjustmentView extends Component
             'creator:id,name',
             'poster:id,name',
             'transaction.lines.account:id,name',
-            'items.product:id,name,sku',
+            'items.product:id,name,sku,unit',
         ]);
     }
 }

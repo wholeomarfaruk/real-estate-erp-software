@@ -73,7 +73,7 @@ class StockRequestForm extends Component
                 ->map(fn ($item): array => [
                     'product_id' => $item->product_id,
                     // Name the site engineer typed for an item not in the product list
-                    'requested_as' => $item->product_id ? null : $item->product_name,
+                    'requested_as' => $item->product_id ? null : $item->product_name.($item->unit ? ' ('.$item->unit.')' : ''),
                     'quantity' => (float) $item->quantity,
                     'approved_quantity' => $item->approved_quantity !== null ? (float) $item->approved_quantity : null,
                     'fulfilled_quantity' => (float) $item->fulfilled_quantity,
@@ -200,7 +200,7 @@ class StockRequestForm extends Component
             'requesterStores' => $requesterStoresQuery->get(['id', 'name', 'code', 'type', 'project_id']),
             'sourceStores' => Store::query()->active()->orderBy('name')->get(['id', 'name', 'code', 'type']),
             'projects' => Project::query()->orderBy('name')->get(['id', 'name', 'code']),
-            'products' => Product::query()->active()->orderBy('name')->get(['id', 'name', 'sku']),
+            'products' => Product::query()->active()->orderBy('name')->get(['id', 'name', 'sku', 'unit']),
             'priorities' => StockRequestPriority::cases(),
             'isLocked' => $this->isLocked,
         ])->layout('layouts.admin.admin');

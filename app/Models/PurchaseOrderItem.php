@@ -65,6 +65,12 @@ class PurchaseOrderItem extends Model
         return $this->hasMany(PurchaseReturnItem::class, 'purchase_order_item_id');
     }
 
+    /** Unit for display: the one saved on the order, else the product's. */
+    public function getUnitNameAttribute(): ?string
+    {
+        return $this->unit ?: $this->product?->unit_name;
+    }
+
     // What the chairman sees: own figure if set, else the engineer's, else the estimate.
     public function chairmanQuantity(): float
     {

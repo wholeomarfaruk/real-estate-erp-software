@@ -90,7 +90,7 @@ class PurchaseOrderForm extends Component
                 ->map(fn ($item): array => [
                     'product_id' => $item->product_id,
                     'quantity' => (float) $item->quantity,
-                    'unit' => $item->product->unit ?? '',
+                    'unit' => $item->product?->unit_name ?? '',
                     'estimated_unit_price' => (float) $item->estimated_unit_price,
                     'estimated_total_price' => (float) $item->estimated_total_price,
                     'supplier_id' => $item->supplier_id,
@@ -141,7 +141,7 @@ class PurchaseOrderForm extends Component
                 ->map(fn ($item): array => [
                     'product_id' => $item->product_id,
                     'quantity' => (float) $item->quantity,
-                    'unit' => $item->product->unit ?? '',
+                    'unit' => $item->product?->unit_name ?? '',
                     'estimated_unit_price' => (float) $item->estimated_unit_price,
                     'estimated_total_price' => (float) $item->estimated_total_price,
                     'remarks' => $item->remarks,
@@ -182,7 +182,7 @@ class PurchaseOrderForm extends Component
         }
 
         $product = Product::query()->find($this->items[$index]['product_id'] ?? null);
-        $this->items[$index]['unit'] = $product->unit ?? '';
+        $this->items[$index]['unit'] = $product?->unit_name ?? '';
 
         $this->recalculateItem((int) $index);
     }
@@ -362,7 +362,7 @@ class PurchaseOrderForm extends Component
         return [
             'product_id' => $productId,
             'product_name' => $product?->name,
-            'product_unit' => $product?->unit,
+            'product_unit' => $product?->unit_name,
             'requests' => $requestDetails->toArray(),
             'total_requested' => $totalRequested,
             'total_fulfilled' => $totalFulfilled,
@@ -467,7 +467,7 @@ class PurchaseOrderForm extends Component
         return view('livewire.admin.inventory.purchase-order.purchase-order-form', [
             'stores' => $storesQuery->get(['id', 'name', 'code', 'type']),
             'suppliers' => Supplier::query()->active()->orderBy('name')->get(['id', 'name']),
-            'products' => Product::query()->active()->orderBy('name')->get(['id', 'name']),
+            'products' => Product::query()->active()->orderBy('name')->get(['id', 'name', 'unit']),
             'purchaseModes' => PurchaseMode::cases(),
             'isLocked' => $this->isLocked,
             'grandTotal' => $this->grandTotal,

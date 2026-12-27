@@ -27,7 +27,7 @@ class StockReceiveView extends Component
             'store:id,name,code,type',
             'creator:id,name',
             'poster:id,name',
-            'items.product:id,name,sku',
+            'items.product:id,name,sku,unit',
             'items.purchaseOrderItem:id,purchase_order_id,product_id',
         ]);
 
@@ -53,7 +53,7 @@ class StockReceiveView extends Component
                 'store:id,name,code,type',
                 'creator:id,name',
                 'poster:id,name',
-                'items.product:id,name,sku',
+                'items.product:id,name,sku,unit',
                 'items.purchaseOrderItem:id,purchase_order_id,product_id',
             ]);
             $this->dispatch('toast', ['type' => 'success', 'message' => 'Stock receive posted successfully.']);
@@ -85,7 +85,7 @@ class StockReceiveView extends Component
             'store:id,name,code,type',
             'creator:id,name',
             'poster:id,name',
-            'items.product:id,name,sku',
+            'items.product:id,name,sku,unit',
             'items.purchaseOrderItem:id,purchase_order_id,product_id',
         ]);
         $this->dispatch('toast', ['type' => 'success', 'message' => 'Stock receive cancelled successfully.']);

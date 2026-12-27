@@ -30,7 +30,7 @@ class StockTransferView extends Component
             'dispatcher:id,name',
             'stockRequests:id,request_no',
             'receiver:id,name',
-            'items.product:id,name,sku',
+            'items.product:id,name,sku,unit',
         ]);
 
         $this->ensureTransferAccessible($this->transferTransaction);
@@ -152,7 +152,7 @@ class StockTransferView extends Component
             'dispatcher:id,name',
             'stockRequests:id,request_no',
             'receiver:id,name',
-            'items.product:id,name,sku',
+            'items.product:id,name,sku,unit',
         ]);
         $this->fillReceivedQty();
     }

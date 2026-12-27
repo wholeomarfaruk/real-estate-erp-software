@@ -170,7 +170,7 @@ class StockConsumptionForm extends Component
         return view('livewire.admin.inventory.stock-consumption.stock-consumption-form', [
             'stores' => $storesQuery->get(['id', 'name', 'code', 'type', 'project_id']),
             'projects' => \App\Models\Project::query()->orderBy('name')->get(['id', 'name', 'code']),
-            'products' => \App\Models\Product::query()->active()->orderBy('name')->get(['id', 'name', 'sku']),
+            'products' => \App\Models\Product::query()->active()->orderBy('name')->get(['id', 'name', 'sku', 'unit']),
             'workPhases' => \App\Enums\Projects\WorkPhase::cases(),
             'statuses' => StockConsumptionStatus::cases(),
         ])->layout('layouts.admin.admin');

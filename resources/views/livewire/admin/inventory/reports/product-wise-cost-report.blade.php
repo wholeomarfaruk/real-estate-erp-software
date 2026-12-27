@@ -69,7 +69,7 @@
                                     <p class="text-xs text-gray-500">{{ $row->product_sku }}</p>
                                 @endif
                             </td>
-                            <td data-label="Total Quantity" class="px-4 py-3 text-right text-sm text-gray-700">{{ number_format((float) $row->total_quantity, 3) }}</td>
+                            <td data-label="Total Quantity" class="px-4 py-3 text-right text-sm text-gray-700">{{ number_format((float) $row->total_quantity, 3) }} <x-unit :of="$row->product_unit" /></td>
                             <td data-label="Total Cost" class="px-4 py-3 text-right text-sm text-gray-700">{{ number_format((float) $row->total_cost, 2) }}</td>
                             <td data-label="Average Cost" class="px-4 py-3 text-right text-sm text-gray-700">{{ number_format((float) $row->average_cost, 2) }}</td>
                             <td data-label="Actions" class="px-4 py-3">
@@ -145,7 +145,7 @@
                                 <td data-label="Date" class="px-4 py-3 text-sm text-gray-700">{{ $detail->entry_date ? \Illuminate\Support\Carbon::parse($detail->entry_date)->format('d M, Y') : 'N/A' }}</td>
                                 <td data-label="Reference Type" class="px-4 py-3 text-sm text-gray-700">{{ $detail->reference_type_label }}</td>
                                 <td data-label="Reference No / ID" class="px-4 py-3 text-sm text-gray-700">{{ $detail->reference_no }}</td>
-                                <td data-label="Quantity" class="px-4 py-3 text-right text-sm text-gray-700">{{ number_format((float) $detail->quantity, 3) }}</td>
+                                <td data-label="Quantity" class="px-4 py-3 text-right text-sm text-gray-700">{{ number_format((float) $detail->quantity, 3) }} <x-unit :of="$detail->product_unit" /></td>
                                 <td data-label="Rate" class="px-4 py-3 text-right text-sm text-gray-700">{{ number_format((float) $detail->rate, 2) }}</td>
                                 <td data-label="Amount" class="px-4 py-3 text-right text-sm text-gray-700">{{ number_format((float) $detail->amount, 2) }}</td>
                             </tr>

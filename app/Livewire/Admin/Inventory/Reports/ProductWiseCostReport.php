@@ -77,12 +77,13 @@ class ProductWiseCostReport extends Component
                 return;
             }
 
-            fputcsv($handle, ['Product', 'Qty', 'Total Cost', 'Avg Cost']);
+            fputcsv($handle, ['Product', 'Qty', 'Unit', 'Total Cost', 'Avg Cost']);
 
             foreach ($rows as $row) {
                 fputcsv($handle, [
                     $row->product_name,
                     number_format((float) $row->total_quantity, 3, '.', ''),
+                    $row->product_unit,
                     number_format((float) $row->total_cost, 2, '.', ''),
                     number_format((float) $row->average_cost, 2, '.', ''),
                 ]);

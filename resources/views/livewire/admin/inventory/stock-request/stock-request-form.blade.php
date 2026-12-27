@@ -133,7 +133,7 @@
                             @foreach ($items as $index => $item)
                                 <tr>
                                     <td data-label="Product *" class="px-4 py-3 min-w-[260px]">
-                                        <select wire:model="items.{{ $index }}.product_id" @disabled($isLocked)
+                                        <select wire:model.live="items.{{ $index }}.product_id" @disabled($isLocked)
                                             class="h-10 w-full rounded-lg border border-gray-300 px-3 text-sm text-gray-800 focus:border-indigo-500 focus:outline-none disabled:bg-gray-50 disabled:text-gray-500">
                                             <option value="">Select product</option>
                                             @foreach ($products as $product)
@@ -152,6 +152,7 @@
                                     <td data-label="Requested Qty *" class="px-4 py-3 min-w-[150px]">
                                         <input type="number" min="0.001" step="0.001" wire:model="items.{{ $index }}.quantity" @disabled($isLocked)
                                             class="h-10 w-full rounded-lg border border-gray-300 px-3 text-sm text-gray-800 focus:border-indigo-500 focus:outline-none disabled:bg-gray-50 disabled:text-gray-500">
+                                        <x-unit :of="$products->firstWhere('id', (int) ($item['product_id'] ?? 0))?->unit_name" />
                                         <x-input-error for="items.{{ $index }}.quantity" class="mt-1" />
                                     </td>
 

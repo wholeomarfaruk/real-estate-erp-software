@@ -313,7 +313,7 @@
                 </div>
                 <div class="text-right">
                     <span class="{{ $item->quantity <= 0 ? 'text-red-600' : 'text-amber-700' }} text-xs font-bold">
-                        {{ number_format($item->quantity, 2) }} units
+                        {{ number_format($item->quantity, 2) }} {{ $item->product?->unit_name }}
                     </span>
                 </div>
             </div>

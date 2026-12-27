@@ -9,7 +9,7 @@
         @if ($bill->supplier_invoice_no)<p class="text-sm text-gray-600">Your bill no.: {{ $bill->supplier_invoice_no }}</p>@endif
         @if ($bill->purchaseOrder)<p class="text-sm text-gray-600">Order: {{ $bill->purchaseOrder->po_no }}</p>@endif
     </div>
-    @include('vendor._items', ['rows' => $bill->items->map(fn ($i) => [$i->product?->name ?? 'Item', $i->qty, '', $i->unit_price, $i->total_amount])])
+    @include('vendor._items', ['rows' => $bill->items->map(fn ($i) => [$i->product?->name ?? 'Item', $i->qty, $i->product?->unit_name, $i->unit_price, $i->total_amount])])
     <dl class="space-y-1 px-4 text-sm">
         @foreach (['Discount' => $bill->discount_amount, 'Shipping' => $bill->shipping_amount] as $label => $value)
             @if ($value > 0)<div class="flex justify-between"><dt class="text-gray-600">{{ $label }}</dt><dd class="tabular-nums">৳{{ number_format($value, 2) }}</dd></div>@endif

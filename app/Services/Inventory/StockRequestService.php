@@ -161,7 +161,7 @@ class StockRequestService
             $lockedItem->update([
                 'product_id' => $product->id,
                 // keep what the engineer typed for reference
-                'remarks' => $this->appendTypedName($lockedItem->remarks, $lockedItem->product_name, $product->name),
+                'remarks' => $this->appendTypedName($lockedItem->remarks, $lockedItem->product_name, $product->name, $lockedItem->unit, $product->unit_name),
                 'product_name' => null,
                 'unit' => null,
             ]);
@@ -170,15 +170,18 @@ class StockRequestService
         });
     }
 
-    protected function appendTypedName(?string $remarks, ?string $typed, string $productName): ?string
+    protected function appendTypedName(?string $remarks, ?string $typed, string $productName, ?string $typedUnit = null, ?string $productUnit = null): ?string
     {
         $typed = trim((string) $typed);
 
-        if ($typed === '' || mb_strtolower($typed) === mb_strtolower($productName)) {
+        // A different unit changes what the quantity means, so keep it visible.
+        $unitDiffers = filled($typedUnit) && mb_strtolower(trim($typedUnit)) !== mb_strtolower((string) $productUnit);
+
+        if ($typed === '' || (! $unitDiffers && mb_strtolower($typed) === mb_strtolower($productName))) {
             return $remarks;
         }
 
-        return trim(($remarks ? $remarks.' | ' : '').'Requested as: '.$typed);
+        return trim(($remarks ? $remarks.' | ' : '').'Requested as: '.$typed.($unitDiffers ? ' ('.trim($typedUnit).')' : ''));
     }
 
     public function rejectRequest(StockRequest $stockRequest, ?int $userId = null, ?string $remarks = null): StockRequest

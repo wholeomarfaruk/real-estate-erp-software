@@ -137,10 +137,10 @@
                                 </span>
                             </td>
                             <td data-label="Project" class="px-4 py-3 text-sm text-gray-700">{{ $balance->store?->project?->name ?? 'N/A' }}</td>
-                            <td data-label="Qty" class="px-4 py-3 text-right text-sm text-gray-700">{{ number_format((float) $balance->quantity, 3) }}</td>
+                            <td data-label="Qty" class="px-4 py-3 text-right text-sm text-gray-700">{{ number_format((float) $balance->quantity, 3) }} <x-unit :of="$balance->product?->unit_name" /></td>
                             <td data-label="Avg Rate" class="px-4 py-3 text-right text-sm text-gray-700">{{ number_format((float) $balance->avg_unit_price, 2) }}</td>
                             <td data-label="Total Value" class="px-4 py-3 text-right text-sm text-gray-700">{{ number_format((float) $balance->total_value, 2) }}</td>
-                            <td data-label="Min Stock" class="px-4 py-3 text-right text-sm text-gray-700">{{ number_format((float) ($balance->product?->minimum_stock_level ?? 0), 3) }}</td>
+                            <td data-label="Min Stock" class="px-4 py-3 text-right text-sm text-gray-700">{{ number_format((float) ($balance->product?->minimum_stock_level ?? 0), 3) }} <x-unit :of="$balance->product?->unit_name" /></td>
                         </tr>
                     @empty
                         <tr>

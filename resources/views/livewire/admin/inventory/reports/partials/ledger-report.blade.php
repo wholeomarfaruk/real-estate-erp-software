@@ -178,10 +178,10 @@
                                 <span class="inline-flex rounded-full px-2 py-0.5 text-xs font-medium {{ $typeBadge }}">{{ $typeLabel }}</span>
                             </td>
                             <td data-label="In Qty" class="px-4 py-3 text-right text-sm text-emerald-700">
-                                {{ $direction === 'in' ? number_format((float) $movement->quantity, 3) : '-' }}
+                                {{ $direction === 'in' ? number_format((float) $movement->quantity, 3) : '-' }} <x-unit :of="$direction === 'in' ? $movement->product?->unit_name : null" />
                             </td>
                             <td data-label="Out Qty" class="px-4 py-3 text-right text-sm text-rose-700">
-                                {{ $direction === 'out' ? number_format((float) $movement->quantity, 3) : '-' }}
+                                {{ $direction === 'out' ? number_format((float) $movement->quantity, 3) : '-' }} <x-unit :of="$direction === 'out' ? $movement->product?->unit_name : null" />
                             </td>
                             <td data-label="Rate" class="px-4 py-3 text-right text-sm text-gray-700">{{ number_format((float) $movement->unit_price, 2) }}</td>
                             <td data-label="Total" class="px-4 py-3 text-right text-sm text-gray-700">{{ number_format((float) $movement->total_price, 2) }}</td>

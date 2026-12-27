@@ -102,7 +102,7 @@
                                 <p class="text-sm font-medium text-gray-800">{{ $row->product_name }}</p>
                                 <p class="text-xs text-gray-500">{{ $row->product_sku ?: 'No SKU' }}</p>
                             </td>
-                            <td data-label="Qty" class="px-4 py-3 text-right text-sm text-gray-700">{{ number_format((float) $row->quantity, 3) }}</td>
+                            <td data-label="Qty" class="px-4 py-3 text-right text-sm text-gray-700">{{ number_format((float) $row->quantity, 3) }} <x-unit :of="$row->product_unit" /></td>
                             <td data-label="Avg Rate" class="px-4 py-3 text-right text-sm text-gray-700">{{ number_format((float) $row->avg_unit_price, 2) }}</td>
                             <td data-label="Total Value" class="px-4 py-3 text-right text-sm text-gray-700">{{ number_format((float) $row->total_value, 2) }}</td>
                         </tr>

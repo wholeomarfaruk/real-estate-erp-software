@@ -9,6 +9,7 @@ use App\Livewire\Admin\Inventory\Concerns\LinksUnlistedStockRequestItems;
 use App\Models\StockRequest;
 use App\Models\TransferTransaction;
 use App\Services\Inventory\StockRequestService;
+use App\Support\UnitTotals;
 use Illuminate\Contracts\View\View;
 use Illuminate\Database\Eloquent\Builder;
 use Livewire\Component;
@@ -213,17 +214,13 @@ class StockRequestView extends Component
 
     public function render(): View
     {
-        $targetQty = (float) $this->stockRequest->items->sum(function ($item): float {
-            return (float) ($item->approved_quantity ?? $item->quantity);
-        });
-
-        $fulfilledQty = (float) $this->stockRequest->items->sum('fulfilled_quantity');
-        $remainingQty = max(0, round($targetQty - $fulfilledQty, 3));
+        $items = $this->stockRequest->items;
+        $target = fn ($item): float => (float) ($item->approved_quantity ?? $item->quantity);
 
         return view('livewire.admin.inventory.stock-request.stock-request-view', [
-            'targetQty' => round($targetQty, 3),
-            'fulfilledQty' => round($fulfilledQty, 3),
-            'remainingQty' => round($remainingQty, 3),
+            'targetQty' => UnitTotals::format($items, $target),
+            'fulfilledQty' => UnitTotals::format($items, fn ($item): float => (float) $item->fulfilled_quantity),
+            'remainingQty' => UnitTotals::format($items, fn ($item): float => max(0, $target($item) - (float) $item->fulfilled_quantity)),
             'transferCandidates' => $this->transferCandidates,
         ])->layout('layouts.admin.admin');
     }

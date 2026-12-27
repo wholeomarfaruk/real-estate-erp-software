@@ -56,6 +56,7 @@ class PurchaseReturnForm extends Component
      *   product_id:int|string|null,
      *   product_name:string,
      *   product_sku:?string,
+     *   product_unit:?string,
      *   original_quantity:float,
      *   already_returned_quantity:float,
      *   returnable_quantity:float,
@@ -77,7 +78,7 @@ class PurchaseReturnForm extends Component
             $this->editMode = true;
             $this->purchaseReturnRecord = $purchaseReturn->load([
                 'items',
-                'stockReceive.items.product:id,name,sku',
+                'stockReceive.items.product:id,name,sku,unit',
                 'stockReceive.items.purchaseOrderItem:id,purchase_order_id,product_id',
             ]);
             $this->purchaseReturnId = $purchaseReturn->id;
@@ -497,7 +498,7 @@ class PurchaseReturnForm extends Component
     {
         $stockReceive = $this->selectableStockReceivesQuery()
             ->with([
-                'items.product:id,name,sku',
+                'items.product:id,name,sku,unit',
                 'items.purchaseOrderItem:id,purchase_order_id,product_id',
             ])
             ->find($stockReceiveId);
@@ -543,6 +544,7 @@ class PurchaseReturnForm extends Component
                 'product_id' => $productId,
                 'product_name' => $receiveItem->product?->name ?? 'N/A',
                 'product_sku' => $receiveItem->product?->sku,
+                'product_unit' => $receiveItem->product?->unit_name,
                 'original_quantity' => $originalQty,
                 'already_returned_quantity' => $alreadyReturnedQty,
                 'returnable_quantity' => $returnableQty,

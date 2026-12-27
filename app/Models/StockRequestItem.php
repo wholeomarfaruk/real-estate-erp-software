@@ -43,6 +43,12 @@ class StockRequestItem extends Model
         return $this->product_id === null;
     }
 
+    /** Unit for display: the linked product's, else the one typed by the requester. */
+    public function getUnitNameAttribute(): ?string
+    {
+        return $this->product?->unit_name ?: ($this->unit ?: null);
+    }
+
     /** Product name for display: the linked product, else the typed name. */
     public function getDisplayNameAttribute(): string
     {

@@ -57,7 +57,7 @@ class PurchaseOrderDocumentController extends Controller
             'supplier:id,name,phone,email,address',
             'store:id,name,code,project_id',
             'store.project:id,name',
-            'items.product:id,name,product_unit_id',
+            'items.product:id,name,product_unit_id,unit',
             'items.product.unit:id,name,code',
         ]);
         $this->ensurePurchaseOrderAccessible($purchaseOrder);
@@ -97,7 +97,7 @@ class PurchaseOrderDocumentController extends Controller
             'engineerApprover:id,name',
             'chairmanApprover:id,name',
             'accountsApprover:id,name',
-            'items.product:id,name,sku',
+            'items.product:id,name,sku,unit',
             'items.supplier:id,name,code',
         ];
     }

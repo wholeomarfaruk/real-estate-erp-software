@@ -156,14 +156,15 @@
                                         <p class="text-xs text-gray-500">{{ $item['product_sku'] ?: 'No SKU' }}</p>
                                     </td>
 
-                                    <td data-label="Original Received" class="px-4 py-3 min-w-[130px] text-sm text-gray-700">{{ number_format((float) ($item['original_quantity'] ?? 0), 3) }}</td>
-                                    <td data-label="Already Returned" class="px-4 py-3 min-w-[130px] text-sm text-gray-700">{{ number_format((float) ($item['already_returned_quantity'] ?? 0), 3) }}</td>
-                                    <td data-label="Available Stock" class="px-4 py-3 min-w-[130px] text-sm text-gray-700">{{ number_format((float) ($item['available_quantity'] ?? 0), 3) }}</td>
-                                    <td data-label="Max Return Qty" class="px-4 py-3 min-w-[130px] text-sm {{ $maxQty <= 0 ? 'text-red-600' : 'text-emerald-700' }}">{{ number_format($maxQty, 3) }}</td>
+                                    <td data-label="Original Received" class="px-4 py-3 min-w-[130px] text-sm text-gray-700">{{ number_format((float) ($item['original_quantity'] ?? 0), 3) }} <x-unit :of="$item['product_unit'] ?? null" /></td>
+                                    <td data-label="Already Returned" class="px-4 py-3 min-w-[130px] text-sm text-gray-700">{{ number_format((float) ($item['already_returned_quantity'] ?? 0), 3) }} <x-unit :of="$item['product_unit'] ?? null" /></td>
+                                    <td data-label="Available Stock" class="px-4 py-3 min-w-[130px] text-sm text-gray-700">{{ number_format((float) ($item['available_quantity'] ?? 0), 3) }} <x-unit :of="$item['product_unit'] ?? null" /></td>
+                                    <td data-label="Max Return Qty" class="px-4 py-3 min-w-[130px] text-sm {{ $maxQty <= 0 ? 'text-red-600' : 'text-emerald-700' }}">{{ number_format($maxQty, 3) }} <x-unit :of="$item['product_unit'] ?? null" /></td>
 
                                     <td data-label="Return Qty" class="px-4 py-3 min-w-[150px]">
                                         <input type="number" min="0" step="0.001" wire:model.live="items.{{ $index }}.quantity" @disabled($isLocked)
                                             class="h-10 w-full rounded-lg border {{ $exceeds ? 'border-red-300' : 'border-gray-300' }} px-3 text-sm text-gray-800 focus:border-indigo-500 focus:outline-none disabled:bg-gray-50 disabled:text-gray-500">
+                                        <x-unit :of="$item['product_unit'] ?? null" />
                                         <x-input-error for="items.{{ $index }}.quantity" class="mt-1" />
                                         @if ($exceeds)
                                             <p class="mt-1 text-xs text-red-600">Entered qty exceeds max return quantity.</p>

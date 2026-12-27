@@ -245,15 +245,15 @@
         <div class="mt-4 grid grid-cols-1 gap-4 md:grid-cols-3">
             <div class="rounded-lg border border-gray-200 bg-gray-50 px-4 py-3">
                 <p class="text-xs text-gray-500">Target Quantity</p>
-                <p class="text-lg font-semibold text-gray-800">{{ number_format($targetQty, 3) }}</p>
+                <p class="text-lg font-semibold text-gray-800">{{ $targetQty }}</p>
             </div>
             <div class="rounded-lg border border-gray-200 bg-gray-50 px-4 py-3">
                 <p class="text-xs text-gray-500">Fulfilled Quantity</p>
-                <p class="text-lg font-semibold text-emerald-700">{{ number_format($fulfilledQty, 3) }}</p>
+                <p class="text-lg font-semibold text-emerald-700">{{ $fulfilledQty }}</p>
             </div>
             <div class="rounded-lg border border-gray-200 bg-gray-50 px-4 py-3">
                 <p class="text-xs text-gray-500">Remaining Quantity</p>
-                <p class="text-lg font-semibold text-indigo-700">{{ number_format($remainingQty, 3) }}</p>
+                <p class="text-lg font-semibold text-indigo-700">{{ $remainingQty }}</p>
             </div>
         </div>
     </div>
@@ -299,13 +299,13 @@
                                             @endif
                                         </div>
                                     </td>
-                                    <td data-label="Requested Qty" class="px-4 py-3 text-sm text-gray-700">{{ number_format((float) $item->quantity, 3) }}</td>
+                                    <td data-label="Requested Qty" class="px-4 py-3 text-sm text-gray-700">{{ number_format((float) $item->quantity, 3) }} <x-unit :of="$item->unit_name" /></td>
                                     <td data-label="Approved Qty" class="px-4 py-3 min-w-[160px]">
                                         @can('inventory.stock_request.approve')
                                             <input type="number" min="0" step="0.001" wire:model="approvalQuantities.{{ $item->id }}"
                                                 class="h-10 w-full rounded-lg border border-gray-300 px-3 text-sm text-gray-800 focus:border-indigo-500 focus:outline-none">
                                         @else
-                                            <p class="text-sm text-gray-700">{{ number_format((float) ($item->approved_quantity ?? $item->quantity), 3) }}</p>
+                                            <p class="text-sm text-gray-700">{{ number_format((float) ($item->approved_quantity ?? $item->quantity), 3) }} <x-unit :of="$item->unit_name" /></p>
                                         @endcan
                                     </td>
                                 </tr>
@@ -441,10 +441,10 @@
                                 <td data-label="Product" class="px-5 py-4 text-sm">
                                     @include('livewire.admin.inventory.stock-request.partials.item-product', ['item' => $item, 'canLink' => false])
                                 </td>
-                                <td data-label="Requested Qty" class="px-5 py-4 text-sm text-gray-700">{{ number_format((float) $item->quantity, 3) }}</td>
-                                <td data-label="Approved Qty" class="px-5 py-4 text-sm text-gray-700">{{ number_format((float) ($item->approved_quantity ?? $item->quantity), 3) }}</td>
-                                <td data-label="Fulfilled Qty" class="px-5 py-4 text-sm text-gray-700">{{ number_format((float) $item->fulfilled_quantity, 3) }}</td>
-                                <td data-label="Remaining Qty" class="px-5 py-4 text-sm {{ $remaining > 0 ? 'text-indigo-700' : 'text-emerald-700' }}">{{ number_format($remaining, 3) }}</td>
+                                <td data-label="Requested Qty" class="px-5 py-4 text-sm text-gray-700">{{ number_format((float) $item->quantity, 3) }} <x-unit :of="$item->unit_name" /></td>
+                                <td data-label="Approved Qty" class="px-5 py-4 text-sm text-gray-700">{{ number_format((float) ($item->approved_quantity ?? $item->quantity), 3) }} <x-unit :of="$item->unit_name" /></td>
+                                <td data-label="Fulfilled Qty" class="px-5 py-4 text-sm text-gray-700">{{ number_format((float) $item->fulfilled_quantity, 3) }} <x-unit :of="$item->unit_name" /></td>
+                                <td data-label="Remaining Qty" class="px-5 py-4 text-sm {{ $remaining > 0 ? 'text-indigo-700' : 'text-emerald-700' }}">{{ number_format($remaining, 3) }} <x-unit :of="$item->unit_name" /></td>
                                 <td data-label="Remarks" class="px-5 py-4 text-sm text-gray-700">{{ $item->remarks ?: 'N/A' }}</td>
                             </tr>
                         @empty
@@ -489,19 +489,19 @@
                         <div class="grid grid-cols-2 gap-4">
                             <div class="rounded-lg bg-gray-50 px-3 py-2">
                                 <p class="text-xs text-gray-500">Requested Qty</p>
-                                <p class="mt-1 text-sm font-semibold text-gray-800">{{ number_format((float) $item->quantity, 3) }}</p>
+                                <p class="mt-1 text-sm font-semibold text-gray-800">{{ number_format((float) $item->quantity, 3) }} <x-unit :of="$item->unit_name" /></p>
                             </div>
                             <div class="rounded-lg bg-gray-50 px-3 py-2">
                                 <p class="text-xs text-gray-500">Approved Qty</p>
-                                <p class="mt-1 text-sm font-semibold text-gray-800">{{ number_format($target, 3) }}</p>
+                                <p class="mt-1 text-sm font-semibold text-gray-800">{{ number_format($target, 3) }} <x-unit :of="$item->unit_name" /></p>
                             </div>
                             <div class="rounded-lg bg-emerald-50 px-3 py-2">
                                 <p class="text-xs text-emerald-700">Fulfilled Qty</p>
-                                <p class="mt-1 text-sm font-semibold text-emerald-700">{{ number_format((float) $item->fulfilled_quantity, 3) }}</p>
+                                <p class="mt-1 text-sm font-semibold text-emerald-700">{{ number_format((float) $item->fulfilled_quantity, 3) }} <x-unit :of="$item->unit_name" /></p>
                             </div>
                             <div class="rounded-lg bg-indigo-50 px-3 py-2">
                                 <p class="text-xs text-indigo-700">Remaining Qty</p>
-                                <p class="mt-1 text-sm font-semibold text-indigo-700">{{ number_format($remaining, 3) }}</p>
+                                <p class="mt-1 text-sm font-semibold text-indigo-700">{{ number_format($remaining, 3) }} <x-unit :of="$item->unit_name" /></p>
                             </div>
                         </div>
                     </div>

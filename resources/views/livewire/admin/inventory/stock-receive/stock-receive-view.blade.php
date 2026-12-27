@@ -159,7 +159,7 @@
                                 <td data-label="PO Item" class="px-5 py-4 text-sm text-gray-700">
                                     {{ $item->purchase_order_item_id ? 'Linked' : 'N/A' }}
                                 </td>
-                                <td data-label="Quantity" class="px-5 py-4 text-sm text-gray-700">{{ number_format((float) $item->quantity, 3) }}</td>
+                                <td data-label="Quantity" class="px-5 py-4 text-sm text-gray-700">{{ number_format((float) $item->quantity, 3) }} <x-unit :of="$item->product?->unit_name" /></td>
                                 <td data-label="Rate" class="px-5 py-4 text-sm text-gray-700">{{ number_format((float) $item->unit_price, 2) }}</td>
                                 <td data-label="Total" class="px-5 py-4 text-sm text-gray-700">{{ number_format((float) $item->total_price, 2) }}</td>
                                 <td data-label="Remarks" class="px-5 py-4 text-sm text-gray-700">{{ $item->remarks ?: 'N/A' }}</td>

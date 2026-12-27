@@ -26,7 +26,7 @@ class PurchaseReturnView extends Component
             'stockReceive:id,receive_no,receive_date,purchase_order_id',
             'creator:id,name',
             'poster:id,name',
-            'items.product:id,name,sku',
+            'items.product:id,name,sku,unit',
             'items.stockReceiveItem:id,stock_receive_id,purchase_order_item_id,product_id,quantity,unit_price',
             'items.purchaseOrderItem:id,purchase_order_id,product_id',
         ]);
@@ -90,7 +90,7 @@ class PurchaseReturnView extends Component
             'stockReceive:id,receive_no,receive_date,purchase_order_id',
             'creator:id,name',
             'poster:id,name',
-            'items.product:id,name,sku',
+            'items.product:id,name,sku,unit',
             'items.stockReceiveItem:id,stock_receive_id,purchase_order_item_id,product_id,quantity,unit_price',
             'items.purchaseOrderItem:id,purchase_order_id,product_id',
         ]);

@@ -209,11 +209,12 @@
 
                                 <div x-cloak x-show="name && !productId" class="mt-1.5 flex flex-wrap items-center gap-2">
                                     <span class="inline-flex items-center rounded-full bg-amber-100 px-2 py-0.5 text-[11px] font-medium text-amber-800">Not in product list</span>
-                                    <input type="text" x-model="unit" placeholder="Unit (pcs, bag, kg…)" @disabled($isLocked)
+                                    <input type="text" x-model="unit" placeholder="Unit * (pcs, bag, kg…)" @disabled($isLocked)
                                         class="h-8 w-36 rounded-md border border-gray-300 bg-white px-2 text-xs text-gray-800 focus:border-indigo-500 focus:outline-none">
                                 </div>
 
                                 <x-input-error for="items.{{ $index }}.product_name" class="mt-1" />
+                                <x-input-error for="items.{{ $index }}.unit" class="mt-1" />
                                 <x-input-error for="items.{{ $index }}.product_id" class="mt-1" />
                             </div>
 
@@ -222,6 +223,8 @@
                                 <label class="text-xs font-medium text-gray-600 md:hidden">Requested Qty *</label>
                                 <input type="number" inputmode="decimal" min="0.001" step="0.001" wire:model="items.{{ $index }}.quantity" @disabled($isLocked)
                                     class="mt-1 md:mt-0 h-11 w-full rounded-lg border border-gray-300 bg-white px-3 text-sm text-gray-800 focus:border-indigo-500 focus:outline-none disabled:bg-gray-50 disabled:text-gray-500">
+                                <span x-data x-cloak x-show="$wire.items[{{ $index }}]?.unit" x-text="$wire.items[{{ $index }}]?.unit"
+                                    class="mt-1 block text-xs font-medium text-gray-600"></span>
                                 <x-input-error for="items.{{ $index }}.quantity" class="mt-1" />
                             </div>
 
@@ -232,6 +235,7 @@
                                     {{ $item['approved_quantity'] !== null ? rtrim(rtrim(number_format((float) $item['approved_quantity'], 3, '.', ''), '0'), '.') : '—' }}
                                     <span class="mx-1 text-gray-300">/</span>
                                     {{ rtrim(rtrim(number_format((float) ($item['fulfilled_quantity'] ?? 0), 3, '.', ''), '0'), '.') }}
+                                    <x-unit :of="$item['unit'] ?? null" class="ml-1" />
                                 </div>
                             </div>
 

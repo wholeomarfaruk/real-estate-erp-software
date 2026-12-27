@@ -26,7 +26,7 @@ class SupplierPurchaseOrderDownloadController extends Controller
                 'items' => function ($query) use ($supplier): void {
                     $query->where('supplier_id', $supplier->id)
                         ->with([
-                            'product:id,name,product_unit_id',
+                            'product:id,name,product_unit_id,unit',
                             'product.unit:id,name,code',
                         ]);
                 },

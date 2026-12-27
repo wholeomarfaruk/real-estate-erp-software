@@ -151,7 +151,7 @@
                                     <p class="text-sm font-medium text-gray-800">{{ $item->product?->name ?? 'N/A' }}</p>
                                     <p class="text-xs text-gray-500">{{ $item->product?->sku ?? 'No SKU' }}</p>
                                 </td>
-                                <td data-label="Quantity" class="px-5 py-4 text-sm text-gray-700">{{ number_format((float) $item->quantity, 3) }}</td>
+                                <td data-label="Quantity" class="px-5 py-4 text-sm text-gray-700">{{ number_format((float) $item->quantity, 3) }} <x-unit :of="$item->product?->unit_name" /></td>
                                 <td data-label="Rate" class="px-5 py-4 text-sm text-gray-700">{{ number_format((float) $item->unit_price, 2) }}</td>
                                 <td data-label="Total" class="px-5 py-4 text-sm text-gray-700">{{ number_format((float) $item->total_price, 2) }}</td>
                                 <td data-label="Remarks" class="px-5 py-4 text-sm text-gray-700">{{ $item->remarks ?: 'N/A' }}</td>

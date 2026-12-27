@@ -361,7 +361,7 @@ class StockReceiveForm extends Component
         return view('livewire.admin.inventory.stock-receive.stock-receive-form', [
             'stores' => $storesQuery->get(['id', 'name', 'code']),
             'suppliers' => Supplier::query()->active()->orderBy('name')->get(['id', 'name', 'contact_person', 'phone']),
-            'products' => Product::query()->active()->orderBy('name')->get(['id', 'name', 'sku']),
+            'products' => Product::query()->active()->orderBy('name')->get(['id', 'name', 'sku', 'unit']),
             'purchaseOrders' => $purchaseOrdersQuery->get(['id', 'po_no', 'store_id', 'status']),
             'grandTotal' => $this->grandTotal,
             'isLocked' => $this->isLocked,
@@ -667,7 +667,7 @@ class StockReceiveForm extends Component
     {
 
         $purchaseOrder = $this->selectablePurchaseOrdersQuery()
-            ->with(['items.product:id,name,sku', 'items.supplier:id,name,code', 'store:id,type'])
+            ->with(['items.product:id,name,sku,unit', 'items.supplier:id,name,code', 'store:id,type'])
             ->find($purchaseOrderId);
 
         if (! $purchaseOrder) {

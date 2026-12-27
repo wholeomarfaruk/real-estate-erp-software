@@ -177,7 +177,7 @@ class StockTransferForm extends Component
 
         return view('livewire.admin.inventory.stock-transfer.stock-transfer-form', [
             'stores' => $storesQuery->get(['id', 'name', 'code', 'type']),
-            'products' => Product::query()->active()->orderBy('name')->get(['id', 'name', 'sku']),
+            'products' => Product::query()->active()->orderBy('name')->get(['id', 'name', 'sku', 'unit']),
             'isLocked' => $this->isLocked,
         ])->layout('layouts.admin.admin');
     }

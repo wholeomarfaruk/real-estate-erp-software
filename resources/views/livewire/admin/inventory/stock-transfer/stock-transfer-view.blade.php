@@ -221,13 +221,13 @@
                                     <p class="text-sm font-medium text-gray-800">{{ $item->product?->name ?? 'N/A' }}</p>
                                     <p class="text-xs text-gray-500">{{ $item->product?->sku ?? 'No SKU' }}</p>
                                 </td>
-                                <td data-label="Qty" class="px-5 py-4 text-sm text-gray-700">{{ number_format((float) $item->quantity, 3) }}</td>
+                                <td data-label="Qty" class="px-5 py-4 text-sm text-gray-700">{{ number_format((float) $item->quantity, 3) }} <x-unit :of="$item->product?->unit_name" /></td>
                                 <td data-label="Received Qty" class="px-5 py-4 text-sm text-gray-700">
                                     @if ($transferTransaction->status?->value === 'in_transit' && auth()->user()->can('inventory.stock.transfer.complete'))
                                         <input type="number" step="0.001" min="0" max="{{ (float) $item->quantity }}" wire:model="receivedQty.{{ $item->id }}" aria-label="Received quantity"
                                             class="h-10 w-28 rounded-lg border border-gray-300 px-3 text-sm text-gray-800 focus:border-indigo-500 focus:outline-none">
                                     @else
-                                        {{ $item->received_quantity === null ? '—' : number_format((float) $item->received_quantity, 3) }}
+                                        {{ $item->received_quantity === null ? '—' : number_format((float) $item->received_quantity, 3) }} <x-unit :of="$item->received_quantity === null ? null : $item->product?->unit_name" />
                                     @endif
                                 </td>
                                 <td data-label="Unit Price" class="px-5 py-4 text-sm text-gray-700">{{ number_format((float) $item->unit_price, 2) }}</td>
