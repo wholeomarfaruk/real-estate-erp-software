@@ -70,6 +70,10 @@ class StockRequestView extends Component
             return;
         }
 
+        if ($this->refreshChangedItems()) {
+            return;
+        }
+
         try {
             app(StockRequestService::class)->approveRequest(
                 stockRequest: $this->stockRequest,
@@ -274,6 +278,7 @@ class StockRequestView extends Component
 
         $this->ensureRequestAccessible($this->stockRequest);
         $this->seedApprovalQuantities();
+        $this->rememberShownItems();
     }
 
     protected function seedApprovalQuantities(): void

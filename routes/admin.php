@@ -393,6 +393,7 @@ Route::get('/inventory/purchase-returns/{purchaseReturn}/edit', App\Livewire\Adm
 
 // inventory stock requests
 Route::get('/inventory/stock-requests', App\Livewire\Admin\Inventory\StockRequest\StockRequestList::class)->name('inventory.stock-requests.index');
+Route::get('/inventory/stock-requests/unlisted-products', App\Livewire\Admin\Inventory\StockRequest\UnlistedProducts::class)->name('inventory.stock-requests.unlisted');
 Route::get('/inventory/stock-requests/create', App\Livewire\Admin\Inventory\StockRequest\StockRequestForm::class)->name('inventory.stock-requests.create');
 Route::get('/inventory/stock-requests/{stockRequest}/view', App\Livewire\Admin\Inventory\StockRequest\StockRequestView::class)->name('inventory.stock-requests.view');
 Route::get('/inventory/stock-requests/{stockRequest}/edit', App\Livewire\Admin\Inventory\StockRequest\StockRequestForm::class)->name('inventory.stock-requests.edit');

@@ -36,6 +36,14 @@ class NewRolePermissionSeeder extends Seeder
             'reports.projects.project-list.view',
             'reports.projects.export',
         ],
+        // Link the products site engineers typed by hand, or add them to the product list.
+        'storemanager' => [
+            'inventory.stock_request.link_product',
+            'inventory.product.view',
+            'inventory.product.create',
+        ],
+        'admin' => ['inventory.stock_request.link_product'],
+        'superadmin' => ['inventory.stock_request.link_product'],
     ];
 
     public function run(): void

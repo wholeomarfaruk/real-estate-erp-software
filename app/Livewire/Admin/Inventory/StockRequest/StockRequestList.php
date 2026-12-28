@@ -7,6 +7,7 @@ use App\Enums\Inventory\StockRequestStatus;
 use App\Livewire\Admin\Inventory\Concerns\InteractsWithInventoryAccess;
 use App\Models\Project;
 use App\Models\StockRequest;
+use App\Models\StockRequestItem;
 use App\Models\Store;
 use App\Services\Inventory\StockRequestService;
 use Illuminate\Contracts\View\View;
@@ -278,6 +279,9 @@ class StockRequestList extends Component
             'priorities' => StockRequestPriority::cases(),
             'stores' => $storesQuery->get(['id', 'name', 'code', 'type']),
             'projects' => Project::query()->orderBy('name')->get(['id', 'name', 'code']),
+            'unlistedItems' => StockRequestItem::query()->awaitingProduct()
+                ->whereHas('stockRequest', fn (Builder $request) => $this->applyRequestAccessRestriction($request))
+                ->count(),
             'totalRequests' => $totalRequests,
             'pendingRequests' => $pendingRequests,
             'approvedRequests' => $approvedRequests,

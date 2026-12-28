@@ -2,6 +2,8 @@
 
 namespace App\Models;
 
+use App\Enums\Inventory\StockRequestStatus;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -35,6 +37,13 @@ class StockRequestItem extends Model
     public function product(): BelongsTo
     {
         return $this->belongsTo(Product::class);
+    }
+
+    /** Typed items of submitted requests that still need a product before approval. */
+    public function scopeAwaitingProduct(Builder $query): Builder
+    {
+        return $query->whereNull('product_id')
+            ->whereHas('stockRequest', fn (Builder $request) => $request->where('status', StockRequestStatus::PENDING->value));
     }
 
     /** Item typed by the requester that is not linked to a product yet. */

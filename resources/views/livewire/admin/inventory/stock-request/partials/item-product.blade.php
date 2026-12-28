@@ -35,6 +35,7 @@
 
             <div x-cloak x-show="open && (results.length || (name && !loading))"
                 class="absolute left-0 right-0 z-30 mt-1 max-h-60 overflow-y-auto rounded-lg border border-gray-200 bg-white shadow-lg">
+                <p x-show="onlySimilar" class="px-3 pt-2 text-xs text-gray-500">Similar names</p>
                 <template x-for="(p, i) in results" :key="p.id">
                     <button type="button" @mousedown.prevent="choose(i)" @mouseenter="highlight = i"
                         class="flex w-full items-start justify-between gap-3 px-3 py-2 text-left text-xs"
@@ -47,7 +48,7 @@
                     </button>
                 </template>
                 <div x-show="!results.length && name && !loading" class="px-3 py-2 text-xs text-gray-500">
-                    No product found. Create it in Products first, then link it here.
+                    No product found.
                 </div>
             </div>
             <p class="mt-1 text-[11px] text-gray-500">Link to a product before approving.</p>

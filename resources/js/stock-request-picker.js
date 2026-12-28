@@ -38,6 +38,10 @@ document.addEventListener('alpine:init', () => {
             return this.results.some(p => p.name.toLowerCase() === n);
         },
 
+        get onlySimilar() {
+            return !!this.results[0]?.similar;
+        },
+
         onFocus() {
             if (this.locked) return;
             this.open = true;
@@ -64,7 +68,8 @@ document.addEventListener('alpine:init', () => {
                 const rows = await this.$wire.searchProducts(term);
                 if (mySeq !== this.seq) return; // a newer search is running
                 this.results = rows || [];
-                this.highlight = this.results.length ? 0 : -1;
+                // Similar names are only a guess: Enter must not pick one by itself
+                this.highlight = this.results.length && !this.results[0].similar ? 0 : -1;
 
                 // Form mode: auto-link when the typed text is exactly a product name
                 if (this.onChoose) return;
@@ -79,7 +84,7 @@ document.addEventListener('alpine:init', () => {
             if (!this.open) { this.open = true; return; }
             const n = this.results.length;
             if (!n) return;
-            this.highlight = (this.highlight + step + n) % n;
+            this.highlight = this.highlight < 0 && step < 0 ? n - 1 : (this.highlight + step + n) % n;
         },
 
         choose(i) {

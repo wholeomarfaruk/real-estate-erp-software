@@ -25,6 +25,11 @@
         </nav>
     </div>
 
+    @include('livewire.admin.inventory.stock-request.partials.unlisted-notice', [
+        'count' => $stockRequest->status?->value === 'pending' ? $stockRequest->items->whereNull('product_id')->count() : 0,
+        'requestId' => $stockRequest->id,
+    ])
+
     <div class="inv-summary mt-4 grid grid-cols-1 gap-4 xl:grid-cols-3">
         <div class="rounded-2xl border border-gray-200 bg-white p-5 sm:p-6 xl:col-span-2">
             <div class="flex items-start justify-between gap-4">

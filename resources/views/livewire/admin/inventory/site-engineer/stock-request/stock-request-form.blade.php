@@ -194,6 +194,7 @@
                                     {{-- Suggestions --}}
                                     <div x-cloak x-show="open && (results.length || (name && !loading))" x-transition.opacity
                                         class="absolute left-0 right-0 z-30 mt-1 max-h-64 overflow-y-auto rounded-lg border border-gray-200 bg-white shadow-lg">
+                                        <p x-show="onlySimilar" class="px-3 pt-2.5 text-xs text-gray-500">Did you mean one of these?</p>
                                         <template x-for="(p, i) in results" :key="p.id">
                                             <button type="button" @mousedown.prevent="choose(i)" @mouseenter="highlight = i"
                                                 class="flex w-full items-start justify-between gap-3 px-3 py-2.5 text-left text-sm"

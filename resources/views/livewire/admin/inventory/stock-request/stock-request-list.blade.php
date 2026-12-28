@@ -40,6 +40,8 @@
         </div>
     </div>
 
+    @include('livewire.admin.inventory.stock-request.partials.unlisted-notice', ['count' => $unlistedItems, 'requestId' => null])
+
     <div class="mt-4 rounded-2xl border border-gray-200 bg-white">
         <div class="inv-filter-box px-5 py-4 sm:px-6 sm:py-5" x-data="invFilters">
             <div class="inv-filters grid grid-cols-1 gap-3 md:grid-cols-8" :class="open && 'is-open'">

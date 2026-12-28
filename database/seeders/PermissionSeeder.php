@@ -256,6 +256,7 @@ class PermissionSeeder extends Seeder
             ['name' => 'inventory.purchase_order.chairman_update'],
             ['name' => 'inventory.purchase_order.accounts_update'],
             ['name' => 'inventory.stock_request.make_pending'],
+            ['name' => 'inventory.stock_request.link_product'],
 
             // Customer (CRM)
             ['name' => 'customer.view'],

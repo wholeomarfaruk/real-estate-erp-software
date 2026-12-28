@@ -856,6 +856,12 @@
                                         'permission' => 'inventory.stock_request.view',
                                     ],
                                     [
+                                        'label' => 'Unlisted Products',
+                                        'route' => 'admin.inventory.stock-requests.unlisted',
+                                        'permission' => 'inventory.stock_request.link_product',
+                                        'count' => fn (): int => \App\Models\StockRequestItem::query()->awaitingProduct()->count(),
+                                    ],
+                                    [
                                         'label' => 'Stock Transfer',
                                         'route' => 'admin.inventory.stock-transfers.index',
                                         'permission' => 'inventory.stock.transfer.view',
@@ -889,6 +895,9 @@
                                         <a href="{{ route($item['route']) }}"
                                             class="hover:text-gray-200 block cursor-pointer text-xs">
                                             {{ $item['label'] }}
+                                            @if (isset($item['count']) && $menuCount = $item['count']())
+                                                <span class="ml-1 rounded-full bg-amber-500 px-1.5 text-[10px] font-semibold text-white">{{ $menuCount }}</span>
+                                            @endif
                                         </a>
                                     @endif
                                 @endforeach

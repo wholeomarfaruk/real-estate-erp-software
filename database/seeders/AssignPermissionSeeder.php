@@ -64,6 +64,7 @@ class AssignPermissionSeeder extends Seeder
                 'inventory.stock_request.approve',
                 'inventory.stock_request.reject',
                 'inventory.stock_request.delete',
+                'inventory.stock_request.link_product',
                 'section.general.access',
                 'module.accounts.access',
                 'accounts.chart.list',
@@ -404,6 +405,9 @@ class AssignPermissionSeeder extends Seeder
                 'inventory.purchase_return.update',
                 'inventory.purchase_return.post',
                 'inventory.stock_request.view',
+                'inventory.stock_request.link_product',
+                'inventory.product.view',
+                'inventory.product.create',
                 // transfer
                 'inventory.stock.transfer.view',
                 'inventory.stock.transfer.create',

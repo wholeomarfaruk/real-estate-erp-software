@@ -11,6 +11,7 @@ use App\Models\StockRequestTransferLink;
 use App\Models\TransferTransaction;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Str;
 
 class StockRequestService
 {
@@ -148,13 +149,26 @@ class StockRequestService
     /**
      * Link an item the requester typed (not in the product list) to a real product.
      * Allowed while the request is still draft or pending.
+     *
+     * @param  float  $factor  how many product units one requested unit is (1 bag = 50 kg: 50)
+     * @param  bool  $merge  add the quantity to the row when the product is already on the request
      */
-    public function linkItemToProduct(StockRequestItem $item, int $productId): StockRequestItem
+    public function linkItemToProduct(StockRequestItem $item, int $productId, float $factor = 1, bool $merge = false): StockRequestItem
     {
-        return DB::transaction(function () use ($item, $productId): StockRequestItem {
-            $lockedItem = StockRequestItem::query()->with('stockRequest')->lockForUpdate()->findOrFail($item->id);
+        if ($factor <= 0) {
+            throw new \DomainException('The unit conversion must be greater than zero.');
+        }
 
-            if (! in_array($lockedItem->stockRequest->status, [StockRequestStatus::DRAFT, StockRequestStatus::PENDING], true)) {
+        return DB::transaction(function () use ($item, $productId, $factor, $merge): StockRequestItem {
+            // Lock the request first, as approving does, so an item cannot change during approval.
+            $request = StockRequest::query()->lockForUpdate()->findOrFail($item->stock_request_id);
+            $lockedItem = StockRequestItem::query()->lockForUpdate()->find($item->id);
+
+            if (! $lockedItem || $lockedItem->product_id !== null) {
+                throw new \DomainException('This item was changed by someone else. Please check the request again.');
+            }
+
+            if (! in_array($request->status, [StockRequestStatus::DRAFT, StockRequestStatus::PENDING], true)) {
                 throw new \DomainException('Items can only be linked while the request is draft or pending.');
             }
 
@@ -164,16 +178,44 @@ class StockRequestService
                 ->where('stock_request_id', $lockedItem->stock_request_id)
                 ->where('product_id', $product->id)
                 ->whereKeyNot($lockedItem->id)
-                ->exists();
+                ->lockForUpdate()
+                ->first();
+
+            if ($duplicate && ! $merge) {
+                throw new \DomainException($product->name.' is already on this request. Adjust that row instead.');
+            }
+
+            $quantity = $this->convertedQuantity($lockedItem->quantity, $factor);
 
             if ($duplicate) {
-                throw new \DomainException($product->name.' is already on this request. Adjust that row instead.');
+                $note = 'Requested as: '.Str::squish((string) $lockedItem->product_name)
+                    .' ('.trim(rtrim(rtrim((string) $lockedItem->quantity, '0'), '.').' '.$lockedItem->unit).')';
+
+                $duplicate->update([
+                    'quantity' => $this->convertedQuantity((float) $duplicate->quantity + $quantity),
+                    // Set only on a request that was approved once and moved back to pending.
+                    'approved_quantity' => $duplicate->approved_quantity === null
+                        ? null
+                        : $this->convertedQuantity((float) $duplicate->approved_quantity + $quantity),
+                    'remarks' => implode(' | ', array_filter([$duplicate->remarks, $lockedItem->remarks, $note])),
+                ]);
+                $lockedItem->delete();
+
+                return $duplicate->refresh()->load('product');
             }
 
             $lockedItem->update([
                 'product_id' => $product->id,
+                'quantity' => $quantity,
                 // keep what the engineer typed for reference
-                'remarks' => $this->appendTypedName($lockedItem->remarks, $lockedItem->product_name, $product->name, $lockedItem->unit, $product->unit_name),
+                'remarks' => $this->appendTypedName(
+                    $lockedItem->remarks,
+                    $lockedItem->product_name,
+                    $product->name,
+                    // The quantity too when it was converted, so the original can be checked.
+                    $factor === 1.0 ? $lockedItem->unit : trim(rtrim(rtrim((string) $lockedItem->quantity, '0'), '.').' '.$lockedItem->unit),
+                    $product->unit_name
+                ),
                 'product_name' => null,
                 'unit' => null,
             ]);
@@ -182,9 +224,21 @@ class StockRequestService
         });
     }
 
+    /** Rounded for the quantity column, which holds up to 9,999,999.999. */
+    protected function convertedQuantity(float|string $quantity, float $factor = 1): float
+    {
+        $converted = round((float) $quantity * $factor, 3);
+
+        if ($converted <= 0 || $converted > 9999999.999) {
+            throw new \DomainException('The converted quantity is not valid. Please check the unit conversion.');
+        }
+
+        return $converted;
+    }
+
     protected function appendTypedName(?string $remarks, ?string $typed, string $productName, ?string $typedUnit = null, ?string $productUnit = null): ?string
     {
-        $typed = trim((string) $typed);
+        $typed = Str::squish((string) $typed);
 
         // A different unit changes what the quantity means, so keep it visible.
         $unitDiffers = filled($typedUnit) && mb_strtolower(trim($typedUnit)) !== mb_strtolower((string) $productUnit);

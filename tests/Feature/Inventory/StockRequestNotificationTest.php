@@ -59,7 +59,7 @@ class StockRequestNotificationTest extends TestCase
         $this->assertSame('pending', $request->status->value);
 
         $notification = Notification::query()->where('title', 'Stock request waiting for your approval')->sole();
-        $this->assertStringContainsString($request->request_no.' · Tower · 1 item · Requested by '.$this->engineer->name, $notification->body);
+        $this->assertStringContainsString($request->request_no.' · Tower · 1 item · 1 not in product list · Requested by '.$this->engineer->name, $notification->body);
         $this->assertSame(route('admin.inventory.stock-requests.view', $request), $notification->action_url);
         $this->assertSame([$this->chief->id], $this->recipientsOf('Stock request waiting for your approval'));
         $this->assertSame([$this->storeManager->id], $this->recipientsOf('New stock request'));

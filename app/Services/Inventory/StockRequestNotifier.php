@@ -22,7 +22,7 @@ class StockRequestNotifier
     public function requestSubmitted(StockRequest $stockRequest): void
     {
         try {
-            $request = $stockRequest->fresh(['requester:id,name', 'project:id,name', 'requesterStore:id,name'])?->loadCount('items');
+            $request = $stockRequest->fresh(['requester:id,name', 'project:id,name', 'requesterStore:id,name'])?->loadCount(['items', 'items as unlisted_count' => fn ($query) => $query->whereNull('product_id')]);
 
             if ($request?->status !== StockRequestStatus::PENDING) {
                 return;
@@ -32,6 +32,22 @@ class StockRequestNotifier
 
             $this->send($request, $approvers, 'Stock request waiting for your approval');
             $this->send($request, $this->storeManagers()->whereNotIn('id', $approvers->modelKeys()), 'New stock request');
+        } catch (\Throwable $throwable) {
+            report($throwable);
+        }
+    }
+
+    /** Every typed item has a product now, so tell the approvers they can approve. */
+    public function productsLinked(StockRequest $stockRequest): void
+    {
+        try {
+            $request = $stockRequest->fresh(['requester:id,name', 'project:id,name', 'requesterStore:id,name'])?->loadCount('items');
+
+            if ($request?->status !== StockRequestStatus::PENDING) {
+                return;
+            }
+
+            $this->send($request, $this->approvers()->where('id', '!=', auth()->id()), 'Stock request is ready to approve');
         } catch (\Throwable $throwable) {
             report($throwable);
         }
@@ -55,6 +71,7 @@ class StockRequestNotifier
                     $request->request_no,
                     $request->project?->name ?? $request->requesterStore?->name,
                     $request->items_count.' '.($request->items_count === 1 ? 'item' : 'items'),
+                    $request->unlisted_count ? $request->unlisted_count.' not in product list' : null,
                     $request->requester ? 'Requested by '.$request->requester->name : null,
                 ])),
                 route('admin.inventory.stock-requests.view', $request),
