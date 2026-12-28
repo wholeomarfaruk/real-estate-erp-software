@@ -51,6 +51,16 @@ class NewRolePermissionSeeder extends Seeder
             'inventory.product_unit.create',
             'inventory.product_unit.update',
         ],
+        // Second approval and payment of purchase orders, and what they need to look up for it.
+        'accounts' => [
+            'section.general.access',
+            'module.inventory.access',
+            'inventory.purchase_order.view',
+            'inventory.purchase_order.accounts_approve',
+            'inventory.purchase_order.fund_release',
+            'inventory.stock.receive.view',
+            'customer.view',
+        ],
         'admin' => ['inventory.stock_request.link_product'],
         'superadmin' => ['inventory.stock_request.link_product'],
     ];

@@ -237,6 +237,8 @@ class AssignPermissionSeeder extends Seeder
                 'inventory.stock.report.view',
                 'inventory.purchase_order.view',
                 'inventory.purchase_order.accounts_approve',
+                'inventory.stock.receive.view',
+                'customer.view',
                 'inventory.purchase_order.chiefengineer_update',
                 'inventory.purchase_order.fund_release',
                 'inventory.purchase_order.settle',

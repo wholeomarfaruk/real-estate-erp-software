@@ -57,8 +57,21 @@ class PurchaseOrder extends Model
     protected static function booted(): void
     {
         static::updated(function (PurchaseOrder $order): void {
-            if ($order->wasChanged('status') && $order->status === PurchaseOrderStatus::PENDING_CHAIRMAN) {
-                DB::afterCommit(fn () => app(PurchaseOrderApprovalNotifier::class)->orderReachedChairman($order));
+            if (! $order->wasChanged('status')) {
+                return;
+            }
+
+            $notify = match (true) {
+                $order->status === PurchaseOrderStatus::PENDING_CHAIRMAN => 'orderReachedChairman',
+                $order->status === PurchaseOrderStatus::PENDING_ACCOUNTS => 'orderReachedAccounts',
+                // An order also returns to approved when a receipt is undone; that is not a new approval.
+                $order->status === PurchaseOrderStatus::APPROVED
+                    && $order->getOriginal('status') === PurchaseOrderStatus::PENDING_ACCOUNTS => 'orderApproved',
+                default => null,
+            };
+
+            if ($notify) {
+                DB::afterCommit(fn () => app(PurchaseOrderApprovalNotifier::class)->{$notify}($order));
             }
         });
     }
