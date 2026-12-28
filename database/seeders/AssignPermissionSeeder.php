@@ -408,6 +408,13 @@ class AssignPermissionSeeder extends Seeder
                 'inventory.stock_request.link_product',
                 'inventory.product.view',
                 'inventory.product.create',
+                'inventory.product.update',
+                'inventory.product_category.view',
+                'inventory.product_category.create',
+                'inventory.product_category.update',
+                'inventory.product_unit.view',
+                'inventory.product_unit.create',
+                'inventory.product_unit.update',
                 // transfer
                 'inventory.stock.transfer.view',
                 'inventory.stock.transfer.create',

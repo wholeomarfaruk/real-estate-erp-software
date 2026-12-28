@@ -227,8 +227,10 @@
                                 <td class="px-3 py-2 space-x-2">
                                     <button wire:click="editProduct({{ $product->id }})"
                                         class="text-xs px-2 py-1 rounded border cursor-pointer hover:bg-gray-100">Edit</button>
+                                    @can('inventory.product.delete')
                                     <button wire:click="deleteProduct({{ $product->id }})"
                                         class="text-xs px-2 py-1 rounded border border-red-300 text-red-600 cursor-pointer hover:bg-gray-100">Delete</button>
+                                    @endcan
                                 </td>
                             </tr>
 

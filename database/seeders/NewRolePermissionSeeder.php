@@ -39,8 +39,17 @@ class NewRolePermissionSeeder extends Seeder
         // Link the products site engineers typed by hand, or add them to the product list.
         'storemanager' => [
             'inventory.stock_request.link_product',
+            // Materials Management menu. Deleting is left out: a deleted category takes its products with it.
+            'module.materials.access',
             'inventory.product.view',
             'inventory.product.create',
+            'inventory.product.update',
+            'inventory.product_category.view',
+            'inventory.product_category.create',
+            'inventory.product_category.update',
+            'inventory.product_unit.view',
+            'inventory.product_unit.create',
+            'inventory.product_unit.update',
         ],
         'admin' => ['inventory.stock_request.link_product'],
         'superadmin' => ['inventory.stock_request.link_product'],

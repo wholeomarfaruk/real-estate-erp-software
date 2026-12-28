@@ -131,6 +131,7 @@
                                                 </button>
 
                                                 <!-- Delete Button -->
+                                                @can('inventory.product_category.delete')
                                                 <button x-data="livewireConfirm()"
                                                     @click="confirmAction({id: {{ $category->id }},method: 'delete',title: 'Are you sure?',text: 'This record & all related data will be permanently deleted!',confirmText: 'Yes, delete project!',icon: 'warning'})"
                                                     type="button"
@@ -140,6 +141,7 @@
 </svg>
 
                                                 </button>
+                                                @endcan
                                             </div>
 
                                             @if ($category->children->count() > 0)
@@ -181,6 +183,7 @@
                                                                 </button>
 
                                                                 <!-- Delete Button -->
+                                                                @can('inventory.product_category.delete')
                                                                 <button wire:click="delete({{ $child->id }})"
                                                                     type="button"
                                                                     class="hidden group-hover:inline-flex items-center px-2 py-1 border border-red-300 rounded-sm text-sm font-medium text-red-700 hover:bg-red-50 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-red-500">
@@ -189,6 +192,7 @@
 </svg>
 
                                                                 </button>
+                                                                @endcan
                                                             </div>
 
                                                             @if ($child->children->count() > 0)
@@ -236,6 +240,7 @@
                                                                                 </button>
 
                                                                                 <!-- Delete Button -->
+                                                                                @can('inventory.product_category.delete')
                                                                                 <button wire:click="delete({{ $child2->id }})"
                                                                                         type="button"
                                                                                         class="hidden group-hover:inline-flex items-center px-2 py-1 border border-red-300 rounded-sm text-sm font-medium text-red-700 hover:bg-red-50 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-red-500">
@@ -244,6 +249,7 @@
 </svg>
 
                                                                                 </button>
+                                                                                @endcan
                                                                             </div>
 
 
